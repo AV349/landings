@@ -706,6 +706,9 @@ function voxelize(pos, ctr, unit, R, v) {
   }
   const D = [0,1,2].map(a => hi[a] - lo[a]);
   const n = D.map(x => Math.max(1, Math.ceil(x / v - 1e-6))), nx = n[0], ny = n[1], nz = n[2];
+  // the grid is centred on the part (o = padding on each side), so 90° turns of the grid match turns of the part
+  const o = D.map((x, a) => (n[a] * v - x) / 2);
+  for (let a = 0; a < 3; a++) lo[a] -= o[a];
   const occ = new Uint8Array(nx * ny * nz);
   for (let i = 0; i < n3; i++) for (let a = 0; a < 3; a++) q[i*3+a] = (q[i*3+a] - lo[a]) / v;
   const cl = (x, m) => x < 0 ? 0 : x >= m ? m - 1 : x | 0;
@@ -738,14 +741,33 @@ function voxelize(pos, ctr, unit, R, v) {
     for (let s = 0; s < spans.length; s += 2)
       for (let z = cl(spans[s], nz); z <= cl(spans[s+1], nz); z++) occ[z * nx * ny + k] = 1;
   }
-  const g = {n, occ, D};
-  g.cols = []; g.key = n.join('x') + ':';
+  const g = {n, occ, D, o};
+  finishGrid(g);
+  return g;
+}
+function finishGrid(g) {
+  const [nx, ny, nz] = g.n, occ = g.occ;
+  g.cols = []; g.key = g.n.join('x') + ':';
   let hsh = 2166136261;
   for (let i = 0; i < occ.length; i++) hsh = Math.imul(hsh ^ occ[i], 16777619);
   g.key += hsh >>> 0;
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
     for (let z = 0; z < nz; z++) if (occ[(z * ny + y) * nx + x]) { g.cols.push(x, y, z); break; }
-  return g;
+}
+// the same voxel grid turned by a right-angle rotation R (exact: cells are only permuted / mirrored)
+function rotGrid(g, R) {
+  const p = [0, 1, 2].map(a => R[a].findIndex(x => x !== 0)), sg = [0, 1, 2].map(a => R[a][p[a]]);
+  const n = p.map(j => g.n[j]), [nx, ny, nz] = n, [ox, oy, oz] = g.n, occ = new Uint8Array(nx * ny * nz);
+  const c = [0, 0, 0];
+  for (let z = 0; z < oz; z++) for (let y = 0; y < oy; y++) for (let x = 0; x < ox; x++) {
+    if (!g.occ[(z * oy + y) * ox + x]) continue;
+    c[0] = x; c[1] = y; c[2] = z;
+    const X = sg[0] > 0 ? c[p[0]] : n[0] - 1 - c[p[0]], Y = sg[1] > 0 ? c[p[1]] : n[1] - 1 - c[p[1]], Z = sg[2] > 0 ? c[p[2]] : n[2] - 1 - c[p[2]];
+    occ[(Z * ny + Y) * nx + X] = 1;
+  }
+  const out = {n, occ, D: p.map(j => g.D[j]), o: p.map(j => g.o[j])};
+  finishGrid(out);
+  return out;
 }
 
 function dilate(g, r) {
@@ -796,8 +818,10 @@ function bestOffset(A, B) {
 
 function nestSearch(pos, ctr, unit, d, gap) {
   // voxel size: about 60 cells along the longest side, but no more than ~60 000 cells in the bounding box
-  const v = Math.max(0.5, Math.max(...d) / 60, Math.cbrt(d[0] * d[1] * d[2] / 60000)), r = gap > 0 ? Math.max(1, Math.ceil(gap / v - 1e-6)) : 0;
-  const grids = ROTS.map(R => voxelize(pos, ctr, unit, R, v));
+  // and sized so the gap is a whole number of cells (5 mm gap → 5 / 2.5 / 1.67 / 1.25 … mm cells), so it is not rounded up
+  const v0 = Math.max(0.5, Math.max(...d) / 60, Math.cbrt(d[0] * d[1] * d[2] / 60000));
+  const r = gap > 0 ? Math.max(1, Math.round(gap / v0)) : 0, v = gap > 0 ? gap / r : v0;
+  const base = voxelize(pos, ctr, unit, I3, v), grids = ROTS.map(R => rotGrid(base, R));
   const seen = new Set(), uniq = [];
   grids.forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); uniq.push(i); } });
   const ups = [0, 1, 2].map(ax => ROTS.findIndex(R => R[2][ax] === 1));
@@ -826,11 +850,11 @@ function nestSearch(pos, ctr, unit, d, gap) {
 function clusterOf(items, v) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const it of items) for (let a = 0; a < 3; a++) {
-    lo[a] = Math.min(lo[a], it.off[a] * v); hi[a] = Math.max(hi[a], it.off[a] * v + it.D[a]);
+    lo[a] = Math.min(lo[a], it.off[a] * v + it.o[a]); hi[a] = Math.max(hi[a], it.off[a] * v + it.o[a] + it.D[a]);
   }
   const mid = [0,1,2].map(a => (lo[a] + hi[a]) / 2);
   return {dims: [0,1,2].map(a => hi[a] - lo[a]),
-    parts: items.map(it => ({R: it.R, c: [0,1,2].map(a => it.off[a] * v + it.D[a] / 2 - mid[a])}))};
+    parts: items.map(it => ({R: it.R, c: [0,1,2].map(a => it.off[a] * v + it.o[a] + it.D[a] / 2 - mid[a])}))};
 }
 function fitsChamber(dims, margin) {
   const s = [...dims].sort((a, b) => a - b), c = [CH[1], CH[0], CH[2]].map(x => x - 2 * margin).sort((a, b) => a - b);
@@ -842,12 +866,12 @@ function bestLayout(d, nest, gap, margin) {
   if (nest) {
     const {v, grids, pair} = nest;
     if (pair) cands.push({kind: 'pair', cl: clusterOf([
-      {R: ROTS[pair.ia], D: grids[pair.ia].D, off: [0, 0, 0]},
-      {R: ROTS[pair.ib], D: grids[pair.ib].D, off: pair.off}], v)});
+      {R: ROTS[pair.ia], D: grids[pair.ia].D, o: grids[pair.ia].o, off: [0, 0, 0]},
+      {R: ROTS[pair.ib], D: grids[pair.ib].D, o: grids[pair.ib].o, off: pair.off}], v)});
     for (const ch of nest.chains) {
       for (let k = 2; k <= Math.min(ch.maxK, 60); k++) {
         const items = [];
-        for (let i = 0; i < k; i++) items.push({R: ROTS[ch.ia], D: grids[ch.ia].D, off: ch.off.map(o => o * i)});
+        for (let i = 0; i < k; i++) items.push({R: ROTS[ch.ia], D: grids[ch.ia].D, o: grids[ch.ia].o, off: ch.off.map(o => o * i)});
         const cl = clusterOf(items, v);
         if (!fitsChamber(cl.dims, margin)) break;
         cands.push({kind: 'chain', k, cl});
@@ -860,6 +884,65 @@ function bestLayout(d, nest, gap, margin) {
     if (!best || total > best.total) best = {...c, g, total};
   }
   return best;
+}
+
+
+// Staggered layers: a regular grid of single parts where every other layer is shifted by half a pitch
+// and each part drops into the gaps of the layer below (voxel heightmap of dilated parts).
+// Plain layers (no shift) are tried too; the best orientation and shift win.
+function layerPack(nest, gap, margin) {
+  const v = nest.v, r = nest.r;
+  const W = Math.floor((CH[0] - 2 * margin) / v), Hh = Math.floor((CH[1] - 2 * margin) / v), Z = Math.floor((CH[2] - 2 * margin) / v);
+  const seen = new Set(); let best = {count: 0, parts: []};
+  nest.grids.forEach((g, gi) => {
+    if (seen.has(g.key)) return; seen.add(g.key);
+    const [nx, ny, nz] = g.n; if (nx > W || ny > Hh || nz > Z) return;
+    const cols = [];
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      let b = -1, t = -1;
+      for (let z = 0; z < nz; z++) if (g.occ[(z * ny + y) * nx + x]) { if (b < 0) b = z; t = z + 1; }
+      if (b >= 0) cols.push(x, y, b, t);
+    }
+    const Dg = dilate(g, r), dW = Dg.nd[0], dH = Dg.nd[1], dcols = [];   // dilated top profile, stamped in one pass
+    for (let y = 0; y < dH; y++) for (let x = 0; x < dW; x++) { const tp = Dg.top[y * dW + x]; if (tp >= 0) dcols.push(x - r, y - r, tp - r); }
+    const px = nx + r, py = ny + r;
+    const pat = (ox, oy) => {
+      const out = []; for (let y = oy; y + ny <= Hh; y += py) for (let x = ox; x + nx <= W; x += px) out.push(x, y);
+      if (!out.length) return out;
+      let mx = 0, my = 0; for (let k = 0; k < out.length; k += 2) { mx = Math.max(mx, out[k] + nx); my = Math.max(my, out[k+1] + ny); }
+      const sx = Math.floor((W - mx + ox) / 2) - ox, sy = Math.floor((Hh - my + oy) / 2) - oy;
+      return out.map((u, k) => u + (k % 2 ? sy : sx));
+    };
+    const A = pat(0, 0), hx = Math.floor(px / 2), hy = Math.floor(py / 2);
+    for (const B of [A, pat(hx, 0), pat(0, hy), pat(hx, hy)]) {
+      const H = new Int16Array(W * Hh), parts = [];
+      for (let layer = 0; ; layer++) {
+        const P = layer % 2 ? B : A; let any = false;
+        for (let k = 0; k < P.length; k += 2) {
+          const x = P[k], y = P[k+1]; let z = 0;
+          for (let c = 0; c < cols.length; c += 4) { const need = H[(y + cols[c+1]) * W + x + cols[c]] - cols[c+2]; if (need > z) z = need; }
+          if (z + nz > Z) continue;
+          parts.push(gi, x, y, z); any = true;
+          for (let c = 0; c < dcols.length; c += 3) {
+            const X = x + dcols[c], Y = y + dcols[c+1], tt = z + dcols[c+2];
+            if (X >= 0 && Y >= 0 && X < W && Y < Hh && H[Y * W + X] < tt) H[Y * W + X] = tt;
+          }
+        }
+        if (!any) break;
+      }
+      if (parts.length / 4 > best.count) best = {count: parts.length / 4, parts, staggered: B !== A};
+    }
+  });
+  return best;
+}
+// placement list (voxel corner → part centre in mm) for the 3D view
+function planFromLayers(st, nest, count, margin) {
+  const pos = [];
+  for (let k = 0; k < st.parts.length && pos.length < count; k += 4) {
+    const g = nest.grids[st.parts[k]];
+    pos.push({p: [0, 1, 2].map(a => margin + st.parts[k + 1 + a] * nest.v + g.o[a] + g.D[a] / 2), M: ROTS[st.parts[k]]});
+  }
+  return {pos};
 }
 
 // ---------- state ----------
@@ -909,12 +992,19 @@ async function compute() {
     } finally { $('busy').hidden = true; }
   }
   const lk = nk + '|' + margin;
-  if (layoutCache.key !== lk) layoutCache = {key: lk, best: bestLayout(d, nestCache.nest, gap, margin)};
-  const best = layoutCache.best;
   const chVol = CH[0] * CH[1] * CH[2] / 1000;
   const byDens = volCm3 > 0 ? Math.floor(chVol * pack / volCm3) : 0;
-  const count = Math.min(best.total, byDens);
-  res = {d, volCm3, areaCm2, mass, best, byDens, count, chVol, gap, margin, plan: makePlan(best, count, margin)};
+  if (layoutCache.key !== lk) {
+    const nest = nestCache.nest, bl = bestLayout(d, nest, gap, margin); let st = null;
+    // staggered layers only matter when geometry, not the density limit, decides the count
+    if (nest && bl.total < byDens) try { st = layerPack(nest, gap, margin); } catch (e) { console.error(e); }
+    layoutCache = {key: lk, best: bl, st};
+  }
+  const best = layoutCache.best, st = layoutCache.st, useSt = !!(st && st.count > best.total);
+  const total = useSt ? st.count : best.total;
+  const count = Math.min(total, byDens);
+  const plan = !count ? null : useSt ? planFromLayers(st, nestCache.nest, count, margin) : makePlan(best, count, margin);
+  res = {d, volCm3, areaCm2, mass, best, total, byDens, count, chVol, gap, margin, plan};
   render();
 }
 
@@ -940,9 +1030,9 @@ function render() {
   $('count').textContent = fmtInt(r.count);
   const pill = $('limitPill'), warn = $('buWarn');
   warn.hidden = true;
-  if (b.total === 0) { pill.innerHTML = `<span class="pill bad">${t('noFit')}</span>`; warn.hidden = false;
+  if (r.total === 0) { pill.innerHTML = `<span class="pill bad">${t('noFit')}</span>`; warn.hidden = false;
     warn.textContent = t('warnBig'); }
-  else pill.innerHTML = b.total <= r.byDens ? `<span class="pill warn">${t('limGeo')}</span>` : `<span class="pill ok">${t('limDens')}</span>`;
+  else pill.innerHTML = r.total <= r.byDens ? `<span class="pill warn">${t('limGeo')}</span>` : `<span class="pill ok">${t('limDens')}</span>`;
   if (!nestCache.nest) { warn.hidden = false; warn.textContent = t('warnNest'); }
   $('factDens').textContent = fmt(r.count * r.volCm3 / r.chVol * 100, 1) + ' %';
   const bm = r.count * r.mass;
