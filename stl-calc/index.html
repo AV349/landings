@@ -285,7 +285,7 @@ const T = {
     meshOk: ['Поверхня замкнута'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними — виправте модель у Magics.`],
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     fitOk: ['Поміщається в камеру'], fitBad: ['Не поміщається в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм. Деталь потрібно ділити на частини.'],
-    wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. Позначено червоним на моделі. Мінімальна товщина — 0,5 мм.`],
+    wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На вкладці «Деталь» кожне таке місце позначене червоною точкою (її видно крізь деталь), а сама ділянка зафарбована червоним. Мінімальна товщина — 0,5 мм.`],
     wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     cavOk: ['Закритих порожнин немає'], cavBad: ['Закрита порожнина всередині', () => 'Порошок звідти не вийде. Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.'],
     cavNa: ['Порожнини не перевірено', () => 'Спершу треба закрити дірки в поверхні.'],
@@ -318,7 +318,7 @@ const T = {
     meshOk: ['Surface is closed'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate; repair the model in Magics.`],
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
     fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls. The part has to be split.'],
-    wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm, marked red on the model. Minimum wall is 0.5 mm.`],
+    wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the Part tab each spot has a red dot (visible through the part) and the area itself is painted red. Minimum wall is 0.5 mm.`],
     wallNa: ['Wall thickness not checked', () => 'The file is too large to check in the browser.'],
     cavOk: ['No enclosed cavities'], cavBad: ['Enclosed cavity inside', () => 'Powder cannot get out. Add at least two powder-removal holes, Ø 5–7 mm.'],
     cavNa: ['Cavities not checked', () => 'Close the holes in the surface first.'],
@@ -351,7 +351,7 @@ const T = {
     meshOk: ['Suprafața este închisă'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise; reparați modelul în Magics.`],
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți. Piesa trebuie împărțită.'],
-    wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm, marcat cu roșu pe model. Peretele minim este 0,5 mm.`],
+    wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. În fila „Piesă” fiecare loc are un punct roșu (vizibil prin piesă), iar zona însăși este colorată cu roșu. Peretele minim este 0,5 mm.`],
     wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     cavOk: ['Fără cavități închise'], cavBad: ['Cavitate închisă în interior', () => 'Pulberea nu poate ieși. Adăugați cel puțin două orificii de evacuare, Ø 5–7 mm.'],
     cavNa: ['Cavități neverificate', () => 'Mai întâi trebuie închise găurile din suprafață.'],
@@ -999,6 +999,18 @@ function rebuildViews() {
     thin.forEach((tr, k) => tq.set(q.subarray(tr * 9, tr * 9 + 9), k * 9));
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tq, 3));
     holder.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({color: css('--red'), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})));
+    // markers: one red dot per cluster of thin spots, drawn through the part so they show from any side
+    const size = Math.max(...res.d) || 1, cell = size / 30, groups = new Map();
+    for (let k = 0; k < tq.length; k += 9) {
+      const x = (tq[k] + tq[k+3] + tq[k+6]) / 3, y = (tq[k+1] + tq[k+4] + tq[k+7]) / 3, z = (tq[k+2] + tq[k+5] + tq[k+8]) / 3;
+      const key = Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+      const g = groups.get(key); if (g) { g[0] += x; g[1] += y; g[2] += z; g[3]++; } else groups.set(key, [x, y, z, 1]);
+    }
+    const dotGeo = new THREE.SphereGeometry(size / 110, 12, 8);
+    const dotMat = new THREE.MeshBasicMaterial({color: css('--red'), depthTest: false, transparent: true, opacity: 0.9});
+    const dots = new THREE.InstancedMesh(dotGeo, dotMat, groups.size), mm = new THREE.Matrix4();
+    let di = 0; groups.forEach(g => { mm.makeTranslation(g[0] / g[3], g[1] / g[3], g[2] / g[3]); dots.setMatrixAt(di++, mm); });
+    dots.renderOrder = 10; holder.add(dots);
   }
   holder.add(lineBox(d[0], d[1], d[2], css('--red'), 0.7));
   const h = [d[0]/2, d[1]/2, d[2]/2], o = new THREE.Vector3(-h[0], -h[1], -h[2]);
