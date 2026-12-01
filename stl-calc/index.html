@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Makerly · STL calculator HP MJF 5210</title>
-<meta name="description" content="Makerly STL calculator: part dimensions, weight in PA12, PA12 W or TPU, a check against Makerly design rules and how many parts fit in one HP MJF 5210 build unit.">
+<title>Makerly · STL calculator HP MJF</title>
+<meta name="description" content="Makerly STL calculator: part dimensions, weight in PA12, PA12 W or TPU, a check against Makerly design rules and how many parts fit in one HP MJF build unit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap">
 <style>
@@ -244,7 +244,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 
 <footer class="foot">
   <a href="https://makerly.eu" target="_blank" rel="noopener">makerly.eu</a>
-  <span>HP Jet Fusion 5210 · 380 × 284 × 380</span>
+  <span>HP MJF · 380 × 284 × 380</span>
 </footer>
 <div class="rule"></div>
 
@@ -252,7 +252,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (() => {
-const CH = [380, 284, 380];           // HP Jet Fusion 5210 build volume, mm (X, Y, Z)
+const CH = [380, 284, 380];           // HP MJF build volume, mm (X, Y, Z)
 const $ = id => document.getElementById(id);
 // strip float32 noise (126.2499998 → 126.25) before rounding to d digits
 const fmt = (v, d = 1) => Number.isFinite(v) ? (Math.round(v * 1e4) / 1e4).toLocaleString(LOC[lang], {minimumFractionDigits: d, maximumFractionDigits: d}) : '—';
@@ -262,13 +262,13 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // ---------- languages ----------
 const T = {
   uk: {
-    title: 'Калькулятор STL для HP MJF 5210', sub: 'Габарити, вага і скільки деталей влізе в один BU',
+    title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і скільки деталей влізе в один BU',
     open: 'Відкрити STL', langAria: 'Мова', viewAria: 'Вид', tabPart: 'Деталь', tabBU: 'Укладання в BU',
     hint: 'Перетягніть .stl у вікно або натисніть «Відкрити STL». Обертання — миша або палець, масштаб — колесо або щипок.',
     drop: 'Відпустіть, щоб відкрити STL', busy: 'Шукаю, як вкласти деталі…',
     dimsTitle: 'Габарити деталі', material: 'Матеріал', weight: 'Вага деталі',
     vol: 'Об’єм', area: 'Площа поверхні', tris: 'Трикутників', mesh: 'Сітка',
-    buTitle: 'Влізе в BU HP MJF 5210', factDens: 'Фактична щільність', buMass: 'Вага деталей у BU',
+    buTitle: 'Влізе в BU HP MJF', factDens: 'Фактична щільність', buMass: 'Вага деталей у BU',
     paramsTitle: 'Параметри розрахунку',
     pUnits: 'Одиниці файлу', pDens: 'Щільність матеріалу', pGap: 'Зазор між деталями', pMargin: 'Відступ від стінок камери',
     pPack: 'Макс. щільність пакування', pChamber: 'Камера',
@@ -293,16 +293,16 @@ const T = {
     shells: [o => `Модель з ${o.n} окремих тіл`, () => 'Якщо це одна деталь, об’єднайте тіла в одну оболонку, інакше всередині залишаться зайві стінки.'],
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
-    emptyTitle: 'Перетягніть сюди файл STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF 5210.'
+    emptyTitle: 'Перетягніть сюди файл STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
-    title: 'STL calculator for HP MJF 5210', sub: 'Dimensions, weight and how many parts fit in one BU',
+    title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and how many parts fit in one BU',
     open: 'Open STL', langAria: 'Language', viewAria: 'View', tabPart: 'Part', tabBU: 'Packing in BU',
     hint: 'Drop an .stl here or press Open STL. Rotate with the mouse or a finger, zoom with the wheel or a pinch.',
     drop: 'Release to open the STL', busy: 'Working out how to nest the parts…',
     dimsTitle: 'Part dimensions', material: 'Material', weight: 'Part weight',
     vol: 'Volume', area: 'Surface area', tris: 'Triangles', mesh: 'Mesh',
-    buTitle: 'Fits in one HP MJF 5210 BU', factDens: 'Actual packing density', buMass: 'Parts weight per BU',
+    buTitle: 'Fits in one HP MJF BU', factDens: 'Actual packing density', buMass: 'Parts weight per BU',
     paramsTitle: 'Calculation settings',
     pUnits: 'File units', pDens: 'Material density', pGap: 'Gap between parts', pMargin: 'Clearance from chamber walls',
     pPack: 'Max packing density', pChamber: 'Build chamber',
@@ -327,16 +327,16 @@ const T = {
     shells: [o => `Model has ${o.n} separate bodies`, () => 'If this is one part, merge the bodies into one shell; otherwise extra walls stay inside.'],
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
-    emptyTitle: 'Drop an STL file here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF 5210 BU.'
+    emptyTitle: 'Drop an STL file here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
-    title: 'Calculator STL pentru HP MJF 5210', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
+    title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
     open: 'Deschide STL', langAria: 'Limbă', viewAria: 'Vizualizare', tabPart: 'Piesă', tabBU: 'Așezare în BU',
     hint: 'Trageți un fișier .stl aici sau apăsați „Deschide STL”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire.',
     drop: 'Eliberați pentru a deschide STL-ul', busy: 'Caut cum să încadrez piesele…',
     dimsTitle: 'Dimensiunile piesei', material: 'Material', weight: 'Greutatea piesei',
     vol: 'Volum', area: 'Suprafață', tris: 'Triunghiuri', mesh: 'Mesh',
-    buTitle: 'Încap într-un BU HP MJF 5210', factDens: 'Densitate efectivă', buMass: 'Greutatea pieselor în BU',
+    buTitle: 'Încap într-un BU HP MJF', factDens: 'Densitate efectivă', buMass: 'Greutatea pieselor în BU',
     paramsTitle: 'Parametri de calcul',
     pUnits: 'Unități fișier', pDens: 'Densitatea materialului', pGap: 'Distanța între piese', pMargin: 'Distanța față de pereții camerei',
     pPack: 'Densitate maximă de așezare', pChamber: 'Camera de lucru',
@@ -361,7 +361,7 @@ const T = {
     shells: [o => `Modelul are ${o.n} corpuri separate`, () => 'Dacă este o singură piesă, uniți corpurile într-o singură carcasă; altfel rămân pereți în plus în interior.'],
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
-    emptyTitle: 'Trageți aici un fișier STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF 5210.'
+    emptyTitle: 'Trageți aici un fișier STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
 const LOC = {uk: 'uk-UA', en: 'en-GB', ro: 'ro-RO'};
