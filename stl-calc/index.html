@@ -258,7 +258,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
   <form id="whoForm" autocomplete="on">
     <h2 data-i18n="whoTitle"></h2>
     <p data-i18n="whoSub"></p>
-    <input id="whoName" name="name" autocomplete="name" maxlength="80" required data-i18n-ph="whoPh">
+    <input id="whoName" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required data-i18n-ph="whoPh">
     <button class="btn" type="submit" data-i18n="whoBtn"></button>
   </form>
 </div>
@@ -309,7 +309,7 @@ const T = {
     shells: [o => `Модель з ${o.n} окремих тіл`, () => 'Якщо це одна деталь, об’єднайте тіла в одну оболонку, інакше всередині залишаться зайві стінки.'],
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
-    whoTitle: 'Як вас звати?', whoSub: 'Ім’я потрібне для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'Ім’я та прізвище', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити ім’я',
+    whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити пошту',
     emptyTitle: 'Перетягніть сюди файл STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
@@ -344,7 +344,7 @@ const T = {
     shells: [o => `Model has ${o.n} separate bodies`, () => 'If this is one part, merge the bodies into one shell; otherwise extra walls stay inside.'],
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
-    whoTitle: 'What is your name?', whoSub: 'Your name is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'First and last name', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change name',
+    whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change email',
     emptyTitle: 'Drop an STL file here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
@@ -379,7 +379,7 @@ const T = {
     shells: [o => `Modelul are ${o.n} corpuri separate`, () => 'Dacă este o singură piesă, uniți corpurile într-o singură carcasă; altfel rămân pereți în plus în interior.'],
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
-    whoTitle: 'Cum vă numiți?', whoSub: 'Numele este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'Prenume și nume', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă numele',
+    whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă e-mailul',
     emptyTitle: 'Trageți aici un fișier STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
@@ -998,7 +998,7 @@ function makePlan(best, count, margin) {
 // Each new file adds one row to Viktor's Google Sheet through an Apps Script web app.
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbzyCU8hwKeUCjBVJDTiuPMR0EUd_KXobRMSeumc69NU3GSPROYxELdAkSmIcjhQ2Xtu/exec';
 const LOG_ON = !!LOG_URL && /github\.io$/.test(location.hostname);
-let who = ''; try { who = localStorage.getItem('stl-user') || ''; } catch (e) {}
+let who = ''; try { who = localStorage.getItem('stl-email') || ''; } catch (e) {}
 let loggedId = 0;
 function renderWho() {
   if (!LOG_ON) return;
@@ -1007,8 +1007,8 @@ function renderWho() {
 function askWho() { $('whoName').value = who; $('who').hidden = false; setTimeout(() => $('whoName').focus(), 0); }
 $('whoForm').addEventListener('submit', e => {
   e.preventDefault();
-  const v = $('whoName').value.trim(); if (!v) return;
-  who = v; try { localStorage.setItem('stl-user', who); } catch (err) {}
+  const v = $('whoName').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('whoName').focus(); return; }
+  who = v; try { localStorage.setItem('stl-email', who); } catch (err) {}
   $('who').hidden = true; renderWho();
   if (raw && res && loggedId !== raw.id) logCalc();
 });
