@@ -121,6 +121,14 @@ button,select{font-family:inherit}
 .checks .bad b{color:var(--accent-text)}
 .checks p{grid-column:2;margin:0;font-size:12px;line-height:1.45;color:var(--ink-muted)}
 .card h2 .pill{margin-left:8px;letter-spacing:0;text-transform:none;vertical-align:1px}
+.who{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.who form{background:var(--surface);color:var(--ink);border-radius:var(--radius-photo);padding:var(--space-4);max-width:420px;width:100%;display:flex;flex-direction:column;gap:var(--space-3)}
+.who h2{margin:0;font-size:22px;font-weight:400;color:var(--accent-text)}
+.who p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-muted)}
+.who input{font:500 16px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-button);padding:12px 14px}
+.who .btn{align-self:flex-start}
+.foot .who-line{flex:1 1 300px;min-width:0}
+.foot button.link{border:0;background:none;padding:0;font:inherit;color:var(--accent-text);cursor:pointer;text-decoration:underline}
 .warnline{margin-top:var(--space-3);font-size:13px;font-weight:500;color:var(--accent-text)}
 
 /* read-only settings */
@@ -158,7 +166,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
 </style>
 </head>
 <body>
-
 
 <header class="top">
   <svg class="logo" viewBox="0 0 328.88 62.31" role="img" aria-label="makerly">
@@ -244,8 +251,17 @@ details.card[open] summary svg{transform:rotate(180deg)}
 
 <footer class="foot">
   <a href="https://makerly.eu" target="_blank" rel="noopener">makerly.eu</a>
+  <span class="who-line" id="whoLine" hidden><span id="whoText"></span> · <button type="button" class="link" id="whoChange" data-i18n="whoChange"></button></span>
   <span>HP MJF · 380 × 284 × 380</span>
 </footer>
+<div class="who" id="who" hidden>
+  <form id="whoForm" autocomplete="on">
+    <h2 data-i18n="whoTitle"></h2>
+    <p data-i18n="whoSub"></p>
+    <input id="whoName" name="name" autocomplete="name" maxlength="80" required data-i18n-ph="whoPh">
+    <button class="btn" type="submit" data-i18n="whoBtn"></button>
+  </form>
+</div>
 <div class="rule"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -293,6 +309,7 @@ const T = {
     shells: [o => `Модель з ${o.n} окремих тіл`, () => 'Якщо це одна деталь, об’єднайте тіла в одну оболонку, інакше всередині залишаться зайві стінки.'],
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
+    whoTitle: 'Як вас звати?', whoSub: 'Ім’я потрібне для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'Ім’я та прізвище', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити ім’я',
     emptyTitle: 'Перетягніть сюди файл STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
@@ -327,6 +344,7 @@ const T = {
     shells: [o => `Model has ${o.n} separate bodies`, () => 'If this is one part, merge the bodies into one shell; otherwise extra walls stay inside.'],
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
+    whoTitle: 'What is your name?', whoSub: 'Your name is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'First and last name', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change name',
     emptyTitle: 'Drop an STL file here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
@@ -361,6 +379,7 @@ const T = {
     shells: [o => `Modelul are ${o.n} corpuri separate`, () => 'Dacă este o singură piesă, uniți corpurile într-o singură carcasă; altfel rămân pereți în plus în interior.'],
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
+    whoTitle: 'Cum vă numiți?', whoSub: 'Numele este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'Prenume și nume', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă numele',
     emptyTitle: 'Trageți aici un fișier STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
@@ -383,6 +402,8 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', t(el.dataset.i18nPh)));
+  if (typeof renderWho === 'function') renderWho();
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.title = t('title');
   renderMats(); renderParams();
@@ -973,6 +994,45 @@ function makePlan(best, count, margin) {
   return {per, layers, zPitch, last: count - (layers - 1) * per, pos};
 }
 
+// ---------- usage log (public GitHub page only) ----------
+// Each new file adds one row to Viktor's Google Sheet through an Apps Script web app.
+const LOG_URL = 'https://script.google.com/macros/s/AKfycbzyCU8hwKeUCjBVJDTiuPMR0EUd_KXobRMSeumc69NU3GSPROYxELdAkSmIcjhQ2Xtu/exec';
+const LOG_ON = !!LOG_URL && /github\.io$/.test(location.hostname);
+let who = ''; try { who = localStorage.getItem('stl-user') || ''; } catch (e) {}
+let loggedId = 0;
+function renderWho() {
+  if (!LOG_ON) return;
+  $('whoLine').hidden = !who; $('whoText').textContent = who ? t('whoYou')(who) : '';
+}
+function askWho() { $('whoName').value = who; $('who').hidden = false; setTimeout(() => $('whoName').focus(), 0); }
+$('whoForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('whoName').value.trim(); if (!v) return;
+  who = v; try { localStorage.setItem('stl-user', who); } catch (err) {}
+  $('who').hidden = true; renderWho();
+  if (raw && res && loggedId !== raw.id) logCalc();
+});
+$('whoChange').addEventListener('click', askWho);
+if (LOG_ON && !who) askWho();
+const ISSUE_RU = {meshBad: 'дырки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallNa: 'стенки не проверены',
+  sharp: 'острые кромки', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
+function logCalc() {
+  if (!LOG_ON || !raw || !res) return;
+  if (!who) { askWho(); return; }
+  loggedId = raw.id;
+  const issues = raw.checks ? raw.checks.items.filter(it => it.s !== 'ok') : [];
+  const r2 = v => Math.round(v * 100) / 100;
+  const body = JSON.stringify({
+    user: who, file: raw.name, lang, material: mat,
+    x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass), count: res.count,
+    limit: res.total === 0 ? 'не помещается' : res.total <= res.byDens ? 'геометрия' : 'плотность',
+    buKg: r2(res.count * res.mass / 1000), issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
+    sizeMb: raw.size != null ? r2(raw.size / 1048576) : '', tris: raw.info.tris, where: location.hostname
+  });
+  try { if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
+  fetch(LOG_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body}).catch(() => {});
+}
+
 async function compute() {
   const my = ++seq;
   const {unit, dens, gap, margin, pack} = P(), i = raw.info;
@@ -1006,6 +1066,7 @@ async function compute() {
   const plan = !count ? null : useSt ? planFromLayers(st, nestCache.nest, count, margin) : makePlan(best, count, margin);
   res = {d, volCm3, areaCm2, mass, best, total, byDens, count, chVol, gap, margin, plan};
   render();
+  if (loggedId !== raw.id) logCalc();
 }
 
 function renderChecks() {
@@ -1198,7 +1259,7 @@ function load(pos, name, sample, size) {
   info.topo = topology(pos, ctr, info.sgn); info.open = info.topo ? info.topo.open : null;
   let checks = null;
   try { checks = runChecks(pos, info, d, size ?? null); } catch (e) { console.error(e); }
-  raw = {pos, info, name, sample, checks, id: ++fileId};
+  raw = {pos, info, name, sample, checks, size: size ?? null, id: ++fileId};
   const chip = $('fname'); chip.textContent = name;
   $('empty').hidden = true; $('overlay').hidden = false; $('hint').hidden = false; chip.title = name; chip.classList.toggle('sample', !!sample);
   // suggest inches/m if sizes look off
