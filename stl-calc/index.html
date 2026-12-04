@@ -63,6 +63,9 @@ button,select{font-family:inherit}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .overlay-top{position:absolute;top:var(--space-3);left:var(--space-3);right:var(--space-3);display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;pointer-events:none}
 .overlay-top>*{pointer-events:auto}
+.oversize{position:absolute;left:var(--space-3);right:var(--space-3);top:64px;background:var(--red);color:var(--on-red);border-radius:var(--radius-button);padding:12px 16px;font-size:18px;font-weight:600;text-align:center;pointer-events:none}
+.big b.nofit{font-size:28px;font-weight:500;letter-spacing:0}
+.ftab .fit{display:block;color:var(--accent-text);font-size:11px;font-weight:600;white-space:normal;line-height:1.25}
 .chip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-pill);padding:6px 12px;font-size:12px;font-weight:500;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.sample{color:var(--ink-muted)}
@@ -259,12 +262,14 @@ details.card[open] summary svg{transform:rotate(180deg)}
         <button type="button" id="tabPart" aria-pressed="true" data-i18n="tabPart"></button>
         <button type="button" id="tabBU" aria-pressed="false" data-i18n="tabBU"></button>
       </div>
+      <div class="seg"><button type="button" id="wireBtn" aria-pressed="false" data-i18n="wire"></button></div>
       <span class="chip" id="fname">—</span>
     </div>
     <div class="hint" id="hint" hidden>
       <label class="chip chipbtn" for="file" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span data-i18n="open"></span></label>
       <span data-i18n="hint"></span>
     </div>
+    <div class="oversize" id="oversize" hidden><span aria-hidden="true">⚠</span> <span data-i18n="noFitBig"></span></div>
     <div class="drop" id="drop" hidden data-i18n="drop"></div>
     <div class="busy" id="busy" hidden data-i18n="busy"></div>
   </section>
@@ -366,7 +371,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const T = {
   uk: {
     title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і скільки деталей влізе в один BU',
-    open: 'Відкрити STL', langAria: 'Мова', viewAria: 'Вид', tabPart: 'Деталь', tabBU: 'Укладання в BU',
+    open: 'Відкрити STL', langAria: 'Мова', viewAria: 'Вид', tabPart: 'Деталь', tabBU: 'Укладання в BU', wire: 'Wireframe',
     hint: 'Перетягніть .stl у вікно або натисніть «Відкрити STL». Обертання — миша або палець, масштаб — колесо або щипок.',
     drop: 'Відпустіть, щоб відкрити STL', busy: 'Шукаю, як вкласти деталі…',
     dimsTitle: 'Габарити деталі', material: 'Матеріал', weight: 'Вага деталі',
@@ -378,7 +383,7 @@ const T = {
     note: 'Підсумок — менше з двох обмежень: скільки деталей поміщається в камеру геометрично і скільки дає максимальна щільність пакування. Геометрію рахуємо за формою деталі: вона переводиться в кубики (вокселі) у 24 поворотах на 90°, і шукається, як вкласти деталі одна в одну — парою в замок або стопкою «куточок у куточок». Отримані блоки розкладаються по шару з поворотами. Повороти на довільний кут не перебираються, тому Magics може укласти ще щільніше.',
     mm: 'мм', g: 'г', kg: 'кг', cm3: 'см³', cm2: 'см²', gcm3: 'г/см³', pcs: 'шт.', sample: 'приклад',
     closed: 'замкнута', notChecked: 'не перевірялась', openEdges: n => 'є дірки',
-    noFit: 'не поміщається', limGeo: 'обмежила геометрія', limDens: 'обмежила щільність',
+    noFit: 'не поміщається', noFitBig: 'Не поміщається в камеру', limGeo: 'обмежила геометрія', limDens: 'обмежила щільність',
     warnBig: 'Деталь більша за камеру 380 × 284 × 380 мм у будь-якій орієнтації по осях — її потрібно ділити на частини.',
     warnOpen: 'У поверхні моделі є дірки (сітка не замкнута). Об’єм і вага можуть бути пораховані неточно. Перевірте й виправте модель у Magics.',
     warnNest: 'Вкладання деталей порахувати не вдалося, укладання за габаритами.',
@@ -388,7 +393,7 @@ const T = {
     hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
-      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру, треба ділити', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
+      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
     gapOk: ['Зазори між частинами від 0,7 мм, щілини від 0,5 мм'], gapBad: ['Зазори між частинами менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це зазори між окремими тілами збірки: порошок може їх спекти. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
     slitBad: ['Щілини менші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужча ≈ ${fmt(o.m, 2)} мм. Це вузькі пази або щілини в одній деталі: їх може заплавити порошком. На вкладці «Деталь» вони позначені червоним. Мінімум — 0,5 мм.`],
     gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
@@ -397,7 +402,7 @@ const T = {
     chkNote: 'Перевірка приблизна. Перед друком кожен файл перевіряють інженери Makerly.',
     meshOk: ['Поверхня замкнута'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними — виправте модель у Magics.`],
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
-    fitOk: ['Поміщається в камеру'], fitBad: ['Не поміщається в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм. Деталь потрібно ділити на частини.'],
+    fitOk: ['Поміщається в камеру'], fitBad: ['Не поміщається в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм.'],
     wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На вкладці «Деталь» кожне таке місце позначене червоною точкою (її видно крізь деталь), а сама ділянка зафарбована червоним. Мінімальна товщина — 0,5 мм.`],
     wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На вкладці «Деталь» вони позначені жовтим: лінії по кромках і жовті точки, які видно крізь деталь. Такі кромки можуть не надрукуватися або обламатися під час обробки, а піскоструминна обробка їх скругляє.`],
@@ -417,7 +422,7 @@ const T = {
   },
   en: {
     title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and how many parts fit in one BU',
-    open: 'Open STL', langAria: 'Language', viewAria: 'View', tabPart: 'Part', tabBU: 'Packing in BU',
+    open: 'Open STL', langAria: 'Language', viewAria: 'View', tabPart: 'Part', tabBU: 'Packing in BU', wire: 'Wireframe',
     hint: 'Drop an .stl here or press Open STL. Rotate with the mouse or a finger, zoom with the wheel or a pinch.',
     drop: 'Release to open the STL', busy: 'Working out how to nest the parts…',
     dimsTitle: 'Part dimensions', material: 'Material', weight: 'Part weight',
@@ -429,7 +434,7 @@ const T = {
     note: 'The result is the smaller of two limits: how many parts fit in the chamber geometrically, and how many the maximum packing density allows. Geometry follows the real shape: the part is turned into voxels in 24 right-angle orientations, and the search looks for ways to nest parts into each other, as an interlocking pair or a corner-into-corner stack. The resulting blocks are laid out across each layer with turns. Arbitrary-angle rotations are not tried, so Magics may pack even tighter.',
     mm: 'mm', g: 'g', kg: 'kg', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', pcs: 'pcs', sample: 'sample',
     closed: 'closed', notChecked: 'not checked', openEdges: n => 'has holes',
-    noFit: 'does not fit', limGeo: 'limited by geometry', limDens: 'limited by density',
+    noFit: 'does not fit', noFitBig: 'Does not fit the build chamber', limGeo: 'limited by geometry', limDens: 'limited by density',
     warnBig: 'The part is larger than the 380 × 284 × 380 mm chamber in every axis-aligned orientation and has to be split.',
     warnOpen: 'The model surface has holes (the mesh is not closed). Volume and weight may be inaccurate. Check and repair the model in Magics.',
     warnNest: 'Nesting could not be computed; packing uses bounding boxes.',
@@ -439,7 +444,7 @@ const T = {
     hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber, needs splitting', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
+      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
     gapOk: ['Gaps between parts 0.7 mm or more, slits 0.5 mm or more'], gapBad: ['Gaps between parts under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are gaps between separate bodies of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
     slitBad: ['Slits under 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest ≈ ${fmt(o.m, 2)} mm. These are narrow grooves or slits within one part; powder can fill them. They are marked red on the Part tab. The minimum is 0.5 mm.`],
     gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'],
@@ -448,7 +453,7 @@ const T = {
     chkNote: 'This check is approximate. Makerly engineers review every file before printing.',
     meshOk: ['Surface is closed'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate; repair the model in Magics.`],
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
-    fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls. The part has to be split.'],
+    fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls.'],
     wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the Part tab each spot has a red dot (visible through the part) and the area itself is painted red. Minimum wall is 0.5 mm.`],
     wallNa: ['Wall thickness not checked', () => 'The file is too large to check in the browser.'],
     sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the Part tab they are marked yellow: lines along the edges and yellow dots visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
@@ -468,7 +473,7 @@ const T = {
   },
   ro: {
     title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
-    open: 'Deschide STL', langAria: 'Limbă', viewAria: 'Vizualizare', tabPart: 'Piesă', tabBU: 'Așezare în BU',
+    open: 'Deschide STL', langAria: 'Limbă', viewAria: 'Vizualizare', tabPart: 'Piesă', tabBU: 'Așezare în BU', wire: 'Wireframe',
     hint: 'Trageți un fișier .stl aici sau apăsați „Deschide STL”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire.',
     drop: 'Eliberați pentru a deschide STL-ul', busy: 'Caut cum să încadrez piesele…',
     dimsTitle: 'Dimensiunile piesei', material: 'Material', weight: 'Greutatea piesei',
@@ -480,7 +485,7 @@ const T = {
     note: 'Rezultatul este cel mai mic dintre două limite: câte piese încap geometric în cameră și câte permite densitatea maximă de așezare. Geometria urmează forma reală: piesa este transformată în voxeli în 24 de orientări la 90°, iar căutarea găsește moduri de a încadra piesele una în alta, în pereche îmbinată sau în stivă „colț în colț”. Blocurile rezultate sunt așezate pe fiecare strat, cu rotiri. Rotirile la unghiuri arbitrare nu sunt încercate, așa că Magics poate așeza și mai dens.',
     mm: 'mm', g: 'g', kg: 'kg', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', pcs: 'buc.', sample: 'exemplu',
     closed: 'închis', notChecked: 'neverificat', openEdges: n => 'are găuri',
-    noFit: 'nu încape', limGeo: 'limitat de geometrie', limDens: 'limitat de densitate',
+    noFit: 'nu încape', noFitBig: 'Nu încape în cameră', limGeo: 'limitat de geometrie', limDens: 'limitat de densitate',
     warnBig: 'Piesa este mai mare decât camera de 380 × 284 × 380 mm în orice orientare pe axe și trebuie împărțită.',
     warnOpen: 'Suprafața modelului are găuri (mesh-ul nu este închis). Volumul și greutatea pot fi imprecise. Verificați și reparați modelul în Magics.',
     warnNest: 'Încadrarea pieselor nu a putut fi calculată; așezarea folosește dimensiunile de gabarit.',
@@ -490,7 +495,7 @@ const T = {
     hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră, trebuie împărțită', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
+      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
     gapOk: ['Spații între piese de cel puțin 0,7 mm, fante de cel puțin 0,5 mm'], gapBad: ['Spații între piese sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt spații între corpurile separate ale unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
     slitBad: ['Fante sub 0,5 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cea mai îngustă ≈ ${fmt(o.m, 2)} mm. Sunt canale sau fante înguste în aceeași piesă; pulberea le poate umple. În fila „Piesă” sunt marcate cu roșu. Minimul este 0,5 mm.`],
     gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'],
@@ -499,7 +504,7 @@ const T = {
     chkNote: 'Verificarea este aproximativă. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
     meshOk: ['Suprafața este închisă'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise; reparați modelul în Magics.`],
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
-    fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți. Piesa trebuie împărțită.'],
+    fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți.'],
     wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. În fila „Piesă” fiecare loc are un punct roșu (vizibil prin piesă), iar zona însăși este colorată cu roșu. Peretele minim este 0,5 mm.`],
     wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. În fila „Piesă” sunt marcate cu galben: linii de-a lungul muchiilor și puncte galbene vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
@@ -1277,7 +1282,7 @@ async function compute() {
   const en = raw.entry;
   if (en) {
     const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
-    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na)});
+    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na), nofit: res.total === 0});
     if (!en.logged) { en.log = logBody(); logEntry(en); }
     renderList();
   }
@@ -1301,6 +1306,7 @@ function renderChecks() {
 }
 function hpState(c) {
   const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id));
+  bad.sort((a, b) => (b.id === 'fitBad') - (a.id === 'fitBad'));
   return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
 const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
@@ -1312,11 +1318,13 @@ function render() {
   $('area').textContent = fmt(r.areaCm2, 1) + ' ' + t('cm2');
   $('tris').textContent = fmtInt(i.tris);
   renderChecks();
-  $('count').textContent = fmtInt(r.count);
+  const nofit = r.total === 0;
+  $('count').textContent = nofit ? t('noFitBig') : fmtInt(r.count); $('count').classList.toggle('nofit', nofit);
+  document.querySelector('#count + .unit').hidden = nofit;
+  $('oversize').hidden = !nofit;
   const pill = $('limitPill'), warn = $('buWarn');
   warn.hidden = true;
-  if (r.total === 0) { pill.innerHTML = `<span class="pill bad">${t('noFit')}</span>`; warn.hidden = false;
-    warn.textContent = t('warnBig'); }
+  if (r.total === 0) pill.innerHTML = '';
   else pill.innerHTML = r.total <= r.byDens ? `<span class="pill warn">${t('limGeo')}</span>` : `<span class="pill ok">${t('limDens')}</span>`;
   if (!nestCache.nest) { warn.hidden = false; warn.textContent = t('warnNest'); }
   $('factDens').textContent = fmt(r.count * r.volCm3 / r.chVol * 100, 1) + ' %';
@@ -1474,6 +1482,7 @@ function setView(v, keepCam) {
 }
 $('tabPart').onclick = () => setView('part');
 $('tabBU').onclick = () => setView('bu');
+$('wireBtn').onclick = () => { partMat.wireframe = !partMat.wireframe; $('wireBtn').setAttribute('aria-pressed', partMat.wireframe); };
 
 // ---------- loading ----------
 // ---------- file list ----------
@@ -1495,7 +1504,7 @@ function renderList() {
   $('filesN').textContent = '· ' + list.length;
   $('filesBody').innerHTML = list.map((en, k) => {
     const w = wOf(en), ic = en.hp === 'ok' ? ['hp-y', '✓'] : en.hp === 'bad' ? ['hp-n', '✕'] : ['hp-q', en.vol == null ? '…' : '?'];
-    return `<tr data-k="${k}"${en === cur ? ' class="cur"' : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}</td><td>${en.mat}</td>`
+    return `<tr data-k="${k}"${en === cur ? ' class="cur"' : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}${en.nofit ? `<span class="fit">${t('noFitBig')}</span>` : ''}</td><td>${en.mat}</td>`
       + `<td class="num">${fmtW(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
       + `<td class="num" data-sum>${fmtW(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(hpWord(en))}">${ic[1]}</span></td>`
       + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></td></tr>`;
@@ -1559,10 +1568,11 @@ $('resetBtn').addEventListener('click', () => {
 function newCalc() {
   list = []; raw = null; res = null; seq++; nestCache = {}; layoutCache = {}; mat = 'PA12';
   clear(partView); clear(buView);
-  ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr'].forEach(id => { $(id).hidden = true; });
+  ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr', 'oversize'].forEach(id => { $(id).hidden = true; });
   $('empty').hidden = false;
   ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris', 'count', 'factDens', 'buMass'].forEach(id => { $(id).textContent = '—'; });
   $('limitPill').innerHTML = ''; $('buWarn').hidden = true;
+  $('count').classList.remove('nofit'); document.querySelector('#count + .unit').hidden = false;
   const b = $('resetBtn'); b.classList.remove('sure'); b.textContent = t('reset');
   renderMats(); renderParams();
 }
