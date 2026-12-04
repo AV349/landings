@@ -403,9 +403,9 @@ const T = {
     meshOk: ['Поверхня замкнута'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними — виправте модель у Magics.`],
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     fitOk: ['Поміщається в камеру'], fitBad: ['Не поміщається в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм.'],
-    wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На вкладці «Деталь» кожне таке місце обведене червоним кільцем (його видно крізь деталь), а сама ділянка зафарбована червоним. Мінімальна товщина — 0,5 мм.`],
+    wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На вкладці «Деталь» кожне таке місце позначене червоною точкою (її видно крізь деталь), а сама ділянка зафарбована червоним. Мінімальна товщина — 0,5 мм.`],
     wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
-    sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На вкладці «Деталь» вони позначені жовтим: лінії по кромках і жовті кільця, які видно крізь деталь. Такі кромки можуть не надрукуватися або обламатися під час обробки, а піскоструминна обробка їх скругляє.`],
+    sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На вкладці «Деталь» вони позначені жовтим: лінії по кромках і жовті точки, які видно крізь деталь. Такі кромки можуть не надрукуватися або обламатися під час обробки, а піскоструминна обробка їх скругляє.`],
     cavOk: ['Закритих порожнин немає'], cavBad: ['Закрита порожнина всередині', () => 'Порошок звідти не вийде. Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.'],
     cavNa: ['Порожнини не перевірено', () => 'Спершу треба закрити дірки в поверхні.'],
     shells: [o => `Модель з ${o.n} окремих тіл`, () => 'Якщо це одна деталь, об’єднайте тіла в одну оболонку, інакше всередині залишаться зайві стінки.'],
@@ -454,9 +454,9 @@ const T = {
     meshOk: ['Surface is closed'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate; repair the model in Magics.`],
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
     fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls.'],
-    wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the Part tab each spot is circled by a red ring (visible through the part) and the area itself is painted red. Minimum wall is 0.5 mm.`],
+    wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the Part tab each spot has a red dot (visible through the part) and the area itself is painted red. Minimum wall is 0.5 mm.`],
     wallNa: ['Wall thickness not checked', () => 'The file is too large to check in the browser.'],
-    sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the Part tab they are marked yellow: lines along the edges and yellow rings visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
+    sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the Part tab they are marked yellow: lines along the edges and yellow dots visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
     cavOk: ['No enclosed cavities'], cavBad: ['Enclosed cavity inside', () => 'Powder cannot get out. Add at least two powder-removal holes, Ø 5–7 mm.'],
     cavNa: ['Cavities not checked', () => 'Close the holes in the surface first.'],
     shells: [o => `Model has ${o.n} separate bodies`, () => 'If this is one part, merge the bodies into one shell; otherwise extra walls stay inside.'],
@@ -505,9 +505,9 @@ const T = {
     meshOk: ['Suprafața este închisă'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise; reparați modelul în Magics.`],
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți.'],
-    wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. În fila „Piesă” fiecare loc este încercuit cu un inel roșu (vizibil prin piesă), iar zona însăși este colorată cu roșu. Peretele minim este 0,5 mm.`],
+    wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. În fila „Piesă” fiecare loc are un punct roșu (vizibil prin piesă), iar zona însăși este colorată cu roșu. Peretele minim este 0,5 mm.`],
     wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
-    sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. În fila „Piesă” sunt marcate cu galben: linii de-a lungul muchiilor și inele galbene vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
+    sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. În fila „Piesă” sunt marcate cu galben: linii de-a lungul muchiilor și puncte galbene vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
     cavOk: ['Fără cavități închise'], cavBad: ['Cavitate închisă în interior', () => 'Pulberea nu poate ieși. Adăugați cel puțin două orificii de evacuare, Ø 5–7 mm.'],
     cavNa: ['Cavități neverificate', () => 'Mai întâi trebuie închise găurile din suprafață.'],
     shells: [o => `Modelul are ${o.n} corpuri separate`, () => 'Dacă este o singură piesă, uniți corpurile într-o singură carcasă; altfel rămân pereți în plus în interior.'],
@@ -1361,7 +1361,7 @@ function decimate(q, target) {
   return out;
 }
 
-let baseGeo = null;   // centered geometry in mm, file axes (Z up)
+let baseGeo = null, partFrame = 1;   // centered geometry in mm, file axes (Z up)
 function clear(g) { while (g.children.length) { const c = g.children.pop(); c.geometry && c.geometry !== baseGeo && c.geometry.dispose(); } }
 function lineBox(sx, sy, sz, color, opacity = 1) {
   const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, sy, sz)),
@@ -1378,7 +1378,7 @@ let dotTexC = null;
 function dotTex() {
   if (dotTexC) return dotTexC;
   const c = document.createElement('canvas'); c.width = c.height = 64;
-  const x = c.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 9; x.beginPath(); x.arc(32, 32, 26, 0, 7); x.stroke();
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill();
   return dotTexC = new THREE.CanvasTexture(c);
 }
 function markerDots(pts, color) {
@@ -1391,8 +1391,8 @@ function markerDots(pts, color) {
   const xyz = new Float32Array(groups.size * 3); let n = 0;
   groups.forEach(g => { xyz[n++] = g[0] / g[3]; xyz[n++] = g[1] / g[3]; xyz[n++] = g[2] / g[3]; });
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
-  const dots = new THREE.Points(geo, new THREE.PointsMaterial({color, size: 16 * renderer.getPixelRatio(), sizeAttenuation: false,
-    map: dotTex(), alphaTest: 0.5, depthTest: false, transparent: true, opacity: 1}));
+  const dots = new THREE.Points(geo, new THREE.PointsMaterial({color, size: 11 * renderer.getPixelRatio(), sizeAttenuation: false,
+    map: dotTex(), alphaTest: 0.5, depthTest: false, transparent: true, opacity: 0.9}));
   dots.renderOrder = 10; return dots;
 }
 function rebuildViews() {
@@ -1430,6 +1430,14 @@ function rebuildViews() {
     holder.add(markerDots(pts, css('--red')));
   }
   holder.add(lineBox(d[0], d[1], d[2], css('--red'), 0.7));
+  // usable BU volume (chamber minus wall clearance), turned like the part: longest side to longest side
+  const ord = [0, 1, 2].sort((a, b) => d[a] - d[b]), cu = CH.map(x => x - 2 * SET.margin).sort((a, b) => a - b), bu = [0, 0, 0];
+  ord.forEach((ax, k) => bu[ax] = cu[k]);
+  partFrame = Math.max(...d) || 1;
+  if (!fitsChamber(d, SET.margin) || d.some((x, k) => x > bu[k] * 0.5)) {
+    holder.add(lineBox(bu[0], bu[1], bu[2], css('--ink'), 0.55));
+    partFrame = Math.max(partFrame, ...bu);
+  }
   const h = [d[0]/2, d[1]/2, d[2]/2], o = new THREE.Vector3(-h[0], -h[1], -h[2]);
   holder.add(axisLine(o, new THREE.Vector3(h[0], -h[1], -h[2]), css('--ax-x')));
   holder.add(axisLine(o, new THREE.Vector3(-h[0], h[1], -h[2]), css('--ax-y')));
@@ -1483,7 +1491,7 @@ function setView(v, keepCam) {
   if (keepCam && fitted[v]) return;
   fitted[v] = true;
   if (v === 'part') {
-    const s = Math.max(...res.d) || 1;
+    const s = partFrame;
     controls.target.set(0, 0, 0); camera.position.set(s * 1.4, s * 1.0, s * 1.7);
   } else {
     controls.target.set(0, CH[2] * 0.4, 0); camera.position.set(CH[0] * 1.1, CH[2] * 1.05, CH[1] * 1.9);
