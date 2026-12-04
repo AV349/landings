@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор STL · шпаргалка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+<style>
+:root{--red:#dd0b2f;--ink:#000;--muted:#4c5359;--gray:#ededed;--line:#d0d0d0;--good:#1d8a4a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 Montserrat,system-ui,sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:28px 24px 20px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-weight:400;font-size:28px;color:var(--red);margin:0}
+.sub{color:var(--muted);margin-top:2px}
+.sub a{color:var(--red);font-weight:500;text-decoration:none}
+.langs{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.langs button{border:0;background:transparent;font:500 12px Montserrat,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.shot{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.n{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:600;font-size:15px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.25)}
+ol{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+li .n{position:static;transform:none;box-shadow:none;width:26px;height:26px;font-size:14px}
+li b{display:block;font-weight:600;margin-bottom:2px}
+li p{margin:0;color:#222}
+li ul{margin:6px 0 0;padding-left:18px;color:#222}
+li ul li{display:list-item;margin:1px 0}
+.y{color:var(--good);font-weight:600}.x{color:var(--red);font-weight:600}
+.k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;font-weight:500;white-space:nowrap}
+.note{margin-top:18px;padding-top:12px;border-top:4px solid var(--red);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:760px){ol{grid-template-columns:1fr}.n{width:20px;height:20px;font-size:11px}h1{font-size:22px}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  .langs{display:none}
+  .page{max-width:none;padding:0}
+  body{font-size:11px}
+  h1{font-size:20px}.top{margin-bottom:8px}
+  .shot{max-width:72%;margin:0 auto}
+  ol{margin-top:10px;gap:6px 22px}
+  li ul{margin-top:2px}
+  .n{width:22px;height:22px;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .note{margin-top:8px;padding-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1 data-t="title"></h1>
+      <div class="sub"><a href="https://av349.github.io/landings/stl-calc/" target="_blank" rel="noopener">av349.github.io/landings/stl-calc</a></div>
+    </div>
+    <div class="langs" id="langs">
+      <button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button><button type="button" data-l="ro">RO</button>
+    </div>
+  </div>
+
+  <div class="shot">
+    <img src="shot.jpg" alt="" width="2000" height="1165">
+    <span class="n" style="left:9.6%;top:53%">1</span>
+    <span class="n" style="left:46.9%;top:64.6%">1</span>
+    <span class="n" style="left:1.4%;top:81.4%">2</span>
+    <span class="n" style="left:73.6%;top:41.6%">2</span>
+    <span class="n" style="left:53.7%;top:75.3%">3</span>
+    <span class="n" style="left:68.4%;top:75.3%">3</span>
+    <span class="n" style="left:64.3%;top:74.6%">4</span>
+    <span class="n" style="left:73.2%;top:8.6%">4</span>
+    <span class="n" style="left:50.8%;top:97.4%">5</span>
+    <span class="n" style="left:62%;top:64.6%">6</span>
+    <span class="n" style="left:52.8%;top:64.6%">7</span>
+  </div>
+
+  <ol id="list"></ol>
+
+  <div class="note"><span data-t="note1"></span><span>makerly.eu</span></div>
+</div>
+<script>
+const T = {
+  uk: {
+    title: 'Калькулятор STL для HP MJF · шпаргалка',
+    items: [
+      ['Завантажте файли', 'Перетягніть у вікно одразу всі файли замовлення або натисніть <span class="k">Open STL</span>. Додати ще — <span class="k">Add files</span>.'],
+      ['Матеріал', 'Усі файли спочатку в PA12. Щоб змінити, натисніть на рядок файлу — він відкриється — і виберіть матеріал праворуч.'],
+      ['Кількість і видалення', 'Кількість вводиться прямо в таблиці. Урна прибирає файл зі списку.'],
+      ['Перевірка File Check', '<span class="y">✓</span> файл відповідає HP Design Recommendations, <span class="x">✕</span> — ні. Причина — на плашці вгорі праворуч, коли файл відкритий. Перевіряємо:',
+        ['поверхня замкнута, без дірок', 'стінки від 0,5 мм', 'зазори між окремими деталями збірки від 0,7 мм', 'пази й щілини в одній деталі від 0,5 мм', 'немає закритих порожнин без двох отворів Ø 5–7 мм для порошку', 'стінка навколо порожнини від 2 мм', 'довжина не більше ніж у 10 разів за ширину']],
+      ['Підсумок замовлення', 'Скільки деталей у замовленні, загальна вага і скільки файлів пройшли перевірку.'],
+      ['Копіювати результати', 'Таблиця копіюється в буфер обміну. Вставте її (⌘V / Ctrl+V) у Excel, Google Sheets, CRM або лист: файл, матеріал, вага, кількість, разом і результат перевірки з причиною.'],
+      ['Новий розрахунок', 'Очищує список для наступного замовлення. Натисніть двічі — це захист від випадкового натискання.']
+    ],
+    note1: 'Список не зберігається після перезавантаження сторінки — скопіюйте результати заздалегідь. Перевірка приблизна: перед друком файли перевіряють інженери Makerly.'
+  },
+  en: {
+    title: 'STL calculator for HP MJF · cheat sheet',
+    items: [
+      ['Load the files', 'Drop all files of the order into the window at once, or press <span class="k">Open STL</span>. To add more, use <span class="k">Add files</span>.'],
+      ['Material', 'Every file starts as PA12. To change it, click the file’s row — it opens — and pick the material on the right.'],
+      ['Quantity and removal', 'Type the quantity right in the table. The bin removes the file from the list.'],
+      ['File Check', '<span class="y">✓</span> the file meets HP Design Recommendations, <span class="x">✕</span> it does not. The reason is on the panel at the top right when the file is open. We check:',
+        ['the surface is closed, no holes', 'walls 0.5 mm or more', 'gaps between separate parts of an assembly 0.7 mm or more', 'grooves and slits within one part 0.5 mm or more', 'no closed cavities without two Ø 5–7 mm holes for powder', 'wall around a cavity 2 mm or more', 'length no more than 10 times the width']],
+      ['Order total', 'Number of parts in the order, total weight and how many files passed the check.'],
+      ['Copy results', 'The table goes to the clipboard. Paste it (⌘V / Ctrl+V) into Excel, Google Sheets, the CRM or an email: file, material, weight, quantity, total and the check result with the reason.'],
+      ['New calculation', 'Clears the list for the next order. Press it twice — this guards against a stray click.']
+    ],
+    note1: 'The list is not kept after the page reloads — copy the results first. The check is approximate: Makerly engineers review every file before printing.'
+  },
+  ro: {
+    title: 'Calculator STL pentru HP MJF · fișă rapidă',
+    items: [
+      ['Încărcați fișierele', 'Trageți în fereastră toate fișierele comenzii deodată sau apăsați <span class="k">Open STL</span>. Pentru a adăuga altele — <span class="k">Add files</span>.'],
+      ['Material', 'Toate fișierele pornesc cu PA12. Pentru a schimba, faceți clic pe rândul fișierului — se deschide — și alegeți materialul în dreapta.'],
+      ['Cantitate și ștergere', 'Cantitatea se scrie direct în tabel. Coșul elimină fișierul din listă.'],
+      ['File Check', '<span class="y">✓</span> fișierul respectă HP Design Recommendations, <span class="x">✕</span> nu le respectă. Motivul apare pe panoul din dreapta sus când fișierul e deschis. Verificăm:',
+        ['suprafața e închisă, fără găuri', 'pereți de cel puțin 0,5 mm', 'spații între piesele separate ale unui ansamblu de cel puțin 0,7 mm', 'canale și fante în aceeași piesă de cel puțin 0,5 mm', 'fără cavități închise fără două găuri Ø 5–7 mm pentru pulbere', 'perete în jurul cavității de cel puțin 2 mm', 'lungimea de cel mult 10 ori lățimea']],
+      ['Totalul comenzii', 'Câte piese are comanda, greutatea totală și câte fișiere au trecut verificarea.'],
+      ['Copiază rezultatele', 'Tabelul se copiază în clipboard. Lipiți-l (⌘V / Ctrl+V) în Excel, Google Sheets, CRM sau e-mail: fișier, material, greutate, cantitate, total și rezultatul verificării cu motivul.'],
+      ['Calcul nou', 'Golește lista pentru următoarea comandă. Apăsați de două ori — protecție contra unui clic accidental.']
+    ],
+    note1: 'Lista nu se păstrează după reîncărcarea paginii — copiați rezultatele înainte. Verificarea este aproximativă: inginerii Makerly verifică fiecare fișier înainte de tipărire.'
+  }
+};
+let lang = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+if (!T[lang]) { try { lang = localStorage.getItem('stl-sheet-lang') || ''; } catch (e) {} }
+if (!T[lang]) lang = 'uk';
+function render() {
+  const L = T[lang];
+  document.documentElement.lang = lang === 'uk' ? 'uk' : lang;
+  document.title = L.title;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = L[el.dataset.t]; });
+  document.getElementById('list').innerHTML = L.items.map((it, k) =>
+    `<li><span class="n">${k + 1}</span><div><b>${it[0]}</b><p>${it[1]}</p>${it[2] ? '<ul>' + it[2].map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}</div></li>`).join('');
+  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+}
+document.getElementById('langs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  lang = b.dataset.l; try { localStorage.setItem('stl-sheet-lang', lang); } catch (err) {} render();
+});
+render();
+</script>
+</body>
+</html>

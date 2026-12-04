@@ -43,6 +43,8 @@ button,select{font-family:inherit}
 .titles h1{margin:0;font-size:22px;line-height:1.2;font-weight:400;color:var(--accent-text);text-wrap:balance}
 .titles small{font-size:12px;font-weight:500;color:var(--ink-muted)}
 .spacer{flex:1}
+.help{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;background:var(--surface)}
+.help:hover{border-color:var(--red);color:var(--accent-text)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-pill);padding:3px;gap:2px;background:var(--surface)}
 .seg button{border:0;background:transparent;color:var(--ink-muted);font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--radius-pill);cursor:pointer;letter-spacing:.04em}
 .seg button:hover{color:var(--ink)}
@@ -241,6 +243,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <button type="button" data-lang="en">EN</button>
     <button type="button" data-lang="ro">RO</button>
   </div>
+  <a class="help" id="helpLink" href="https://av349.github.io/landings/stl-calc/help/" target="_blank" rel="noopener" data-i18n-aria="help">?</a>
   <input type="file" id="file" accept=".stl,model/stl" multiple hidden>
 </header>
 
@@ -405,6 +408,7 @@ const T = {
     filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'File Check', total: 'Разом',
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
+    help: 'Шпаргалка',
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
@@ -453,6 +457,7 @@ const T = {
     filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
+    help: 'Cheat sheet',
     emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
@@ -501,6 +506,7 @@ const T = {
     filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
+    help: 'Fișă rapidă',
     emptyTitle: 'Trageți aici unul sau mai multe fișiere STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
@@ -526,6 +532,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', t(el.dataset.i18nPh)));
   if (typeof renderWho === 'function') renderWho();
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const hl = $('helpLink'); hl.href = hl.href.split('?')[0] + '?lang=' + lang; hl.title = t('help');
   document.title = t('title');
   renderMats(); renderParams();
   if (res) render(true);
@@ -1474,10 +1481,21 @@ $('copyBtn').addEventListener('click', async () => {
   const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
   rows.push([t('total'), '', '', q, fmtW(g), t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length)]);
   const txt = [head].concat(rows).map(r => r.join('\t')).join('\n');
+  // also a real table, so Word, Pages, Google Docs and mail keep the columns
+  const bd = 'border:1px solid #c8c8c8;padding:4px 8px;', R = new Set([2, 3, 4]);
+  const cell = (v, k, tag, extra = '') => `<${tag} style="${bd}${R.has(k) ? 'text-align:right;' : ''}${extra}">${escH(v)}</${tag}>`;
+  const html = '<table style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:10pt">'
+    + '<tr>' + head.map((v, k) => cell(v, k, 'th', 'background:#ededed;font-weight:bold;text-align:' + (R.has(k) ? 'right' : 'left') + ';')).join('') + '</tr>'
+    + rows.map((r, i) => '<tr>' + r.map((v, k) => cell(v, k, 'td', (i === rows.length - 1 ? 'font-weight:bold;' : '')
+        + (k === 5 && i < rows.length - 1 ? (list[i].hp === 'ok' ? 'color:#1d8a4a;' : list[i].hp === 'bad' ? 'color:#dd0b2f;' : 'color:#4c5359;') : ''))).join('') + '</tr>').join('')
+    + '</table>';
   let ok = false;
-  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
-  if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-    try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  const onCopy = e => { e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', txt); e.preventDefault(); ok = true; };
+  document.addEventListener('copy', onCopy);
+  try { document.execCommand('copy'); } catch (e) {}
+  document.removeEventListener('copy', onCopy);
+  if (!ok) try { await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([txt], {type: 'text/plain'})})]); ok = true; } catch (e) {}
+  if (!ok) try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
   const b = $('copyBtn'); b.textContent = ok ? t('copied') : '✕'; setTimeout(() => { b.textContent = t('copy'); }, 1600);
 });
 let resetTimer = 0;
