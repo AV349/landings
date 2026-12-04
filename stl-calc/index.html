@@ -1402,19 +1402,15 @@ function rebuildViews() {
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tq, 3));
     holder.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({color: css('--red'), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})));
   }
-  // usable BU volume (chamber minus wall clearance), turned like the part: longest side to longest side
-  const ord = [0, 1, 2].sort((a, b) => d[a] - d[b]), cu = CH.map(x => x - 2 * SET.margin).sort((a, b) => a - b), bu = [0, 0, 0];
-  ord.forEach((ax, k) => bu[ax] = cu[k]);
-  holder.add(lineBox(bu[0], bu[1], bu[2], css('--ink'), 0.6));
-  partFrame = Math.max(...d, ...bu);
-  const h = [d[0]/2, d[1]/2, d[2]/2], o = new THREE.Vector3(-h[0], -h[1], -h[2]);
-  holder.add(axisLine(o, new THREE.Vector3(h[0], -h[1], -h[2]), css('--ax-x')));
-  holder.add(axisLine(o, new THREE.Vector3(-h[0], h[1], -h[2]), css('--ax-y')));
-  holder.add(axisLine(o, new THREE.Vector3(-h[0], -h[1], h[2]), css('--ax-z')));
   partView.add(holder);
-  // floor = bottom of the BU volume, 10 mm cells
-  const grid = new THREE.GridHelper(500, 50, css('--stage-grid'), css('--stage-grid'));
-  grid.position.y = -bu[2] / 2; partView.add(grid);
+  // BU chamber drawn as in the BU view (red frame + red floor), turned like the part: longest side to longest side
+  const ord = [0, 1, 2].sort((a, b) => d[a] - d[b]), cs = [...CH].sort((a, b) => a - b), bu = [0, 0, 0];
+  ord.forEach((ax, k) => bu[ax] = cs[k]);
+  partFrame = Math.max(...d, ...bu);
+  partView.add(lineBox(bu[0], bu[2], bu[1], css('--red')));   // file (x, y, z up) → screen (x, z, y)
+  const pfloor = new THREE.GridHelper(bu[0], Math.round(bu[0] / 20), css('--red'), css('--red'));
+  pfloor.material.transparent = true; pfloor.material.opacity = 0.45;
+  pfloor.scale.z = bu[1] / bu[0]; pfloor.position.y = -bu[2] / 2; partView.add(pfloor);
 
   // BU view: printer X → x, printer Z (height) → y, printer Y → z
   clear(buView);
