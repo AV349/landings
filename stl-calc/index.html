@@ -12,7 +12,7 @@
 :root{
   --red:#dd0b2f; --red-dark:#bb0f26; --accent-text:#dd0b2f; --on-red:#ffffff;
   --surface:#ffffff; --surface-gray:#ededed; --ink:#000000; --ink-muted:#4c5359; --ink-heading-gray:#87898b; --line:#d0d0d0;
-  --stage:#ededed; --stage-grid:#d0d0d0; --part:#5d6166; --sharp:#e8a000;
+  --stage:#ededed; --stage-grid:#d0d0d0; --part:#5d6166; --sharp:#e8a000; --good:#1d8a4a;
   --ax-x:#dd0b2f; --ax-y:#87898b; --ax-z:#000000;
   --logo-word:#1a171b;
   --sans:Montserrat,"Helvetica Neue",Arial,sans-serif;
@@ -21,11 +21,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --accent-text:#ff5c70; --surface:#141315; --surface-gray:#242326; --ink:#ffffff; --ink-muted:#c9ccce; --ink-heading-gray:#9a9c9e; --line:#3a393c;
-  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a;
+  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d;
   --ax-x:#ff5c70; --ax-y:#9a9c9e; --ax-z:#ffffff; --logo-word:#ffffff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --accent-text:#ff5c70; --surface:#141315; --surface-gray:#242326; --ink:#ffffff; --ink-muted:#c9ccce; --ink-heading-gray:#9a9c9e; --line:#3a393c;
-  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a;
+  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d;
   --ax-x:#ff5c70; --ax-y:#9a9c9e; --ax-z:#ffffff; --logo-word:#ffffff; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -141,6 +141,21 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .settings{padding:0 var(--space-4) var(--space-4)}
 .settings .rows{margin-top:0}
 .settings .row:first-child{border-top:0}
+.hp{border-width:2px}
+.hp.ok{border-color:var(--good)}
+.hp.bad{border-color:var(--red);background:var(--red);color:var(--on-red)}
+.hp.na{border-color:var(--ink-muted)}
+.hp-head{display:flex;gap:var(--space-3);align-items:center}
+.hp-ic{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;line-height:1}
+.hp.ok .hp-ic{background:var(--good);color:#fff}
+.hp.bad .hp-ic{background:var(--on-red);color:var(--red)}
+.hp.na .hp-ic{border:2px solid var(--ink-muted);color:var(--ink-muted)}
+.hp-k{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.hp-t{display:block;font-size:20px;font-weight:500;line-height:1.25}
+.hp.ok .hp-t{color:var(--good)}
+.hp ul{margin:var(--space-3) 0 0;padding-left:20px;font-size:14px;line-height:1.45}
+.hp ul li{margin:4px 0}
+.hp .hp-crit{font-size:12px;line-height:1.5;margin:var(--space-3) 0 0;opacity:.8}
 .note{font-size:12px;color:var(--ink-muted);margin:var(--space-3) 0 0;line-height:1.5}
 
 /* footer: makerly.eu + red rule */
@@ -205,6 +220,11 @@ details.card[open] summary svg{transform:rotate(180deg)}
   </section>
 
   <aside class="panel">
+    <div class="card hp" id="hpCard" hidden>
+      <div class="hp-head"><span class="hp-ic" id="hpIc" aria-hidden="true"></span><b class="hp-t" id="hpTitle"></b></div>
+      <ul id="hpList"></ul>
+      <p class="hp-crit" id="hpCrit" data-i18n="hpCrit"></p>
+    </div>
     <div class="card">
       <h2 data-i18n="dimsTitle"></h2>
       <div class="dims">
@@ -297,6 +317,16 @@ const T = {
     warnNest: 'Вкладання деталей порахувати не вдалося, укладання за габаритами.',
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', err: 'Помилка: ',
     chkTitle: 'Перевірка за техвимогами Makerly', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
+    hpOk: 'Файл відповідає HP Design Recommendations', hpBad: 'Файл не відповідає HP Design Recommendations', hpNa: 'Не все вдалося перевірити',
+    hpCrit: 'Перевіряємо: поверхня замкнута; стінки від 0,5 мм; зазори між поверхнями від 0,7 мм; довжина : ширина не більше 10 : 1; закритих порожнин немає; стінка навколо порожнини від 2 мм.',
+    hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`,
+      aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
+      hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
+      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', cavNa: () => 'порожнини не перевірено'},
+    gapOk: ['Зазори між поверхнями не менші 0,7 мм'], gapBad: ['Є зазори менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це щілини між стінками або між частинами збірки: їх може спекти порошком. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
+    gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
+    aspectOk: ['Пропорції без ризику викривлення'], aspect: [o => `Довга тонка деталь, ${fmt(o.r, 0)} : 1`, () => 'За габаритами довжина більше ніж у 10 разів перевищує ширину. HP попереджає: такі деталі може повести. Потовщіть деталь або додайте ребра.'],
+    hollowOk: ['Стінка навколо порожнини не тонша 2 мм'], hollowBad: ['Стінка навколо порожнини тонша 2 мм', o => `Найтонше місце ≈ ${fmt(o.m, 1)} мм. HP рекомендує для порожнистих деталей стінку від 2 мм.`],
     chkNote: 'Перевірка приблизна. Перед друком кожен файл перевіряють інженери Makerly.',
     meshOk: ['Поверхня замкнута'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними — виправте модель у Magics.`],
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
@@ -332,6 +362,16 @@ const T = {
     warnNest: 'Nesting could not be computed; packing uses bounding boxes.',
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', err: 'Error: ',
     chkTitle: 'Check against Makerly design rules', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
+    hpOk: 'File meets HP Design Recommendations', hpBad: 'File does not meet HP Design Recommendations', hpNa: 'Not everything could be checked',
+    hpCrit: 'Checked: closed surface; walls 0.5 mm or more; gaps between surfaces 0.7 mm or more; length : width no more than 10 : 1; no enclosed cavities; wall around a cavity 2 mm or more.',
+    hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
+      aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
+      hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
+      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', cavNa: () => 'cavities not checked'},
+    gapOk: ['Gaps between surfaces 0.7 mm or more'], gapBad: ['Gaps under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are slits between walls or between parts of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
+    gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'],
+    aspectOk: ['Proportions carry no warping risk'], aspect: [o => `Long thin part, ${fmt(o.r, 0)} : 1`, () => 'By its dimensions the part is more than 10 times longer than it is wide. HP warns such parts can warp. Make it thicker or add ribs.'],
+    hollowOk: ['Wall around the cavity 2 mm or more'], hollowBad: ['Wall around the cavity thinner than 2 mm', o => `Thinnest point ≈ ${fmt(o.m, 1)} mm. HP recommends a wall of 2 mm or more for hollow parts.`],
     chkNote: 'This check is approximate. Makerly engineers review every file before printing.',
     meshOk: ['Surface is closed'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate; repair the model in Magics.`],
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
@@ -367,6 +407,16 @@ const T = {
     warnNest: 'Încadrarea pieselor nu a putut fi calculată; așezarea folosește dimensiunile de gabarit.',
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', err: 'Eroare: ',
     chkTitle: 'Verificare după cerințele Makerly', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
+    hpOk: 'Fișierul respectă HP Design Recommendations', hpBad: 'Fișierul nu respectă HP Design Recommendations', hpNa: 'Nu totul a putut fi verificat',
+    hpCrit: 'Verificăm: suprafață închisă; pereți de cel puțin 0,5 mm; spații între suprafețe de cel puțin 0,7 mm; lungime : lățime cel mult 10 : 1; fără cavități închise; perete în jurul cavității de cel puțin 2 mm.',
+    hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`,
+      aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
+      hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
+      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', cavNa: () => 'cavitățile neverificate'},
+    gapOk: ['Spații între suprafețe de cel puțin 0,7 mm'], gapBad: ['Spații sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt fante între pereți sau între piesele unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
+    gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'],
+    aspectOk: ['Proporții fără risc de deformare'], aspect: [o => `Piesă lungă și subțire, ${fmt(o.r, 0)} : 1`, () => 'După dimensiuni, lungimea depășește de peste 10 ori lățimea. HP avertizează că astfel de piese se pot deforma. Îngroșați piesa sau adăugați nervuri.'],
+    hollowOk: ['Perete în jurul cavității de cel puțin 2 mm'], hollowBad: ['Perete în jurul cavității mai subțire de 2 mm', o => `Cel mai subțire loc ≈ ${fmt(o.m, 1)} mm. HP recomandă pentru piesele goale un perete de cel puțin 2 mm.`],
     chkNote: 'Verificarea este aproximativă. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
     meshOk: ['Suprafața este închisă'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise; reparați modelul în Magics.`],
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
@@ -550,18 +600,20 @@ function topology(p, ctr, sgn = 1) {
     const a = find(vid[t*3]), b = find(vid[t*3+1]), c = find(vid[t*3+2]);
     par[b] = a; par[find(c)] = a;
   }
-  const comps = new Map();
+  const comps = new Map(), tc = new Int32Array(n);
   for (let t = 0; t < n; t++) {
-    const r = find(vid[t*3]), i = t * 9;
+    const r = find(vid[t*3]), i = t * 9; tc[t] = r;
     const ax = p[i]-ctr[0], ay = p[i+1]-ctr[1], az = p[i+2]-ctr[2], bx = p[i+3]-ctr[0], by = p[i+4]-ctr[1], bz = p[i+5]-ctr[2], cx = p[i+6]-ctr[0], cy = p[i+7]-ctr[1], cz = p[i+8]-ctr[2];
     const v = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-    const c = comps.get(r); if (c) { c.vol += v; c.tris++; } else comps.set(r, {vol: v, tris: 1});
+    const c = comps.get(r); if (c) { c.vol += v; c.tris++; } else comps.set(r, {vol: v, tris: 1, root: r});
   }
-  return {open, sharp: new Float32Array(sharp), sharpLen, comps: [...comps.values()].sort((a, b) => Math.abs(b.vol) - Math.abs(a.vol))};
+  return {open, sharp: new Float32Array(sharp), sharpLen, tc, comps: [...comps.values()].sort((a, b) => Math.abs(b.vol) - Math.abs(a.vol))};
 }
 
 // Wall thickness: from every triangle a ray goes inward; if it leaves the solid within `lim` mm, the wall there is thin.
-function thinWalls(p, sgn, lim) {
+// With out = true the ray goes outward instead and looks for the solid's surface again: a gap narrower than `lim`.
+// mask (optional): only these triangles are tested.
+function thinWalls(p, sgn, lim, out = false, mask = null) {
   const n = p.length / 9; if (n > 2e6) return null;
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
@@ -581,8 +633,8 @@ function thinWalls(p, sgn, lim) {
   }
   const tris = []; let area = 0, total = 0, min = Infinity;
   for (let t = 0; t < n; t++) {
-    if (!ar[t]) continue; total += ar[t];
-    const i = t * 9, dx = -nrm[t*3], dy = -nrm[t*3+1], dz = -nrm[t*3+2];
+    if (!ar[t] || (mask && !mask[t])) continue; total += ar[t];
+    const sd = out ? 1 : -1, i = t * 9, dx = sd * nrm[t*3], dy = sd * nrm[t*3+1], dz = sd * nrm[t*3+2];
     const ox = (p[i] + p[i+3] + p[i+6]) / 3, oy = (p[i+1] + p[i+4] + p[i+7]) / 3, oz = (p[i+2] + p[i+5] + p[i+8]) / 3;
     const ex = ox + dx * lim, ey = oy + dy * lim, ez = oz + dz * lim;
     const x0 = ci(Math.min(ox, ex), 0), x1 = ci(Math.max(ox, ex), 0), y0 = ci(Math.min(oy, ey), 1), y1 = ci(Math.max(oy, ey), 1), z0 = ci(Math.min(oz, ez), 2), z1 = ci(Math.max(oz, ez), 2);
@@ -590,7 +642,7 @@ function thinWalls(p, sgn, lim) {
     for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = cells.get((z * N[1] + y) * N[0] + x); if (!c) continue;
       for (const u of c) {
-        if (u === t || nrm[u*3] * dx + nrm[u*3+1] * dy + nrm[u*3+2] * dz <= 0.05) continue;   // must be an exit face
+        if (u === t || sd * -(nrm[u*3] * dx + nrm[u*3+1] * dy + nrm[u*3+2] * dz) <= 0.05) continue;   // inward: an exit face; outward: an entry face
         const j = u * 9;
         const e1x = p[j+3]-p[j], e1y = p[j+4]-p[j+1], e1z = p[j+5]-p[j+2], e2x = p[j+6]-p[j], e2y = p[j+7]-p[j+1], e2z = p[j+8]-p[j+2];
         const px = dy*e2z - dz*e2y, py = dz*e2x - dx*e2z, pz = dx*e2y - dy*e2x, det = e1x*px + e1y*py + e1z*pz;
@@ -620,6 +672,10 @@ function runChecks(p, info, d, fileSize) {
   if (!tw) out.push({s: 'warn', id: 'wallNa'});
   else if (tw.area > thinLim) out.push({s: 'bad', id: 'wallBad', a: tw.area, m: tw.min});
   else out.push({s: 'ok', id: 'wallOk'});
+  const gp = thinWalls(p, info.sgn, 0.7, true);
+  if (!gp) out.push({s: 'warn', id: 'gapNa'});
+  else if (gp.area > Math.max(1, 2e-4 * gp.total)) out.push({s: 'bad', id: 'gapBad', a: gp.area, m: gp.min});
+  else out.push({s: 'ok', id: 'gapOk'});
   if (topo) out.push(topo.sharpLen > 1 ? {s: 'warn', id: 'sharp', l: topo.sharpLen} : {s: 'ok', id: 'sharpOk'});
   if (!topo || topo.open) out.push({s: 'warn', id: 'cavNa'});
   else {
@@ -627,12 +683,20 @@ function runChecks(p, info, d, fileSize) {
     const cav = topo.comps.filter(c => Math.sign(c.vol) !== sg && Math.abs(c.vol) > tiny).length;
     const bodies = topo.comps.filter(c => Math.sign(c.vol) === sg && Math.abs(c.vol) > tiny).length;
     out.push(cav ? {s: 'bad', id: 'cavBad', n: cav} : {s: 'ok', id: 'cavOk'});
+    if (cav) {
+      const roots = new Set(topo.comps.filter(c => Math.sign(c.vol) !== sg && Math.abs(c.vol) > tiny).map(c => c.root));
+      const mask = new Uint8Array(topo.tc.length); for (let k = 0; k < mask.length; k++) if (roots.has(topo.tc[k])) mask[k] = 1;
+      const hw = thinWalls(p, info.sgn, 2, false, mask);
+      if (hw) out.push(hw.area > Math.max(1, 2e-4 * hw.total) ? {s: 'bad', id: 'hollowBad', m: hw.min} : {s: 'ok', id: 'hollowOk'});
+    }
     if (bodies > 1) out.push({s: 'warn', id: 'shells', n: bodies});
   }
   const s = [...d].sort((a, b) => a - b);
+  const asp = s[2] / Math.max(s[1], 1e-6);
+  out.push(asp > 10 ? {s: 'warn', id: 'aspect', r: asp} : {s: 'ok', id: 'aspectOk'});
   if (s[0] < 5 && s[1] > 50) out.push({s: 'warn', id: 'flat', m: s[0]});
   if (fileSize != null) out.push({s: fileSize > 50 * 1048576 ? 'warn' : 'ok', id: fileSize > 50 * 1048576 ? 'sizeBig' : 'sizeOk', m: fileSize / 1048576});
-  return {items: out, thin: tw ? tw.tris : []};
+  return {items: out, thin: (tw ? tw.tris : []).concat(gp ? gp.tris : [])};
 }
 
 // ---------- packing ----------
@@ -1015,7 +1079,7 @@ $('whoForm').addEventListener('submit', e => {
 $('whoChange').addEventListener('click', askWho);
 if (LOG_ON && !who) askWho();
 const ISSUE_RU = {meshBad: 'дырки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallNa: 'стенки не проверены',
-  sharp: 'острые кромки', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
+  sharp: 'острые кромки', gapBad: 'зазоры <0,7 мм', gapNa: 'зазоры не проверены', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
 function logCalc() {
   if (!LOG_ON || !raw || !res) return;
   if (!who) { askWho(); return; }
@@ -1079,7 +1143,16 @@ function renderChecks() {
   const n = c.items.filter(it => it.s !== 'ok').length;
   $('chkPill').innerHTML = n ? `<span class="pill bad">${t('chkIssues')(n)}</span>` : `<span class="pill ok">${t('chkOk')}</span>`;
   $('chkCard').hidden = false;
+  const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id)), R = t('hpR');
+  const st = bad.length ? 'bad' : na.length ? 'na' : 'ok';
+  $('hpCard').className = 'card hp ' + st;
+  $('hpIc').textContent = st === 'ok' ? '✓' : st === 'bad' ? '✕' : '?';
+  $('hpTitle').textContent = t(st === 'ok' ? 'hpOk' : st === 'bad' ? 'hpBad' : 'hpNa');
+  $('hpList').innerHTML = bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
+  $('hpList').hidden = $('hpCrit').hidden = st === 'ok';
+  $('hpCard').hidden = false;
 }
+const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
 function render() {
   const r = res, i = raw.info, b = r.best;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
