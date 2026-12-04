@@ -229,6 +229,62 @@ details.card[open] summary svg{transform:rotate(180deg)}
   .row{padding:6px 0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* PDF report: preview over the app on screen, only the A4 sheets on paper */
+.rep{position:fixed;inset:0;z-index:60;background:var(--surface-gray);overflow:auto;padding:0 16px 32px}
+.rep-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 0;background:var(--surface-gray)}
+.rep-bar b{font-size:18px;font-weight:400;color:var(--accent-text)}
+.rep-bar small{font-size:12px;font-weight:500;color:var(--ink-muted);flex:1 1 200px}
+.rep-busy{text-align:center;padding:48px 0;font-weight:500}
+.sheet{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#000;padding:12mm 14mm 14mm;position:relative;overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:var(--sans);font-size:9.5pt;line-height:1.4;display:flex;flex-direction:column;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:4mm;border-bottom:1px solid #d0d0d0;margin-bottom:6mm}
+.s-head .logo{height:24px;width:127px}
+.s-head .logo .w{fill:#1a171b}
+.s-head span{font-size:8.5pt;font-weight:500;color:#4c5359;text-align:right}
+.sheet h1{font-size:20pt;line-height:1.2;font-weight:400;color:#dd0b2f;margin:0 0 2mm}
+.sheet h2{font-size:14pt;line-height:1.25;font-weight:500;margin:0;overflow-wrap:anywhere}
+.sheet h3{font-size:8.5pt;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4c5359;margin:0 0 2mm}
+.s-sub{color:#4c5359;margin:0 0 6mm}
+.s-tab{width:100%;border-collapse:collapse;font-size:9pt}
+.s-tab th{font-size:8pt;font-weight:500;color:#4c5359;text-align:left;padding:0 2mm 1.5mm;vertical-align:bottom}
+.s-tab td{padding:1.5mm 2mm;border-top:1px solid #d0d0d0;vertical-align:top}
+.s-tab .num{text-align:right;white-space:nowrap}
+.s-tab .fn{font-weight:500;overflow-wrap:anywhere}
+.s-tab tfoot td{font-weight:600;border-top:2px solid #d0d0d0}
+.s-ok{color:#1d8a4a;font-weight:600}.s-bad{color:#dd0b2f;font-weight:600}.s-na{color:#4c5359;font-weight:600}
+.s-file{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin-bottom:3mm}
+.s-verdict.ok{background:#1d8a4a}.s-verdict.na{background:#4c5359}
+.s-verdict{flex:none;background:#dd0b2f;color:#fff;border-radius:999px;padding:1.2mm 4mm;font-size:9pt;font-weight:500;white-space:nowrap}
+.s-facts{display:flex;flex-wrap:wrap;gap:1mm 9mm;margin-bottom:4mm}
+.s-facts div{font-weight:500}
+.s-facts span{display:block;color:#4c5359;font-size:8pt;font-weight:400}
+.s-views{display:grid;grid-template-columns:2fr 1fr;gap:3mm;align-items:start}
+.s-views figure{margin:0}
+.s-views .s-side{display:flex;flex-direction:column;gap:3mm}
+.s-views img{display:block;width:100%;border-radius:3mm}
+.s-views figcaption{font-size:8pt;color:#4c5359;margin-top:1mm}
+.s-legend{font-size:8pt;color:#4c5359;margin:3mm 0 4mm}
+.s-n{display:inline-flex;align-items:center;justify-content:center;min-width:5mm;height:5mm;padding:0 1mm;border-radius:999px;background:#dd0b2f;color:#fff;font-weight:600;font-size:7.5pt}
+.s-n.o{background:none;color:#000;border:1px solid #87898b}
+.s-iss td{font-size:8.5pt;padding:2mm 2mm;line-height:5mm}
+.s-iss .s-n{vertical-align:top}
+.s-iss tr.c td{border-top:0;padding-top:0}
+.s-iss td:first-child{width:9mm}
+.s-iss .w{width:30%}
+.s-note{margin-top:auto;padding-top:4mm;font-size:8pt;color:#4c5359}
+.s-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:#dd0b2f}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important}
+  body>*:not(#rep){display:none!important}
+  .rep{position:static;padding:0;overflow:visible;background:#fff}
+  .rep-bar{display:none!important}
+  .sheet{margin:0;box-shadow:none;break-after:page}
+  .sheet:last-child{break-after:auto}
+}
 </style>
 </head>
 <body>
@@ -279,6 +335,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
       <div class="files-btns">
         <label class="lbtn" for="file" tabindex="0" data-i18n="addMore"></label>
         <button type="button" class="lbtn" id="resetBtn" data-i18n="reset"></button>
+        <button type="button" class="lbtn" id="repBtn" data-i18n="repBtn"></button>
         <button type="button" class="btn sm" id="copyBtn" data-i18n="copy"></button>
       </div>
     </div>
@@ -355,6 +412,20 @@ details.card[open] summary svg{transform:rotate(180deg)}
   </form>
 </div>
 <div class="rule"></div>
+<div class="rep" id="rep" hidden>
+  <div class="rep-bar">
+    <b data-i18n="repTitle"></b>
+    <div class="seg" role="group" id="repLangs" data-i18n-aria="repLang">
+      <button type="button" data-lang="uk">UA</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ro">RO</button>
+    </div>
+    <small id="repHint" data-i18n="repHint"></small>
+    <button type="button" class="btn sm" id="repPrint" data-i18n="repPrint"></button>
+    <button type="button" class="lbtn" id="repClose" data-i18n="repClose"></button>
+  </div>
+  <div id="repPages"></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -418,6 +489,17 @@ const T = {
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
     help: 'Шпаргалка',
+    repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'Закрити', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
+    repHint: 'У вікні друку виберіть «Зберегти як PDF».', repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
+    rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
+    rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — де проблеми і як їх виправити.' : '.'),
+    rDims: 'Габарити', rViews: ['Ізометрія', 'Зверху', 'Спереду'],
+    rLegend: 'Червоним позначені проблемні місця, жовтим — гострі кромки. Цифри на видах — номери в таблиці. Координати — у мм від кута габариту з найменшими X, Y, Z.',
+    rNo: '№', rWhat: 'Що не так', rWhere: 'Де (X / Y / Z, мм)', rFix: 'Що зробити', rWhole: 'уся деталь', rMore: n => `і ще ${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`,
+    rFixes: {meshBad: 'Закрийте дірки й експортуйте замкнуту (watertight) модель.', wallBad: 'Потовщіть стінки щонайменше до 0,5 мм.', gapBad: 'Збільште зазор між частинами щонайменше до 0,7 мм.',
+      slitBad: 'Розширте щілину щонайменше до 0,5 мм.', sharp: 'Притупіть кромку: кут від 10° або фаска чи радіус.', fitBad: 'Поділіть модель на частини, кожна не більша за 350 × 254 × 350 мм.',
+      cavBad: 'Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.', hollowBad: 'Потовщіть стінку навколо порожнини щонайменше до 2 мм.', overlap: 'Об’єднайте тіла в одну оболонку (Boolean union).',
+      thinBig: 'Додайте внутрішній каркас або ребра, або поділіть модель на частини.', aspect: 'Потовщіть деталь або додайте ребра жорсткості.', flat: 'Збільште товщину до 5 мм або додайте ребра жорсткості.'},
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
@@ -469,6 +551,17 @@ const T = {
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
     help: 'Cheat sheet',
+    repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Close', repLang: 'Report language', repBusy: 'Preparing the report…',
+    repHint: 'In the print dialog choose “Save as PDF”.', repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
+    rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
+    rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, where the problems are and how to fix them.' : '.'),
+    rDims: 'Dimensions', rViews: ['Isometric', 'Top', 'Front'],
+    rLegend: 'Problem areas are marked red, sharp edges yellow. Numbers on the views match the table. Coordinates are in mm from the bounding-box corner with the smallest X, Y, Z.',
+    rNo: 'No.', rWhat: 'What is wrong', rWhere: 'Where (X / Y / Z, mm)', rFix: 'What to do', rWhole: 'whole part', rMore: n => `and ${n} more ${n === 1 ? 'spot' : 'spots'}`,
+    rFixes: {meshBad: 'Close the holes and export a closed (watertight) model.', wallBad: 'Thicken the walls to at least 0.5 mm.', gapBad: 'Widen the gap between parts to at least 0.7 mm.',
+      slitBad: 'Widen the slit to at least 0.5 mm.', sharp: 'Blunt the edge: an angle of 10° or more, or a chamfer or fillet.', fitBad: 'Split the model so each part is no larger than 350 × 254 × 350 mm.',
+      cavBad: 'Add at least two powder-removal holes, Ø 5–7 mm.', hollowBad: 'Thicken the wall around the cavity to at least 2 mm.', overlap: 'Merge the bodies into one shell (Boolean union).',
+      thinBig: 'Add an inner frame or ribs, or split the model.', aspect: 'Make the part thicker or add stiffening ribs.', flat: 'Increase the thickness to 5 mm or add stiffening ribs.'},
     emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
@@ -520,6 +613,17 @@ const T = {
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
     help: 'Fișă rapidă',
+    repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Închide', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
+    repHint: 'În fereastra de imprimare alegeți „Salvare ca PDF”.', repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
+    rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
+    rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — unde sunt problemele și cum se corectează.' : '.'),
+    rDims: 'Dimensiuni', rViews: ['Izometric', 'De sus', 'Din față'],
+    rLegend: 'Zonele cu probleme sunt marcate cu roșu, muchiile ascuțite cu galben. Numerele de pe vederi corespund tabelului. Coordonatele sunt în mm față de colțul gabaritului cu cele mai mici X, Y, Z.',
+    rNo: 'Nr.', rWhat: 'Ce nu este în regulă', rWhere: 'Unde (X / Y / Z, mm)', rFix: 'Ce trebuie făcut', rWhole: 'toată piesa', rMore: n => n === 1 ? 'și încă 1 loc' : `și încă ${n} locuri`,
+    rFixes: {meshBad: 'Închideți găurile și exportați un model închis (watertight).', wallBad: 'Îngroșați pereții la cel puțin 0,5 mm.', gapBad: 'Măriți spațiul dintre piese la cel puțin 0,7 mm.',
+      slitBad: 'Lărgiți fanta la cel puțin 0,5 mm.', sharp: 'Teșiți muchia: unghi de cel puțin 10°, teșitură sau rază.', fitBad: 'Împărțiți modelul în părți de cel mult 350 × 254 × 350 mm.',
+      cavBad: 'Adăugați cel puțin două orificii de evacuare a pulberii, Ø 5–7 mm.', hollowBad: 'Îngroșați peretele din jurul cavității la cel puțin 2 mm.', overlap: 'Uniți corpurile într-o singură carcasă (Boolean union).',
+      thinBig: 'Adăugați un cadru interior sau nervuri, ori împărțiți modelul.', aspect: 'Îngroșați piesa sau adăugați nervuri de rigidizare.', flat: 'Măriți grosimea la 5 mm sau adăugați nervuri de rigidizare.'},
     emptyTitle: 'Trageți aici unul sau mai multe fișiere STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
@@ -531,6 +635,8 @@ let lang = (() => {
   return n === 'ro' ? 'ro' : (n === 'uk' || n === 'ru') ? 'uk' : 'en';
 })();
 const t = k => T[lang][k] ?? T.en[k] ?? k;
+// inside an embedded frame (the claude.ai artifact) window.print is blocked: the report bar says where saving works
+const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
 // materials: density, g/cm³
 const MATS = [['PA12', 1.01], ['PA12W', 1.01], ['TPU', 1.16]];
@@ -544,6 +650,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', t(el.dataset.i18nPh)));
   if (typeof renderWho === 'function') renderWho();
+  if (FRAMED) { $('repHint').textContent = t('repFrame'); $('repPrint').hidden = true; }
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   const hl = $('helpLink'); hl.href = hl.href.split('?')[0] + '?lang=' + lang; hl.title = t('help');
   document.title = t('title');
@@ -659,10 +766,10 @@ function topology(p, ctr, sgn = 1) {
   let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
   const q = 1e5 / Math.max(hi[0] - lo[0] + hi[1] - lo[1] + hi[2] - lo[2], 1e-9);
-  const ids = new Map(), vid = new Uint32Array(n * 3);
+  const ids = new Map(), vid = new Uint32Array(n * 3), vx = [];
   for (let i = 0; i < n * 3; i++) {
     const k = Math.round(p[i*3]*q) + ',' + Math.round(p[i*3+1]*q) + ',' + Math.round(p[i*3+2]*q);
-    let id = ids.get(k); if (id === undefined) { id = ids.size; ids.set(k, id); } vid[i] = id;
+    let id = ids.get(k); if (id === undefined) { id = ids.size; ids.set(k, id); vx.push(p[i*3], p[i*3+1], p[i*3+2]); } vid[i] = id;
   }
   // edges: value = first triangle * 1024 + use count. When the second triangle arrives,
   // the two faces are tested for a knife edge: a convex edge whose faces meet at less than 10°.
@@ -693,7 +800,10 @@ function topology(p, ctr, sgn = 1) {
     if (c === 1) knife(Math.floor(v / 1024), t, a, b, e);
   }
   // a hole leaves an edge with an odd number of faces; 4, 6… faces on one edge are bodies touching along it, not a hole
-  let open = 0; edges.forEach(v => { if (v % 2) open++; });
+  // open edges as segments (for the PDF report: where the holes are)
+  let open = 0; const openSeg = [];
+  edges.forEach((v, k) => { if (!(v % 2)) return; open++; if (openSeg.length >= 3e5) return;
+    const a = Math.floor(k / B), b = k - a * B; openSeg.push(vx[a*3], vx[a*3+1], vx[a*3+2], vx[b*3], vx[b*3+1], vx[b*3+2]); });
   const par = new Int32Array(ids.size); for (let i = 0; i < par.length; i++) par[i] = i;
   const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   for (let t = 0; t < n; t++) {
@@ -707,7 +817,7 @@ function topology(p, ctr, sgn = 1) {
     const v = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
     const c = comps.get(r); if (c) { c.vol += v; c.tris++; } else comps.set(r, {vol: v, tris: 1, root: r});
   }
-  return {open, sharp: new Float32Array(sharp), sharpLen, tc, comps: [...comps.values()].sort((a, b) => Math.abs(b.vol) - Math.abs(a.vol))};
+  return {open, openSeg: new Float32Array(openSeg), sharp: new Float32Array(sharp), sharpLen, tc, comps: [...comps.values()].sort((a, b) => Math.abs(b.vol) - Math.abs(a.vol))};
 }
 
 // Wall thickness: from every triangle a ray goes inward; if it leaves the solid within `lim` mm, the wall there is thin.
@@ -810,7 +920,7 @@ function overlapBodies(p, tc, sgn, roots) {
 
 // all checks for one file (sizes in mm; fileSize in bytes or null)
 function runChecks(p, info, d, fileSize) {
-  const topo = info.topo, out = [];
+  const topo = info.topo, out = [], zones = {};   // zones: problem triangles per check, for the PDF report
   if (!topo) out.push({s: 'warn', id: 'meshNa'});
   else if (topo.open) out.push({s: 'bad', id: 'meshBad', n: topo.open});
   else out.push({s: 'ok', id: 'meshOk'});
@@ -818,15 +928,15 @@ function runChecks(p, info, d, fileSize) {
   const tw = thinWalls(p, info.sgn, 0.5);
   const thinLim = Math.max(1, 2e-4 * (tw ? tw.total : 0));
   if (!tw) out.push({s: 'warn', id: 'wallNa'});
-  else if (tw.area > thinLim) out.push({s: 'bad', id: 'wallBad', a: tw.area, m: tw.min});
+  else if (tw.area > thinLim) { out.push({s: 'bad', id: 'wallBad', a: tw.area, m: tw.min}); zones.wallBad = tw.tris; }
   else out.push({s: 'ok', id: 'wallOk'});
   // gaps: between separate bodies (assembly parts) from 0.7 mm, slits inside one body from 0.5 mm
   const gp = thinWalls(p, info.sgn, 0.7, true, null, topo ? topo.tc : null, topo ? 0.5 : 0.7);
   if (!gp) out.push({s: 'warn', id: 'gapNa'});
   else {
     const gl = Math.max(1, 2e-4 * gp.total), gx = gp.areaX > gl, gs = gp.area > gl;
-    if (gx) out.push({s: 'bad', id: 'gapBad', a: gp.areaX, m: gp.minX});
-    if (gs) out.push({s: 'bad', id: 'slitBad', a: gp.area, m: gp.min});
+    if (gx) { out.push({s: 'bad', id: 'gapBad', a: gp.areaX, m: gp.minX}); zones.gapBad = gp.trisX; }
+    if (gs) { out.push({s: 'bad', id: 'slitBad', a: gp.area, m: gp.min}); zones.slitBad = gp.tris; }
     if (!gx && !gs) out.push({s: 'ok', id: 'gapOk'});
   }
   if (topo) out.push(topo.sharpLen > 1 ? {s: 'warn', id: 'sharp', l: topo.sharpLen} : {s: 'ok', id: 'sharpOk'});
@@ -838,9 +948,10 @@ function runChecks(p, info, d, fileSize) {
     out.push(cav ? {s: 'bad', id: 'cavBad', n: cav} : {s: 'ok', id: 'cavOk'});
     if (cav) {
       const roots = new Set(topo.comps.filter(c => Math.sign(c.vol) !== sg && Math.abs(c.vol) > tiny).map(c => c.root));
-      const mask = new Uint8Array(topo.tc.length); for (let k = 0; k < mask.length; k++) if (roots.has(topo.tc[k])) mask[k] = 1;
+      const mask = new Uint8Array(topo.tc.length); zones.cavBad = [];
+      for (let k = 0; k < mask.length; k++) if (roots.has(topo.tc[k])) { mask[k] = 1; zones.cavBad.push(k); }
       const hw = thinWalls(p, info.sgn, 2, false, mask);
-      if (hw) out.push(hw.area > Math.max(1, 2e-4 * hw.total) ? {s: 'bad', id: 'hollowBad', m: hw.min} : {s: 'ok', id: 'hollowOk'});
+      if (hw) { const hb = hw.area > Math.max(1, 2e-4 * hw.total); out.push(hb ? {s: 'bad', id: 'hollowBad', m: hw.min} : {s: 'ok', id: 'hollowOk'}); if (hb) zones.hollowBad = hw.tris; }
     }
     if (bodies > 1) {
       const roots = new Set(topo.comps.filter(c => Math.sign(c.vol) === sg && Math.abs(c.vol) > tiny).map(c => c.root));
@@ -857,7 +968,7 @@ function runChecks(p, info, d, fileSize) {
   if (s[2] > 150 && tAvg < 3 && !(s[0] < 5 && s[1] > 50)) out.push({s: 'bad', id: 'thinBig', t: tAvg});
   if (fileSize != null) out.push({s: fileSize > 50 * 1048576 ? 'warn' : 'ok', id: fileSize > 50 * 1048576 ? 'sizeBig' : 'sizeOk', m: fileSize / 1048576});
   out.forEach(it => { if (it.s !== 'ok' && HP_RULES.has(it.id)) it.s = 'bad'; });
-  return {items: out, thin: (tw ? tw.tris : []).concat(gp ? gp.tris.concat(gp.trisX) : [])};
+  return {items: out, zones, thin: (tw ? tw.tris : []).concat(gp ? gp.tris.concat(gp.trisX) : [])};
 }
 
 // ---------- packing ----------
@@ -1596,6 +1707,7 @@ function load(pos, name, sample, size, file) {
   let en = list.find(x => x.name === name && x.size === (size ?? null));
   if (!en) { en = {name, size: size ?? null, file, mat: 'PA12', qty: 1, vol: null, hp: null, why: [], log: null, logged: false}; list.push(en); }
   if (file) en.file = file;
+  en.rep = {pos, info, checks, d}; en.iss = null; en.shots = null;   // kept for the PDF report
   mat = en.mat; renderMats(); renderParams();
   raw = {pos, info, name, sample, checks, size: size ?? null, id: ++fileId, entry: en};
   const chip = $('fname'); chip.textContent = name;
@@ -1630,6 +1742,193 @@ addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop').hidden = true; } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').hidden = true; openEntries([...e.dataTransfer.files]); });
+
+// ---------- PDF report ----------
+// A4 sheets shown over the app; window.print() → "Save as PDF". Nothing leaves the browser.
+// Sheet 1: all files of the order. Then one sheet per file: three views; for a file that failed the check the problem
+// areas are painted red, sharp edges yellow, spots numbered, and a table says what is wrong, where and what to do.
+let repLang = lang, repR = null;
+const withLang = (L, f) => { const o = lang; lang = L; try { return f(); } finally { lang = o; } };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// problem points of one check grouped into spots: grid cells (≈ 1/12 of the part) joined with their neighbours;
+// each spot is pinned to its real point nearest to the spot's weighted centre
+function spots(pts, wts, d) {
+  const n = wts.length; if (!n) return [];
+  const s = Math.max(2, Math.max(...d) / 12), lo = [Infinity, Infinity, Infinity];
+  for (let i = 0; i < n * 3; i++) if (pts[i] < lo[i % 3]) lo[i % 3] = pts[i];
+  const cells = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = Math.floor((pts[i*3] - lo[0]) / s) + ',' + Math.floor((pts[i*3+1] - lo[1]) / s) + ',' + Math.floor((pts[i*3+2] - lo[2]) / s);
+    const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]);
+  }
+  const keys = [...cells.keys()], at = new Map(keys.map((k, i) => [k, i])), par = keys.map((k, i) => i);
+  const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  keys.forEach((k, i) => {
+    const [x, y, z] = k.split(',').map(Number);
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const j = at.get((x + dx) + ',' + (y + dy) + ',' + (z + dz)); if (j !== undefined) par[find(j)] = find(i);
+    }
+  });
+  const groups = new Map();
+  keys.forEach((k, i) => {
+    const r = find(i); let g = groups.get(r); if (!g) groups.set(r, g = {w: 0, m: [0, 0, 0], idx: []});
+    for (const p of cells.get(k)) { const w = wts[p] || 1e-9; g.w += w; for (let a = 0; a < 3; a++) g.m[a] += pts[p*3+a] * w; g.idx.push(p); }
+  });
+  return [...groups.values()].sort((a, b) => b.w - a.w).map(g => {
+    const m = g.m.map(v => v / g.w); let best = g.idx[0], bd = Infinity;
+    for (const p of g.idx) { const q = (pts[p*3]-m[0])**2 + (pts[p*3+1]-m[1])**2 + (pts[p*3+2]-m[2])**2; if (q < bd) { bd = q; best = p; } }
+    return {c: [pts[best*3], pts[best*3+1], pts[best*3+2]], w: g.w};
+  });
+}
+function triPts(p, tris) {
+  const pts = new Float32Array(tris.length * 3), w = new Float32Array(tris.length);
+  tris.forEach((t, k) => { const i = t * 9;
+    for (let a = 0; a < 3; a++) pts[k*3+a] = (p[i+a] + p[i+3+a] + p[i+6+a]) / 3;
+    const ux = p[i+3]-p[i], uy = p[i+4]-p[i+1], uz = p[i+5]-p[i+2], vx = p[i+6]-p[i], vy = p[i+7]-p[i+1], vz = p[i+8]-p[i+2];
+    w[k] = Math.hypot(uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx) / 2; });
+  return [pts, w];
+}
+function segPts(seg) {
+  const n = seg.length / 6, pts = new Float32Array(n * 3), w = new Float32Array(n);
+  for (let k = 0; k < n; k++) { const i = k * 6;
+    for (let a = 0; a < 3; a++) pts[k*3+a] = (seg[i+a] + seg[i+3+a]) / 2;
+    w[k] = Math.hypot(seg[i+3]-seg[i], seg[i+4]-seg[i+1], seg[i+5]-seg[i+2]); }
+  return [pts, w];
+}
+// failed rules of one file with up to 3 numbered spots each; rules about the whole part get a number without a spot
+function repIssues(en) {
+  const {pos, info, checks, d} = en.rep, out = []; let n = 0;
+  if (!checks) return out;
+  const Z = checks.zones || {};
+  for (const it of hpState(checks).bad) {
+    let src = null;
+    if (Z[it.id] && Z[it.id].length) src = triPts(pos, Z[it.id]);
+    else if (it.id === 'sharp' && info.topo) src = segPts(info.topo.sharp);
+    else if (it.id === 'meshBad' && info.topo && info.topo.openSeg.length) src = segPts(info.topo.openSeg);
+    const all = src ? spots(src[0], src[1], d) : [];
+    const sig = all.filter(z => z.w >= all[0].w * 0.02);   // crumbs under 2 % of the largest spot are not worth a row
+    const top = sig.slice(0, 3).map(z => ({c: z.c, n: ++n}));
+    out.push({it, spots: top, more: sig.length - top.length, n: top.length ? 0 : ++n});
+  }
+  return out;
+}
+// three views (isometric, top, front) rendered off screen, with the spot numbers drawn on top
+function repShots(en, iss) {
+  const {pos, info, checks, d} = en.rep, W = 1000, H = 750;
+  if (!repR) { repR = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); repR.setPixelRatio(1); }
+  repR.setSize(W, H, false);
+  const c = [0, 1, 2].map(a => (info.min[a] + info.max[a]) / 2), q = new Float32Array(pos.length);
+  for (let k = 0; k < pos.length; k++) q[k] = pos[k] - c[k % 3];
+  const sc = new THREE.Scene(), trash = [];
+  sc.background = new THREE.Color('#ededed');
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x666670, 0.9));
+  const kl = new THREE.DirectionalLight(0xffffff, 0.8); kl.position.set(1, 2, 1.5); sc.add(kl);
+  const fl = new THREE.DirectionalLight(0xffffff, 0.35); fl.position.set(-1.5, 0.5, -1); sc.add(fl);
+  const holder = new THREE.Group(); holder.rotation.x = -Math.PI / 2; sc.add(holder);   // file Z → up
+  const add = (o) => { trash.push(o.geometry, o.material); holder.add(o); return o; };
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(q, 3)); geo.computeVertexNormals();
+  add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color: 0x5d6166, roughness: 0.75, metalness: 0.05})));
+  const Z = (checks && checks.zones) || {}, bad = new Set(iss.map(x => x.it.id)), red = [];
+  for (const id in Z) if (bad.has(id)) for (const tr of Z[id]) red.push(tr);
+  if (red.length) {
+    const tq = new Float32Array(red.length * 9); red.forEach((tr, k) => tq.set(q.subarray(tr * 9, tr * 9 + 9), k * 9));
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tq, 3));
+    add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({color: 0xdd0b2f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})));
+  }
+  const lines = (seg, color) => {
+    const sq = new Float32Array(seg.length); for (let k = 0; k < seg.length; k++) sq[k] = seg[k] - c[k % 3];
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(sq, 3));
+    add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color, depthTest: false, transparent: true}))).renderOrder = 9;
+  };
+  if (bad.has('sharp') && info.topo) lines(info.topo.sharp, 0xe8a000);
+  if (bad.has('meshBad') && info.topo) lines(info.topo.openSeg, 0xdd0b2f);
+  const R = Math.max(...d) * 2 + 10, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, R * 4);
+  const corners = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push(new THREE.Vector3(sx * d[0] / 2, sz * d[2] / 2, -sy * d[1] / 2));
+  const shots = [[1.4, 1.0, 1.7], [0, 1, 0], [0, 0, 1]].map((v, vi) => {
+    cam.position.set(v[0], v[1], v[2]).normalize().multiplyScalar(R);
+    cam.up.set(0, vi === 1 ? 0 : 1, vi === 1 ? -1 : 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of corners) { const e = p.clone().applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, e.x); x1 = Math.max(x1, e.x); y0 = Math.min(y0, e.y); y1 = Math.max(y1, e.y); }
+    let hw = (x1 - x0) / 2 * 1.12, hh = (y1 - y0) / 2 * 1.12; if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    Object.assign(cam, {left: mx - hw, right: mx + hw, top: my + hh, bottom: my - hh}); cam.updateProjectionMatrix();
+    repR.render(sc, cam);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    g.drawImage(repR.domElement, 0, 0);
+    const r = vi ? 30 : 22;   // the two small views print at half size: bigger labels
+    g.font = `600 ${Math.round(r * 1.05)}px Montserrat, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const x of iss) for (const z of x.spots) {
+      const p = new THREE.Vector3(z.c[0] - c[0], z.c[2] - c[2], -(z.c[1] - c[1])).project(cam), px = (p.x + 1) / 2 * W, py = (1 - p.y) / 2 * H;
+      g.beginPath(); g.arc(px, py, r, 0, 2 * Math.PI); g.fillStyle = '#dd0b2f'; g.fill(); g.lineWidth = r * 0.16; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#fff'; g.fillText(String(z.n), px, py + r * 0.06);
+    }
+    return cv.toDataURL('image/jpeg', 0.9);
+  });
+  trash.forEach(o => o && o.dispose());
+  return shots;
+}
+const sheet = (body, date) => `<section class="sheet"><header class="s-head">${document.querySelector('.top .logo').outerHTML}<span>${t('repTitle')}<br>${date}</span></header>${body}<div class="s-line"></div></section>`;
+function fileSheet(en) {
+  if (!en.iss) en.iss = repIssues(en);
+  if (!en.shots) en.shots = repShots(en, en.iss);
+  const d = en.rep.d, mn = en.rep.info.min, V = t('rViews'), Rr = t('hpR'), F = t('rFixes');
+  const xyz = c => [0, 1, 2].map(a => fmt(c[a] - mn[a], 0)).join(' / ');
+  const rows = en.iss.map(x => {
+    const what = cap(Rr[x.it.id](x.it)), fix = F[x.it.id] || '';
+    if (!x.spots.length) return `<tr><td><span class="s-n o">${x.n}</span></td><td class="w">${what}</td><td>${t('rWhole')}</td><td>${fix}</td></tr>`;
+    const k1 = x.spots.length;
+    return x.spots.map((z, k) => `<tr${k ? ' class="c"' : ''}><td><span class="s-n">${z.n}</span></td>${k ? '' : `<td class="w" rowspan="${k1}">${what}</td>`}`
+      + `<td>${xyz(z.c)}${k === k1 - 1 && x.more ? `<br>${t('rMore')(x.more)}` : ''}</td>${k ? '' : `<td rowspan="${k1}">${fix}</td>`}</tr>`).join('');
+  }).join('');
+  const v = en.hp === 'ok' ? ['ok', '✓', 'hpOk'] : en.hp === 'bad' ? ['bad', '✕', 'hpBad'] : ['na', '?', 'hpNa'];
+  const na = en.hp === 'na' && en.rep.checks ? hpState(en.rep.checks).na.map(it => cap(Rr[it.id](it))).join('; ') : '';
+  return `<div class="s-file"><h2>${escH(en.name)}</h2><span class="s-verdict ${v[0]}">${v[1]} ${t(v[2])}</span></div>`
+    + `<div class="s-facts"><div><span>${t('rDims')}</span>${fmtMm(d[0])} × ${fmtMm(d[1])} × ${fmtMm(d[2])} ${t('mm')}</div>`
+    + `<div><span>${t('colMat')}</span>${en.mat}</div><div><span>${t('colW')}</span>${fmtW(wOf(en))}</div><div><span>${t('colQty')}</span>${fmtInt(en.qty)}</div></div>`
+    + `<div class="s-views"><figure><img src="${en.shots[0]}" alt=""><figcaption>${V[0]}</figcaption></figure>`
+    + `<div class="s-side"><figure><img src="${en.shots[1]}" alt=""><figcaption>${V[1]}</figcaption></figure><figure><img src="${en.shots[2]}" alt=""><figcaption>${V[2]}</figcaption></figure></div></div>`
+    + (na ? `<p class="s-legend">${na}.</p>` : '')
+    + (rows ? `<p class="s-legend">${t('rLegend')}</p>`
+      + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th><th>${t('rWhere')}</th><th>${t('rFix')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
+    + `<p class="s-note">${t('chkNote')}</p>`;
+}
+function repBuild(L) {
+  return withLang(L, () => {
+    const date = new Date().toLocaleDateString(LOC[lang], {day: 'numeric', month: 'long', year: 'numeric'});
+    const fail = list.filter(en => en.hp === 'bad' && en.rep && en.rep.checks);
+    const st = en => en.hp === 'ok' ? `<span class="s-ok">✓ ${t('rPass')}</span>` : en.hp === 'bad' ? `<span class="s-bad">✕ ${t('rFail')}</span>` : `<span class="s-na">? ${t('rNa')}</span>`;
+    const nIss = en => en.hp === 'ok' ? '—' : en.rep && en.rep.checks ? hpState(en.rep.checks).bad.length : '—';
+    const rows = list.map(en => `<tr><td class="fn">${escH(en.name)}</td><td>${en.mat}</td><td class="num">${fmtW(wOf(en))}</td><td class="num">${fmtInt(en.qty)}</td>`
+      + `<td class="num">${fmtW(wOf(en) * en.qty)}</td><td>${st(en)}</td><td class="num">${nIss(en)}</td></tr>`);
+    const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+    const head = `<thead><tr><th>${t('colFile')}</th><th>${t('colMat')}</th><th class="num">${t('colW')}</th><th class="num">${t('colQty')}</th><th class="num">${t('colSum')}</th><th>${t('rCheck')}</th><th class="num">${t('rIssues')}</th></tr></thead>`;
+    const foot = `<tfoot><tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td>${t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length)}</td><td></td></tr></tfoot>`;
+    const pages = [];
+    for (let i = 0, k = 0; i < rows.length || !k; k++) {   // long orders continue on the next sheet
+      const m = k ? 32 : 24, part = rows.slice(i, i + m); i += m; const last = i >= rows.length;
+      pages.push(sheet((k ? '' : `<h1>${t('rSum')}</h1><p class="s-sub">${t('rIntro')(fail.length)}</p>`)
+        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? `<p class="s-note">${t('chkNote')}</p>` : ''), date));
+    }
+    for (const en of list) if (en.rep) pages.push(sheet(fileSheet(en), date));
+    return pages.join('');
+  });
+}
+async function renderReport() {
+  document.querySelectorAll('#repLangs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === repLang));
+  const box = $('repPages');
+  if (list.some(en => en.rep && !en.shots)) { box.innerHTML = `<p class="rep-busy">${t('repBusy')}</p>`; await new Promise(r => setTimeout(r, 40)); }
+  try { box.innerHTML = repBuild(repLang); } catch (e) { console.error(e); box.innerHTML = `<p class="rep-busy">${t('err')}${escH(e.message)}</p>`; }
+}
+$('repBtn').addEventListener('click', () => { if (loading || !list.length) return; repLang = lang; $('rep').hidden = false; renderReport(); });
+$('repLangs').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === repLang) return; repLang = b.dataset.lang; renderReport(); });
+$('repClose').addEventListener('click', () => { $('rep').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rep').hidden) $('rep').hidden = true; });
+$('repPrint').addEventListener('click', () => {
+  const old = document.title;   // the title becomes the PDF file name
+  document.title = 'Makerly ' + withLang(repLang, () => t('repTitle')) + ' ' + new Date().toISOString().slice(0, 10);
+  window.print(); setTimeout(() => { document.title = old; }, 500);
+});
 
 applyTheme(); resize(); applyLang();
 })();
