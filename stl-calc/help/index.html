@@ -34,26 +34,24 @@ li ul li{display:list-item;margin:1px 0}
 .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;font-weight:500;white-space:nowrap}
 .nw{white-space:nowrap}
 .main{display:block}
-.note{margin-top:18px;padding-top:12px;border-top:4px solid var(--red);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:760px){.n{width:20px;height:20px;font-size:11px}h1{font-size:22px}}
 @media (min-width:1000px){
-  .page{max-width:none;height:100vh;display:flex;flex-direction:column;padding:20px 28px 10px}
+  .page{max-width:none;height:100vh;display:flex;flex-direction:column;padding:20px 28px 16px}
   .top{margin-bottom:14px}
-  .main{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
-  .shotwrap{flex:0 0 62%;min-height:0;container-type:size}
-  .shot{width:min(100cqw, calc(100cqh * 2000 / 1165));margin:0 auto}
+  .main{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;container-type:size}
+  .shotwrap{flex:0 0 62%;min-height:0}
+  .shot,.steps{width:min(100cqw, calc(62cqh * 2000 / 1165));margin:0 auto}
   .steps{flex:1 1 auto;min-height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;padding:4px 20px;scrollbar-gutter:stable}
   .steps::-webkit-scrollbar{width:8px}
   .steps::-webkit-scrollbar-track{background:var(--gray);border-radius:4px}
   .steps::-webkit-scrollbar-thumb{background:#87898b;border-radius:4px}
-  ol{margin:0 auto;max-width:900px}
-  .note{margin-top:10px;padding-top:8px}
+  ol{margin:0;max-width:none}
 }
 @media print{
   .page{height:auto;display:block}
   .main{display:block}
-  .shotwrap{container-type:normal}
-  .shot{width:auto}
+  .main{container-type:normal}
+  .shot,.steps{width:auto}
   .steps{border:0;padding:0;overflow:visible}
   @page{size:A4 landscape;margin:8mm}
   .langs{display:none}
@@ -65,7 +63,6 @@ li ul li{display:list-item;margin:1px 0}
   ol>li{break-inside:avoid;padding:5px 0;border-top:0}
   li ul{margin-top:2px}
   .n{width:22px;height:22px;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .note{margin-top:8px;padding-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -100,7 +97,6 @@ li ul li{display:list-item;margin:1px 0}
   <div class="steps"><ol id="list"></ol></div>
   </div>
 
-  <div class="note"><span data-t="note1"></span><span>makerly.eu</span></div>
 </div>
 <script>
 const T = {
@@ -113,10 +109,9 @@ const T = {
       ['Перевірка File Check', '<span class="y">✓</span> файл відповідає HP Design Recommendations, <span class="x">✕</span> — ні. Причина — на плашці вгорі праворуч, коли файл відкритий. Перевіряємо:',
         ['поверхня замкнута, без дірок', 'стінки від 0,5 мм', 'зазори між окремими деталями збірки від 0,7 мм', 'пази й щілини в одній деталі від 0,5 мм', 'немає закритих порожнин без двох отворів Ø 5–7 мм для порошку', 'стінка навколо порожнини від 2 мм', 'довжина не більше ніж у 10 разів за ширину']],
       ['Підсумок замовлення', 'Скільки деталей у замовленні, загальна вага і скільки файлів пройшли перевірку.'],
-      ['Копіювати результати', 'Таблиця копіюється в буфер обміну. Вставте її (⌘V / Ctrl+V) у Excel, Google Sheets, CRM або лист: файл, матеріал, вага, кількість, разом і результат перевірки з причиною.'],
+      ['Копіювати результати', 'Таблиця копіюється в буфер обміну. Вставте її (⌘V / Ctrl+V) у Excel, Google Sheets, CRM або лист: файл, матеріал, вага, кількість, разом і результат перевірки з причиною. Після перезавантаження сторінки список зникає — копіюйте до цього.'],
       ['Новий розрахунок', 'Очищує список для наступного замовлення. Натисніть двічі — це захист від випадкового натискання.']
     ],
-    note1: 'Список не зберігається після перезавантаження сторінки — скопіюйте результати заздалегідь. Перевірка приблизна: перед друком файли перевіряють інженери Makerly.'
   },
   en: {
     title: 'STL calculator for HP MJF · cheat sheet',
@@ -127,10 +122,9 @@ const T = {
       ['File Check', '<span class="y">✓</span> the file meets HP Design Recommendations, <span class="x">✕</span> it does not. The reason is on the panel at the top right when the file is open. We check:',
         ['the surface is closed, no holes', 'walls 0.5 mm or more', 'gaps between separate parts of an assembly 0.7 mm or more', 'grooves and slits within one part 0.5 mm or more', 'no closed cavities without two Ø 5–7 mm holes for powder', 'wall around a cavity 2 mm or more', 'length no more than 10 times the width']],
       ['Order total', 'Number of parts in the order, total weight and how many files passed the check.'],
-      ['Copy results', 'The table goes to the clipboard. Paste it (⌘V / Ctrl+V) into Excel, Google Sheets, the CRM or an email: file, material, weight, quantity, total and the check result with the reason.'],
+      ['Copy results', 'The table goes to the clipboard. Paste it (⌘V / Ctrl+V) into Excel, Google Sheets, the CRM or an email: file, material, weight, quantity, total and the check result with the reason. The list is gone after a page reload, so copy it first.'],
       ['New calculation', 'Clears the list for the next order. Press it twice — this guards against a stray click.']
     ],
-    note1: 'The list is not kept after the page reloads — copy the results first. The check is approximate: Makerly engineers review every file before printing.'
   },
   ro: {
     title: 'Calculator STL pentru HP MJF · fișă rapidă',
@@ -141,10 +135,9 @@ const T = {
       ['File Check', '<span class="y">✓</span> fișierul respectă HP Design Recommendations, <span class="x">✕</span> nu le respectă. Motivul apare pe panoul din dreapta sus când fișierul e deschis. Verificăm:',
         ['suprafața e închisă, fără găuri', 'pereți de cel puțin 0,5 mm', 'spații între piesele separate ale unui ansamblu de cel puțin 0,7 mm', 'canale și fante în aceeași piesă de cel puțin 0,5 mm', 'fără cavități închise fără două găuri Ø 5–7 mm pentru pulbere', 'perete în jurul cavității de cel puțin 2 mm', 'lungimea de cel mult 10 ori lățimea']],
       ['Totalul comenzii', 'Câte piese are comanda, greutatea totală și câte fișiere au trecut verificarea.'],
-      ['Copiază rezultatele', 'Tabelul se copiază în clipboard. Lipiți-l (⌘V / Ctrl+V) în Excel, Google Sheets, CRM sau e-mail: fișier, material, greutate, cantitate, total și rezultatul verificării cu motivul.'],
+      ['Copiază rezultatele', 'Tabelul se copiază în clipboard. Lipiți-l (⌘V / Ctrl+V) în Excel, Google Sheets, CRM sau e-mail: fișier, material, greutate, cantitate, total și rezultatul verificării cu motivul. Lista dispare la reîncărcarea paginii, deci copiați-o înainte.'],
       ['Calcul nou', 'Golește lista pentru următoarea comandă. Apăsați de două ori — protecție contra unui clic accidental.']
     ],
-    note1: 'Lista nu se păstrează după reîncărcarea paginii — copiați rezultatele înainte. Verificarea este aproximativă: inginerii Makerly verifică fiecare fișier înainte de tipărire.'
   }
 };
 let lang = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
