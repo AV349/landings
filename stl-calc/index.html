@@ -155,7 +155,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .hp.ok .hp-t{color:var(--good)}
 .hp ul{margin:var(--space-3) 0 0;padding-left:20px;font-size:14px;line-height:1.45}
 .hp ul li{margin:4px 0}
-.hp .hp-crit{font-size:12px;line-height:1.5;margin:var(--space-3) 0 0;opacity:.8}
 .note{font-size:12px;color:var(--ink-muted);margin:var(--space-3) 0 0;line-height:1.5}
 
 /* footer: makerly.eu + red rule */
@@ -223,7 +222,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <div class="card hp" id="hpCard" hidden>
       <div class="hp-head"><span class="hp-ic" id="hpIc" aria-hidden="true"></span><b class="hp-t" id="hpTitle"></b></div>
       <ul id="hpList"></ul>
-      <p class="hp-crit" id="hpCrit" data-i18n="hpCrit"></p>
     </div>
     <div class="card">
       <h2 data-i18n="dimsTitle"></h2>
@@ -318,7 +316,6 @@ const T = {
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', err: 'Помилка: ',
     chkTitle: 'Перевірка за техвимогами Makerly', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
     hpOk: 'Файл відповідає HP Design Recommendations', hpBad: 'Файл не відповідає HP Design Recommendations', hpNa: 'Не все вдалося перевірити',
-    hpCrit: 'Перевіряємо: поверхня замкнута; стінки від 0,5 мм; зазори між поверхнями від 0,7 мм; довжина : ширина не більше 10 : 1; закритих порожнин немає; стінка навколо порожнини від 2 мм.',
     hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
@@ -363,7 +360,6 @@ const T = {
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', err: 'Error: ',
     chkTitle: 'Check against Makerly design rules', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
     hpOk: 'File meets HP Design Recommendations', hpBad: 'File does not meet HP Design Recommendations', hpNa: 'Not everything could be checked',
-    hpCrit: 'Checked: closed surface; walls 0.5 mm or more; gaps between surfaces 0.7 mm or more; length : width no more than 10 : 1; no enclosed cavities; wall around a cavity 2 mm or more.',
     hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
@@ -408,7 +404,6 @@ const T = {
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', err: 'Eroare: ',
     chkTitle: 'Verificare după cerințele Makerly', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
     hpOk: 'Fișierul respectă HP Design Recommendations', hpBad: 'Fișierul nu respectă HP Design Recommendations', hpNa: 'Nu totul a putut fi verificat',
-    hpCrit: 'Verificăm: suprafață închisă; pereți de cel puțin 0,5 mm; spații între suprafețe de cel puțin 0,7 mm; lungime : lățime cel mult 10 : 1; fără cavități închise; perete în jurul cavității de cel puțin 2 mm.',
     hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
@@ -1149,7 +1144,7 @@ function renderChecks() {
   $('hpIc').textContent = st === 'ok' ? '✓' : st === 'bad' ? '✕' : '?';
   $('hpTitle').textContent = t(st === 'ok' ? 'hpOk' : st === 'bad' ? 'hpBad' : 'hpNa');
   $('hpList').innerHTML = bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
-  $('hpList').hidden = $('hpCrit').hidden = st === 'ok';
+  $('hpList').hidden = st === 'ok';
   $('hpCard').hidden = false;
 }
 const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
