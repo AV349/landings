@@ -170,7 +170,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .lbtn:hover{border-color:var(--ink)}
 .lbtn.sure{border-color:var(--red);color:var(--accent-text)}
 .files-err{color:var(--accent-text);font-size:12px;margin:8px 0 0}
-.files-scroll{overflow:auto;margin-top:10px}
+.files-scroll{overflow:auto;margin-top:10px;scrollbar-gutter:stable}
+.files-scroll::-webkit-scrollbar{width:8px;height:8px}
+.files-scroll::-webkit-scrollbar-track{background:var(--surface-gray);border-radius:4px}
+.files-scroll::-webkit-scrollbar-thumb{background:var(--ink-heading-gray);border-radius:4px}
 .ftab{width:100%;border-collapse:collapse;font-size:13px}
 .ftab th{font-size:11px;font-weight:500;color:var(--ink-muted);text-align:left;padding:4px 8px 6px;white-space:nowrap}
 .ftab td{padding:4px 8px;border-top:1px solid var(--line);white-space:nowrap}
@@ -184,13 +187,14 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .ftab thead th{position:sticky;top:0;background:var(--surface);z-index:1}
 .ftab tfoot td{position:sticky;bottom:0;background:var(--surface)}
 .ftab tfoot td.hpc{white-space:normal;font-size:12px;line-height:1.2}
-@media (min-width:601px){.ftab{table-layout:fixed}.ftab .c-mat{width:62px}.ftab .c-w{width:74px}.ftab .c-q{width:64px}.ftab .c-s{width:70px}.ftab .c-hp{width:50px}.ftab .c-x{width:28px}.ftab td,.ftab th{padding-left:6px;padding-right:6px}.ftab input{width:52px}.ftab th{white-space:normal}}
+@media (min-width:601px){.ftab{table-layout:fixed}.ftab .c-mat{width:62px}.ftab .c-w{width:72px}.ftab .c-q{width:64px}.ftab .c-s{width:70px}.ftab .c-hp{width:50px}.ftab .c-x{width:38px}.ftab td,.ftab th{padding-left:6px;padding-right:6px}.ftab input{width:52px}.ftab th{white-space:normal}}
 .ftab input{width:58px;font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;text-align:right}
 .ftab .hp-y{color:var(--good);font-weight:600}
 .ftab .hp-n{color:var(--accent-text);font-weight:600}
 .ftab .hp-q{color:var(--ink-muted);font-weight:600}
-.ftab .x{border:0;background:transparent;color:var(--ink-muted);font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
-.ftab .x:hover{color:var(--accent-text);background:var(--surface)}
+.ftab .x{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);cursor:pointer;padding:0;border-radius:6px}
+.ftab .x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ftab .x:hover{color:var(--accent-text);border-color:var(--red)}
 .ftab tfoot td{font-weight:600;border-top:2px solid var(--line)}
 @media (max-width:960px){.leftcol{display:contents}.panel{order:1}.files{order:2}}
 @media (max-width:600px){.ftab th,.ftab td{padding:6px 4px}.ftab th{white-space:normal}.ftab .fn{max-width:96px}.ftab input{width:46px}.files{padding:14px 12px}}
@@ -206,8 +210,8 @@ details.card[open] summary svg{transform:rotate(180deg)}
   .top{margin-bottom:16px}
   .layout{min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
   .leftcol{min-height:0}
-  .stage{height:auto;min-height:200px;flex:1 1 auto}
-  .files{flex:0 1 auto;max-height:calc(100% - 216px);display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
+  .stage{height:auto;min-height:max(300px, 55%);flex:1 1 auto}
+  .files{flex:0 1 auto;max-height:calc(45% - 16px);display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
   .files-scroll{min-height:0}
   .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
   .foot{margin-top:0;padding-block:10px}
@@ -1436,7 +1440,7 @@ function renderList() {
     return `<tr data-k="${k}"${en === cur ? ' class="cur"' : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}</td><td>${en.mat}</td>`
       + `<td class="num">${fmtW(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
       + `<td class="num" data-sum>${fmtW(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(hpWord(en))}">${ic[1]}</span></td>`
-      + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}">×</button></td></tr>`;
+      + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></td></tr>`;
   }).join('');
   renderFoot();
 }
