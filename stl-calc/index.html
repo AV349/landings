@@ -160,27 +160,32 @@ details.card[open] summary svg{transform:rotate(180deg)}
 /* file list */
 .leftcol{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
 .files{padding:14px 16px}
-.files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.files-head{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.files-head h2{white-space:nowrap}
 .files-head h2{margin:0}
 .files-n{color:var(--ink-muted);font-weight:500}
 .files-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.btn.sm{padding:8px 16px;font-size:13px}
-.lbtn{background:transparent;border:1px solid var(--line);border-radius:var(--radius-button);color:var(--ink);font:500 13px var(--sans);padding:7px 12px;cursor:pointer}
+.btn.sm{padding:7px 12px;font-size:13px}
+.lbtn{background:transparent;border:1px solid var(--line);border-radius:var(--radius-button);color:var(--ink);font:500 13px var(--sans);padding:6px 10px;cursor:pointer}
 .lbtn:hover{border-color:var(--ink)}
 .lbtn.sure{border-color:var(--red);color:var(--accent-text)}
 .files-err{color:var(--accent-text);font-size:12px;margin:8px 0 0}
 .files-scroll{overflow:auto;margin-top:10px}
 .ftab{width:100%;border-collapse:collapse;font-size:13px}
 .ftab th{font-size:11px;font-weight:500;color:var(--ink-muted);text-align:left;padding:4px 8px 6px;white-space:nowrap}
-.ftab td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.ftab td{padding:4px 8px;border-top:1px solid var(--line);white-space:nowrap}
 .ftab .num{text-align:right}
 .ftab .hpc{text-align:center}
 .ftab tbody tr{cursor:pointer}
 .ftab tbody tr:hover td{background:var(--surface-gray)}
 .ftab tbody tr.cur td{background:var(--surface-gray)}
 .ftab tbody tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--red)}
-.ftab .fn{max-width:260px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.ftab input{width:64px;font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:right}
+.ftab .fn{overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ftab thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+.ftab tfoot td{position:sticky;bottom:0;background:var(--surface)}
+.ftab tfoot td.hpc{white-space:normal;font-size:12px;line-height:1.2}
+@media (min-width:601px){.ftab{table-layout:fixed}.ftab .c-mat{width:62px}.ftab .c-w{width:74px}.ftab .c-q{width:64px}.ftab .c-s{width:70px}.ftab .c-hp{width:50px}.ftab .c-x{width:28px}.ftab td,.ftab th{padding-left:6px;padding-right:6px}.ftab input{width:52px}.ftab th{white-space:normal}}
+.ftab input{width:58px;font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;text-align:right}
 .ftab .hp-y{color:var(--good);font-weight:600}
 .ftab .hp-n{color:var(--accent-text);font-weight:600}
 .ftab .hp-q{color:var(--ink-muted);font-weight:600}
@@ -201,8 +206,8 @@ details.card[open] summary svg{transform:rotate(180deg)}
   .top{margin-bottom:16px}
   .layout{min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
   .leftcol{min-height:0}
-  .stage{height:auto;min-height:260px;flex:1 1 auto}
-  .files{flex:0 1 auto;max-height:42%;display:flex;flex-direction:column;min-height:0}
+  .stage{height:auto;min-height:200px;flex:1 1 auto}
+  .files{flex:0 1 auto;max-height:calc(100% - 216px);display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
   .files-scroll{min-height:0}
   .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
   .foot{margin-top:0;padding-block:10px}
@@ -265,7 +270,8 @@ details.card[open] summary svg{transform:rotate(180deg)}
     </div>
     <p class="files-err" id="filesErr" hidden></p>
     <div class="files-scroll"><table class="ftab">
-      <thead><tr><th data-i18n="colFile"></th><th data-i18n="colMat"></th><th class="num" data-i18n="colW"></th><th class="num" data-i18n="colQty"></th><th class="num" data-i18n="colSum"></th><th class="hpc">HP</th><th></th></tr></thead>
+      <colgroup><col><col class="c-mat"><col class="c-w"><col class="c-q"><col class="c-s"><col class="c-hp"><col class="c-x"></colgroup>
+      <thead><tr><th data-i18n="colFile"></th><th data-i18n="colMat"></th><th class="num" data-i18n="colW"></th><th class="num" data-i18n="colQty"></th><th class="num" data-i18n="colSum"></th><th class="hpc" data-i18n="colHp"></th><th></th></tr></thead>
       <tbody id="filesBody"></tbody>
       <tfoot id="filesFoot"></tfoot>
     </table></div>
@@ -392,9 +398,9 @@ const T = {
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
     whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити пошту',
-    filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'HP Design Recommendations', total: 'Разом',
+    filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'File Check', total: 'Разом',
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
-    yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `HP ✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
+    yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
@@ -440,9 +446,9 @@ const T = {
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
     whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change email',
-    filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'HP Design Recommendations', total: 'Total',
+    filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
-    yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `HP ✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
+    yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
     emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
@@ -488,9 +494,9 @@ const T = {
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
     whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă e-mailul',
-    filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'HP Design Recommendations', total: 'Total',
+    filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
-    yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `HP ✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
+    yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
     emptyTitle: 'Trageți aici unul sau mai multe fișiere STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
