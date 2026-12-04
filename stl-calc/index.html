@@ -372,7 +372,7 @@ const T = {
   uk: {
     title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і скільки деталей влізе в один BU',
     open: 'Відкрити STL', langAria: 'Мова', viewAria: 'Вид', tabPart: 'Деталь', tabBU: 'Укладання в BU', wire: 'Wireframe',
-    hint: 'Перетягніть .stl у вікно або натисніть «Відкрити STL». Обертання — миша або палець, масштаб — колесо або щипок.',
+    hint: 'Перетягніть .stl у вікно або натисніть «Відкрити STL». Обертання — миша або палець, масштаб — колесо або щипок, зсув — права кнопка, Shift + миша або два пальці.',
     drop: 'Відпустіть, щоб відкрити STL', busy: 'Шукаю, як вкласти деталі…',
     dimsTitle: 'Габарити деталі', material: 'Матеріал', weight: 'Вага деталі',
     vol: 'Об’єм', area: 'Площа поверхні', tris: 'Трикутників', mesh: 'Сітка',
@@ -423,7 +423,7 @@ const T = {
   en: {
     title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and how many parts fit in one BU',
     open: 'Open STL', langAria: 'Language', viewAria: 'View', tabPart: 'Part', tabBU: 'Packing in BU', wire: 'Wireframe',
-    hint: 'Drop an .stl here or press Open STL. Rotate with the mouse or a finger, zoom with the wheel or a pinch.',
+    hint: 'Drop an .stl here or press Open STL. Rotate with the mouse or a finger, zoom with the wheel or a pinch, pan with the right button, Shift + drag or two fingers.',
     drop: 'Release to open the STL', busy: 'Working out how to nest the parts…',
     dimsTitle: 'Part dimensions', material: 'Material', weight: 'Part weight',
     vol: 'Volume', area: 'Surface area', tris: 'Triangles', mesh: 'Mesh',
@@ -474,7 +474,7 @@ const T = {
   ro: {
     title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
     open: 'Deschide STL', langAria: 'Limbă', viewAria: 'Vizualizare', tabPart: 'Piesă', tabBU: 'Așezare în BU', wire: 'Wireframe',
-    hint: 'Trageți un fișier .stl aici sau apăsați „Deschide STL”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire.',
+    hint: 'Trageți un fișier .stl aici sau apăsați „Deschide STL”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire, deplasați cu butonul drept, Shift + mouse sau două degete.',
     drop: 'Eliberați pentru a deschide STL-ul', busy: 'Caut cum să încadrez piesele…',
     dimsTitle: 'Dimensiunile piesei', material: 'Material', weight: 'Greutatea piesei',
     vol: 'Volum', area: 'Suprafață', tris: 'Triunghiuri', mesh: 'Mesh',
@@ -1374,15 +1374,25 @@ function axisLine(from, to, color) {
 }
 
 // one dot per cluster of points (cluster = 1/30 of the part size), drawn on top of everything
+let dotTexC = null;
+function dotTex() {
+  if (dotTexC) return dotTexC;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill();
+  return dotTexC = new THREE.CanvasTexture(c);
+}
 function markerDots(pts, color) {
   const size = Math.max(...res.d) || 1, cell = size / 30, groups = new Map();
   for (let k = 0; k < pts.length; k += 3) {
     const key = Math.floor(pts[k] / cell) + ',' + Math.floor(pts[k+1] / cell) + ',' + Math.floor(pts[k+2] / cell);
     const g = groups.get(key); if (g) { g[0] += pts[k]; g[1] += pts[k+1]; g[2] += pts[k+2]; g[3]++; } else groups.set(key, [pts[k], pts[k+1], pts[k+2], 1]);
   }
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(size / 110, 12, 8),
-    new THREE.MeshBasicMaterial({color, depthTest: false, transparent: true, opacity: 0.9}), groups.size), m = new THREE.Matrix4();
-  let n = 0; groups.forEach(g => { m.makeTranslation(g[0] / g[3], g[1] / g[3], g[2] / g[3]); dots.setMatrixAt(n++, m); });
+  // fixed on-screen size (px), so the dots do not cover the part when zoomed in
+  const xyz = new Float32Array(groups.size * 3); let n = 0;
+  groups.forEach(g => { xyz[n++] = g[0] / g[3]; xyz[n++] = g[1] / g[3]; xyz[n++] = g[2] / g[3]; });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+  const dots = new THREE.Points(geo, new THREE.PointsMaterial({color, size: 11 * renderer.getPixelRatio(), sizeAttenuation: false,
+    map: dotTex(), alphaTest: 0.5, depthTest: false, transparent: true, opacity: 0.9}));
   dots.renderOrder = 10; return dots;
 }
 function rebuildViews() {
