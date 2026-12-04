@@ -393,10 +393,10 @@ const T = {
     hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
-      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
+      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', overlapNa: () => 'перетин тіл не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
     gapOk: ['Зазори між частинами від 0,7 мм, щілини від 0,5 мм'], gapBad: ['Зазори між частинами менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це зазори між окремими тілами збірки: порошок може їх спекти. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
     slitBad: ['Щілини менші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужча ≈ ${fmt(o.m, 2)} мм. Це вузькі пази або щілини в одній деталі: їх може заплавити порошком. На вкладці «Деталь» вони позначені червоним. Мінімум — 0,5 мм.`],
-    gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
+    gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'], overlapNa: ['Перетин тіл не перевірено', () => 'Забагато тіл або трикутників для перевірки в браузері.'],
     aspectOk: ['Пропорції без ризику викривлення'], aspect: [o => `Довга тонка деталь, ${fmt(o.r, 0)} : 1`, () => 'За габаритами довжина більше ніж у 10 разів перевищує ширину. HP попереджає: такі деталі може повести. Потовщіть деталь або додайте ребра.'],
     hollowOk: ['Стінка навколо порожнини не тонша 2 мм'], hollowBad: ['Стінка навколо порожнини тонша 2 мм', o => `Найтонше місце ≈ ${fmt(o.m, 1)} мм. HP рекомендує для порожнистих деталей стінку від 2 мм.`],
     chkNote: 'Перевірка приблизна. Перед друком кожен файл перевіряють інженери Makerly.',
@@ -444,10 +444,10 @@ const T = {
     hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
+      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', overlapNa: () => 'overlapping bodies not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
     gapOk: ['Gaps between parts 0.7 mm or more, slits 0.5 mm or more'], gapBad: ['Gaps between parts under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are gaps between separate bodies of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
     slitBad: ['Slits under 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest ≈ ${fmt(o.m, 2)} mm. These are narrow grooves or slits within one part; powder can fill them. They are marked red on the Part tab. The minimum is 0.5 mm.`],
-    gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'],
+    gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'], overlapNa: ['Overlapping bodies not checked', () => 'Too many bodies or triangles to check in the browser.'],
     aspectOk: ['Proportions carry no warping risk'], aspect: [o => `Long thin part, ${fmt(o.r, 0)} : 1`, () => 'By its dimensions the part is more than 10 times longer than it is wide. HP warns such parts can warp. Make it thicker or add ribs.'],
     hollowOk: ['Wall around the cavity 2 mm or more'], hollowBad: ['Wall around the cavity thinner than 2 mm', o => `Thinnest point ≈ ${fmt(o.m, 1)} mm. HP recommends a wall of 2 mm or more for hollow parts.`],
     chkNote: 'This check is approximate. Makerly engineers review every file before printing.',
@@ -495,10 +495,10 @@ const T = {
     hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
+      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', overlapNa: () => 'intersecția corpurilor neverificată', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
     gapOk: ['Spații între piese de cel puțin 0,7 mm, fante de cel puțin 0,5 mm'], gapBad: ['Spații între piese sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt spații între corpurile separate ale unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
     slitBad: ['Fante sub 0,5 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cea mai îngustă ≈ ${fmt(o.m, 2)} mm. Sunt canale sau fante înguste în aceeași piesă; pulberea le poate umple. În fila „Piesă” sunt marcate cu roșu. Minimul este 0,5 mm.`],
-    gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'],
+    gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'], overlapNa: ['Intersecția corpurilor neverificată', () => 'Prea multe corpuri sau triunghiuri pentru verificare în browser.'],
     aspectOk: ['Proporții fără risc de deformare'], aspect: [o => `Piesă lungă și subțire, ${fmt(o.r, 0)} : 1`, () => 'După dimensiuni, lungimea depășește de peste 10 ori lățimea. HP avertizează că astfel de piese se pot deforma. Îngroșați piesa sau adăugați nervuri.'],
     hollowOk: ['Perete în jurul cavității de cel puțin 2 mm'], hollowBad: ['Perete în jurul cavității mai subțire de 2 mm', o => `Cel mai subțire loc ≈ ${fmt(o.m, 1)} mm. HP recomandă pentru piesele goale un perete de cel puțin 2 mm.`],
     chkNote: 'Verificarea este aproximativă. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
@@ -626,6 +626,13 @@ function parseSTL(buf) {
   const text = new TextDecoder().decode(buf);
   const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; const out = []; let m;
   while ((m = re.exec(text))) out.push(+m[1], +m[2], +m[3]);
+  // binary STL whose triangle count field is wrong (0, or trailing bytes after the data): read as many triangles as fit
+  const nb = Math.floor((buf.byteLength - 84) / 50);
+  if (!out.length && nb > 0) {
+    const p = new Float32Array(nb * 9);
+    for (let i = 0; i < nb; i++) { const o = 84 + i * 50 + 12; for (let k = 0; k < 9; k++) p[i * 9 + k] = dv.getFloat32(o + k * 4, true); }
+    if (p.every(Number.isFinite)) return p;
+  }
   if (!out.length || out.length % 9) throw new Error(t('errNotStl'));
   return new Float32Array(out);
 }
@@ -657,7 +664,7 @@ function topology(p, ctr, sgn = 1) {
     const k = Math.round(p[i*3]*q) + ',' + Math.round(p[i*3+1]*q) + ',' + Math.round(p[i*3+2]*q);
     let id = ids.get(k); if (id === undefined) { id = ids.size; ids.set(k, id); } vid[i] = id;
   }
-  // edges: value = first triangle * 4 + use count (capped at 3). When the second triangle arrives,
+  // edges: value = first triangle * 1024 + use count. When the second triangle arrives,
   // the two faces are tested for a knife edge: a convex edge whose faces meet at less than 10°.
   const B = ids.size + 1, edges = new Map(), sharp = [], COS = Math.cos(170 * Math.PI / 180);
   let sharpLen = 0;
@@ -681,11 +688,12 @@ function topology(p, ctr, sgn = 1) {
   for (let t = 0; t < n; t++) for (let e = 0; e < 3; e++) {
     const a = vid[t*3+e], b = vid[t*3+(e+1)%3]; if (a === b) continue;
     const k = a < b ? a * B + b : b * B + a, v = edges.get(k);
-    if (v === undefined) { edges.set(k, t * 4 + 1); continue; }
-    const c = v % 4; if (c < 3) edges.set(k, v + 1);
-    if (c === 1) knife(Math.floor(v / 4), t, a, b, e);
+    if (v === undefined) { edges.set(k, t * 1024 + 1); continue; }
+    const c = v % 1024; if (c < 1023) edges.set(k, v + 1);
+    if (c === 1) knife(Math.floor(v / 1024), t, a, b, e);
   }
-  let open = 0; edges.forEach(v => { if (v % 4 !== 2) open++; });
+  // a hole leaves an edge with an odd number of faces; 4, 6… faces on one edge are bodies touching along it, not a hole
+  let open = 0; edges.forEach(v => { if (v % 2) open++; });
   const par = new Int32Array(ids.size); for (let i = 0; i < par.length; i++) par[i] = i;
   const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   for (let t = 0; t < n; t++) {
@@ -724,7 +732,7 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
       const k = (z * N[1] + y) * N[0] + x, c = cells.get(k); if (c) c.push(t); else cells.set(k, [t]);
     }
   }
-  const tris = [], trisX = []; let area = 0, total = 0, min = Infinity, areaX = 0, minX = Infinity;
+  const tris = [], trisX = [], dist = [], distX = []; let area = 0, total = 0, areaX = 0;
   for (let t = 0; t < n; t++) {
     if (!ar[t] || (mask && !mask[t])) continue; total += ar[t];
     const sd = out ? 1 : -1, i = t * 9, dx = sd * nrm[t*3], dy = sd * nrm[t*3+1], dz = sd * nrm[t*3+2];
@@ -750,16 +758,23 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
         else if (d <= lim2 && d < best) best = d;
       }
     }
-    if (best <= lim2) { tris.push(t); area += ar[t]; if (best < min) min = best; }
-    if (bestX <= lim) { trisX.push(t); areaX += ar[t]; if (bestX < minX) minX = bestX; }
+    if (best <= lim2) { tris.push(t); area += ar[t]; dist.push(best); }
+    if (bestX <= lim) { trisX.push(t); areaX += ar[t]; distX.push(bestX); }
   }
-  return {area, total, min, tris, areaX, minX, trisX};
+  // the thinnest value backed by at least 1 mm² of surface: single slivers at sharp edges give ≈0.05 mm that means nothing
+  const robust = (ts, ds, a) => {
+    if (!ts.length) return Infinity;
+    const o = ds.map((d, k) => k).sort((x, y) => ds[x] - ds[y]), need = Math.min(1, a);
+    let acc = 0; for (const k of o) { acc += ar[ts[k]]; if (acc >= need - 1e-9) return ds[k]; }
+    return ds[o[o.length - 1]];
+  };
+  return {area, total, min: robust(tris, dist, area), tris, areaX, minX: robust(trisX, distX, areaX), trisX};
 }
 
 // Bodies that overlap or sit inside one another (an assembly with clearance is fine): points just inside each body
 // are tested against all other triangles; an odd number of crossings means the point is inside another body's material.
 function overlapBodies(p, tc, sgn, roots) {
-  const n = p.length / 9; if (n > 6e5 || roots.size < 2 || roots.size > 40) return 0;
+  const n = p.length / 9; if (roots.size < 2) return 0; if (n > 6e5 || roots.size > 40) return null;   // null: too big to check
   const byRoot = new Map();
   for (let t = 0; t < n; t++) { const r = tc[t]; if (!roots.has(r)) continue; const a = byRoot.get(r); if (a) a.push(t); else byRoot.set(r, [t]); }
   const yz = new Float32Array(n * 5);   // per triangle: ymin ymax zmin zmax xmax
@@ -829,8 +844,8 @@ function runChecks(p, info, d, fileSize) {
     }
     if (bodies > 1) {
       const roots = new Set(topo.comps.filter(c => Math.sign(c.vol) === sg && Math.abs(c.vol) > tiny).map(c => c.root));
-      let ov = 0; try { ov = overlapBodies(p, topo.tc, info.sgn, roots); } catch (e) { console.error(e); }
-      out.push(ov ? {s: 'bad', id: 'overlap', n: ov} : {s: 'warn', id: 'shells', n: bodies});
+      let ov = null; try { ov = overlapBodies(p, topo.tc, info.sgn, roots); } catch (e) { console.error(e); }
+      out.push(ov ? {s: 'bad', id: 'overlap', n: ov} : ov === null ? {s: 'warn', id: 'overlapNa'} : {s: 'warn', id: 'shells', n: bodies});
     }
   }
   const s = [...d].sort((a, b) => a - b);
@@ -1224,7 +1239,7 @@ $('whoForm').addEventListener('submit', e => {
 $('whoChange').addEventListener('click', askWho);
 if (LOG_ON && !who) askWho();
 const ISSUE_RU = {meshBad: 'дырки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallNa: 'стенки не проверены',
-  sharp: 'острые кромки', gapBad: 'зазоры между деталями <0,7 мм', overlap: 'тела пересекаются', thinBig: 'большая тонкостенная', slitBad: 'щели <0,5 мм', gapNa: 'зазоры не проверены', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
+  sharp: 'острые кромки', gapBad: 'зазоры между деталями <0,7 мм', overlap: 'тела пересекаются', thinBig: 'большая тонкостенная', slitBad: 'щели <0,5 мм', gapNa: 'зазоры не проверены', overlapNa: 'пересечение тел не проверено', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
 function logBody() {
   const issues = raw.checks ? raw.checks.items.filter(it => it.s !== 'ok') : [];
   const r2 = v => Math.round(v * 100) / 100;
@@ -1239,7 +1254,7 @@ function logBody() {
 }
 function logEntry(en) {
   if (!LOG_ON || !en.log) return;
-  if (!who) { askWho(); return; }
+  if (!who) { if ($('who').hidden) askWho(); return; }
   en.logged = true;
   const body = JSON.stringify(Object.assign({user: who}, en.log));
   try { if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
@@ -1309,7 +1324,7 @@ function hpState(c) {
   bad.sort((a, b) => (b.id === 'fitBad') - (a.id === 'fitBad'));
   return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
-const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
+const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
 function render() {
   const r = res, i = raw.info, b = r.best;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
@@ -1362,7 +1377,16 @@ function decimate(q, target) {
 }
 
 let baseGeo = null, partFrame = 1;   // centered geometry in mm, file axes (Z up)
-function clear(g) { while (g.children.length) { const c = g.children.pop(); c.geometry && c.geometry !== baseGeo && c.geometry.dispose(); } }
+function clear(g) {
+  // free GPU memory of everything below the view (geometries, materials, instance buffers); the part mesh and its material are shared
+  g.traverse(o => {
+    if (o === g) return;
+    if (o.geometry && o.geometry !== baseGeo) o.geometry.dispose();
+    if (o.material && o.material !== partMat) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+    if (o.isInstancedMesh) o.dispose();
+  });
+  while (g.children.length) g.children.pop();
+}
 function lineBox(sx, sy, sz, color, opacity = 1) {
   const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, sy, sz)),
     new THREE.LineBasicMaterial({color, transparent: opacity < 1, opacity}));
@@ -1429,7 +1453,7 @@ function rebuildViews() {
     let geo = baseGeo;
     if (i.tris * n > 6e6) {
       geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(decimate(q, Math.max(1500, Math.floor(6e6 / n))), 3));
+      geo.setAttribute('position', new THREE.BufferAttribute(decimate(q, Math.max(200, Math.floor(6e6 / n))), 3));
       geo.computeVertexNormals();
     }
     const inst = new THREE.InstancedMesh(geo, partMat, n);
@@ -1543,6 +1567,7 @@ $('copyBtn').addEventListener('click', async () => {
 });
 let resetTimer = 0;
 $('resetBtn').addEventListener('click', () => {
+  if (loading) return;   // a batch is being processed
   const b = $('resetBtn');
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('resetSure'); clearTimeout(resetTimer);
     resetTimer = setTimeout(() => { b.classList.remove('sure'); b.textContent = t('reset'); }, 3000); return; }
@@ -1553,6 +1578,7 @@ function newCalc() {
   clear(partView); clear(buView);
   ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr', 'oversize'].forEach(id => { $(id).hidden = true; });
   $('empty').hidden = false;
+  const es = document.querySelector('#empty small'); es.textContent = t('emptySub'); es.style.color = '';
   ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris', 'count', 'factDens', 'buMass'].forEach(id => { $(id).textContent = '—'; });
   $('limitPill').innerHTML = ''; $('buWarn').hidden = true;
   $('count').classList.remove('nofit'); document.querySelector('#count + .unit').hidden = false;
