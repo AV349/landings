@@ -32,9 +32,29 @@ li ul{margin:6px 0 0;padding-left:18px;color:#222}
 li ul li{display:list-item;margin:1px 0}
 .y{color:var(--good);font-weight:600}.x{color:var(--red);font-weight:600}
 .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;font-weight:500;white-space:nowrap}
+.nw{white-space:nowrap}
+.main{display:block}
 .note{margin-top:18px;padding-top:12px;border-top:4px solid var(--red);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:760px){.n{width:20px;height:20px;font-size:11px}h1{font-size:22px}}
+@media (min-width:1000px){
+  .page{max-width:none;height:100vh;display:flex;flex-direction:column;padding:20px 28px 10px}
+  .top{margin-bottom:14px}
+  .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,32%);gap:28px;flex:1;min-height:0}
+  .shotwrap{min-height:0;container-type:size}
+  .shot{width:min(100cqw, calc(100cqh * 2000 / 1165))}
+  .steps{min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:14px;padding:6px 18px;scrollbar-gutter:stable}
+  .steps::-webkit-scrollbar{width:8px}
+  .steps::-webkit-scrollbar-track{background:var(--gray);border-radius:4px}
+  .steps::-webkit-scrollbar-thumb{background:#87898b;border-radius:4px}
+  ol{margin:0;max-width:none}
+  .note{margin-top:10px;padding-top:8px}
+}
 @media print{
+  .page{height:auto;display:block}
+  .main{display:block}
+  .shotwrap{container-type:normal}
+  .shot{width:auto}
+  .steps{border:0;padding:0;overflow:visible}
   @page{size:A4 landscape;margin:8mm}
   .langs{display:none}
   .page{max-width:none;padding:0}
@@ -61,7 +81,8 @@ li ul li{display:list-item;margin:1px 0}
     </div>
   </div>
 
-  <div class="shot">
+  <div class="main">
+  <div class="shotwrap"><div class="shot">
     <img src="shot.jpg" alt="" width="2000" height="1165">
     <span class="n" style="left:9.6%;top:53%">1</span>
     <span class="n" style="left:46.9%;top:64.6%">1</span>
@@ -74,9 +95,10 @@ li ul li{display:list-item;margin:1px 0}
     <span class="n" style="left:50.8%;top:97.4%">5</span>
     <span class="n" style="left:62%;top:64.6%">6</span>
     <span class="n" style="left:52.8%;top:64.6%">7</span>
-  </div>
+  </div></div>
 
-  <ol id="list"></ol>
+  <div class="steps"><ol id="list"></ol></div>
+  </div>
 
   <div class="note"><span data-t="note1"></span><span>makerly.eu</span></div>
 </div>
@@ -85,7 +107,7 @@ const T = {
   uk: {
     title: 'Калькулятор STL для HP MJF · шпаргалка',
     items: [
-      ['Завантажте файли', 'Перетягніть у вікно одразу всі файли замовлення або натисніть <span class="k">Open STL</span>. Додати ще — <span class="k">Add files</span>.'],
+      ['Завантажте файли', 'Перетягніть у вікно одразу всі файли замовлення або натисніть <span class="nw"><span class="k">Open STL</span>.</span> Додати ще — <span class="nw"><span class="k">Add files</span>.</span>'],
       ['Матеріал', 'Усі файли спочатку в PA12. Щоб змінити, натисніть на рядок файлу — він відкриється — і виберіть матеріал праворуч.'],
       ['Кількість і видалення', 'Кількість вводиться прямо в таблиці. Урна прибирає файл зі списку.'],
       ['Перевірка File Check', '<span class="y">✓</span> файл відповідає HP Design Recommendations, <span class="x">✕</span> — ні. Причина — на плашці вгорі праворуч, коли файл відкритий. Перевіряємо:',
@@ -99,7 +121,7 @@ const T = {
   en: {
     title: 'STL calculator for HP MJF · cheat sheet',
     items: [
-      ['Load the files', 'Drop all files of the order into the window at once, or press <span class="k">Open STL</span>. To add more, use <span class="k">Add files</span>.'],
+      ['Load the files', 'Drop all files of the order into the window at once, or press <span class="nw"><span class="k">Open STL</span>.</span> To add more, use <span class="nw"><span class="k">Add files</span>.</span>'],
       ['Material', 'Every file starts as PA12. To change it, click the file’s row — it opens — and pick the material on the right.'],
       ['Quantity and removal', 'Type the quantity right in the table. The bin removes the file from the list.'],
       ['File Check', '<span class="y">✓</span> the file meets HP Design Recommendations, <span class="x">✕</span> it does not. The reason is on the panel at the top right when the file is open. We check:',
@@ -113,7 +135,7 @@ const T = {
   ro: {
     title: 'Calculator STL pentru HP MJF · fișă rapidă',
     items: [
-      ['Încărcați fișierele', 'Trageți în fereastră toate fișierele comenzii deodată sau apăsați <span class="k">Open STL</span>. Pentru a adăuga altele — <span class="k">Add files</span>.'],
+      ['Încărcați fișierele', 'Trageți în fereastră toate fișierele comenzii deodată sau apăsați <span class="nw"><span class="k">Open STL</span>.</span> Pentru a adăuga altele — <span class="nw"><span class="k">Add files</span>.</span>'],
       ['Material', 'Toate fișierele pornesc cu PA12. Pentru a schimba, faceți clic pe rândul fișierului — se deschide — și alegeți materialul în dreapta.'],
       ['Cantitate și ștergere', 'Cantitatea se scrie direct în tabel. Coșul elimină fișierul din listă.'],
       ['File Check', '<span class="y">✓</span> fișierul respectă HP Design Recommendations, <span class="x">✕</span> nu le respectă. Motivul apare pe panoul din dreapta sus când fișierul e deschis. Verificăm:',
