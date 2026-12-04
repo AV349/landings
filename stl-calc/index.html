@@ -157,6 +157,39 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .hp ul li{margin:4px 0}
 .note{font-size:12px;color:var(--ink-muted);margin:var(--space-3) 0 0;line-height:1.5}
 
+/* file list */
+.leftcol{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.files{padding:14px 16px}
+.files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.files-head h2{margin:0}
+.files-n{color:var(--ink-muted);font-weight:500}
+.files-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn.sm{padding:8px 16px;font-size:13px}
+.lbtn{background:transparent;border:1px solid var(--line);border-radius:var(--radius-button);color:var(--ink);font:500 13px var(--sans);padding:7px 12px;cursor:pointer}
+.lbtn:hover{border-color:var(--ink)}
+.lbtn.sure{border-color:var(--red);color:var(--accent-text)}
+.files-err{color:var(--accent-text);font-size:12px;margin:8px 0 0}
+.files-scroll{overflow:auto;margin-top:10px}
+.ftab{width:100%;border-collapse:collapse;font-size:13px}
+.ftab th{font-size:11px;font-weight:500;color:var(--ink-muted);text-align:left;padding:4px 8px 6px;white-space:nowrap}
+.ftab td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.ftab .num{text-align:right}
+.ftab .hpc{text-align:center}
+.ftab tbody tr{cursor:pointer}
+.ftab tbody tr:hover td{background:var(--surface-gray)}
+.ftab tbody tr.cur td{background:var(--surface-gray)}
+.ftab tbody tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.ftab .fn{max-width:260px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ftab input{width:64px;font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:right}
+.ftab .hp-y{color:var(--good);font-weight:600}
+.ftab .hp-n{color:var(--accent-text);font-weight:600}
+.ftab .hp-q{color:var(--ink-muted);font-weight:600}
+.ftab .x{border:0;background:transparent;color:var(--ink-muted);font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
+.ftab .x:hover{color:var(--accent-text);background:var(--surface)}
+.ftab tfoot td{font-weight:600;border-top:2px solid var(--line)}
+@media (max-width:960px){.leftcol{display:contents}.panel{order:1}.files{order:2}}
+@media (max-width:600px){.ftab th,.ftab td{padding:6px 4px}.ftab th{white-space:normal}.ftab .fn{max-width:96px}.ftab input{width:46px}.files{padding:14px 12px}}
+
 /* footer: makerly.eu + red rule */
 .foot{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-5);padding-block:var(--space-3);font-size:12px;font-weight:500;color:var(--ink-muted)}
 .foot a{color:inherit;text-decoration:none}
@@ -167,7 +200,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
   body{height:100vh;min-height:0;overflow:hidden;padding-block:16px 0}
   .top{margin-bottom:16px}
   .layout{min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
-  .stage{height:auto;min-height:0}
+  .leftcol{min-height:0}
+  .stage{height:auto;min-height:260px;flex:1 1 auto}
+  .files{flex:0 1 auto;max-height:42%;display:flex;flex-direction:column;min-height:0}
+  .files-scroll{min-height:0}
   .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
   .foot{margin-top:0;padding-block:10px}
   .card{padding:18px 20px}
@@ -196,10 +232,11 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <button type="button" data-lang="en">EN</button>
     <button type="button" data-lang="ro">RO</button>
   </div>
-  <input type="file" id="file" accept=".stl,model/stl" hidden>
+  <input type="file" id="file" accept=".stl,model/stl" multiple hidden>
 </header>
 
 <main class="layout">
+  <div class="leftcol">
   <section class="stage" id="stage">
     <canvas id="c"></canvas>
     <div class="empty" id="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg><p data-i18n="emptyTitle"></p><small data-i18n="emptySub"></small><label class="btn" for="file" tabindex="0"><span data-i18n="open"></span></label></div>
@@ -217,6 +254,23 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <div class="drop" id="drop" hidden data-i18n="drop"></div>
     <div class="busy" id="busy" hidden data-i18n="busy"></div>
   </section>
+  <section class="card files" id="filesCard" hidden>
+    <div class="files-head">
+      <h2><span data-i18n="filesTitle"></span> <span class="files-n" id="filesN"></span></h2>
+      <div class="files-btns">
+        <label class="lbtn" for="file" tabindex="0" data-i18n="addMore"></label>
+        <button type="button" class="lbtn" id="resetBtn" data-i18n="reset"></button>
+        <button type="button" class="btn sm" id="copyBtn" data-i18n="copy"></button>
+      </div>
+    </div>
+    <p class="files-err" id="filesErr" hidden></p>
+    <div class="files-scroll"><table class="ftab">
+      <thead><tr><th data-i18n="colFile"></th><th data-i18n="colMat"></th><th class="num" data-i18n="colW"></th><th class="num" data-i18n="colQty"></th><th class="num" data-i18n="colSum"></th><th class="hpc">HP</th><th></th></tr></thead>
+      <tbody id="filesBody"></tbody>
+      <tfoot id="filesFoot"></tfoot>
+    </table></div>
+  </section>
+  </div>
 
   <aside class="panel">
     <div class="card hp" id="hpCard" hidden>
@@ -316,11 +370,12 @@ const T = {
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', err: 'Помилка: ',
     chkTitle: 'Перевірка за техвимогами Makerly', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
     hpOk: 'Файл відповідає HP Design Recommendations', hpBad: 'Файл не відповідає HP Design Recommendations', hpNa: 'Не все вдалося перевірити',
-    hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`,
+    hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
       meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', cavNa: () => 'порожнини не перевірено'},
-    gapOk: ['Зазори між поверхнями не менші 0,7 мм'], gapBad: ['Є зазори менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це щілини між стінками або між частинами збірки: їх може спекти порошком. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
+    gapOk: ['Зазори між частинами від 0,7 мм, щілини від 0,5 мм'], gapBad: ['Зазори між частинами менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це зазори між окремими тілами збірки: порошок може їх спекти. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
+    slitBad: ['Щілини менші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужча ≈ ${fmt(o.m, 2)} мм. Це вузькі пази або щілини в одній деталі: їх може заплавити порошком. На вкладці «Деталь» вони позначені червоним. Мінімум — 0,5 мм.`],
     gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     aspectOk: ['Пропорції без ризику викривлення'], aspect: [o => `Довга тонка деталь, ${fmt(o.r, 0)} : 1`, () => 'За габаритами довжина більше ніж у 10 разів перевищує ширину. HP попереджає: такі деталі може повести. Потовщіть деталь або додайте ребра.'],
     hollowOk: ['Стінка навколо порожнини не тонша 2 мм'], hollowBad: ['Стінка навколо порожнини тонша 2 мм', o => `Найтонше місце ≈ ${fmt(o.m, 1)} мм. HP рекомендує для порожнистих деталей стінку від 2 мм.`],
@@ -337,7 +392,10 @@ const T = {
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
     whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити пошту',
-    emptyTitle: 'Перетягніть сюди файл STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
+    filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'HP Design Recommendations', total: 'Разом',
+    copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
+    yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `HP ✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
+    emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
     title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and how many parts fit in one BU',
@@ -360,11 +418,12 @@ const T = {
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', err: 'Error: ',
     chkTitle: 'Check against Makerly design rules', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
     hpOk: 'File meets HP Design Recommendations', hpBad: 'File does not meet HP Design Recommendations', hpNa: 'Not everything could be checked',
-    hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
+    hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
       meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', cavNa: () => 'cavities not checked'},
-    gapOk: ['Gaps between surfaces 0.7 mm or more'], gapBad: ['Gaps under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are slits between walls or between parts of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
+    gapOk: ['Gaps between parts 0.7 mm or more, slits 0.5 mm or more'], gapBad: ['Gaps between parts under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are gaps between separate bodies of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
+    slitBad: ['Slits under 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest ≈ ${fmt(o.m, 2)} mm. These are narrow grooves or slits within one part; powder can fill them. They are marked red on the Part tab. The minimum is 0.5 mm.`],
     gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'],
     aspectOk: ['Proportions carry no warping risk'], aspect: [o => `Long thin part, ${fmt(o.r, 0)} : 1`, () => 'By its dimensions the part is more than 10 times longer than it is wide. HP warns such parts can warp. Make it thicker or add ribs.'],
     hollowOk: ['Wall around the cavity 2 mm or more'], hollowBad: ['Wall around the cavity thinner than 2 mm', o => `Thinnest point ≈ ${fmt(o.m, 1)} mm. HP recommends a wall of 2 mm or more for hollow parts.`],
@@ -381,7 +440,10 @@ const T = {
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
     whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change email',
-    emptyTitle: 'Drop an STL file here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
+    filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'HP Design Recommendations', total: 'Total',
+    copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
+    yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `HP ✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
+    emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
     title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
@@ -404,11 +466,12 @@ const T = {
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', err: 'Eroare: ',
     chkTitle: 'Verificare după cerințele Makerly', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
     hpOk: 'Fișierul respectă HP Design Recommendations', hpBad: 'Fișierul nu respectă HP Design Recommendations', hpNa: 'Nu totul a putut fi verificat',
-    hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`,
+    hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
       meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', cavNa: () => 'cavitățile neverificate'},
-    gapOk: ['Spații între suprafețe de cel puțin 0,7 mm'], gapBad: ['Spații sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt fante între pereți sau între piesele unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
+    gapOk: ['Spații între piese de cel puțin 0,7 mm, fante de cel puțin 0,5 mm'], gapBad: ['Spații între piese sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt spații între corpurile separate ale unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
+    slitBad: ['Fante sub 0,5 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cea mai îngustă ≈ ${fmt(o.m, 2)} mm. Sunt canale sau fante înguste în aceeași piesă; pulberea le poate umple. În fila „Piesă” sunt marcate cu roșu. Minimul este 0,5 mm.`],
     gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'],
     aspectOk: ['Proporții fără risc de deformare'], aspect: [o => `Piesă lungă și subțire, ${fmt(o.r, 0)} : 1`, () => 'După dimensiuni, lungimea depășește de peste 10 ori lățimea. HP avertizează că astfel de piese se pot deforma. Îngroșați piesa sau adăugați nervuri.'],
     hollowOk: ['Perete în jurul cavității de cel puțin 2 mm'], hollowBad: ['Perete în jurul cavității mai subțire de 2 mm', o => `Cel mai subțire loc ≈ ${fmt(o.m, 1)} mm. HP recomandă pentru piesele goale un perete de cel puțin 2 mm.`],
@@ -425,7 +488,10 @@ const T = {
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
     whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă e-mailul',
-    emptyTitle: 'Trageți aici un fișier STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
+    filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'HP Design Recommendations', total: 'Total',
+    copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
+    yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `HP ✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
+    emptyTitle: 'Trageți aici unul sau mai multe fișiere STL', emptySub: 'Veți vedea dimensiunile, greutatea și câte astfel de piese încap într-un BU HP MJF.'
   }
 };
 const LOC = {uk: 'uk-UA', en: 'en-GB', ro: 'ro-RO'};
@@ -453,6 +519,7 @@ function applyLang() {
   document.title = t('title');
   renderMats(); renderParams();
   if (res) render(true);
+  if (typeof renderList === 'function') renderList();
 }
 function renderMats() {
   const box = $('mats');
@@ -472,7 +539,7 @@ function renderParams() {
 }
 $('mats').addEventListener('click', e => {
   const b = e.target.closest('button[data-mat]'); if (!b || b.dataset.mat === mat) return;
-  mat = b.dataset.mat; renderMats(); renderParams(); if (raw) compute();
+  mat = b.dataset.mat; renderMats(); renderParams(); if (raw && raw.entry) raw.entry.mat = mat; if (raw) compute();
 });
 $('langs').addEventListener('click', e => {
   const b = e.target.closest('button[data-lang]'); if (!b) return;
@@ -608,7 +675,8 @@ function topology(p, ctr, sgn = 1) {
 // Wall thickness: from every triangle a ray goes inward; if it leaves the solid within `lim` mm, the wall there is thin.
 // With out = true the ray goes outward instead and looks for the solid's surface again: a gap narrower than `lim`.
 // mask (optional): only these triangles are tested.
-function thinWalls(p, sgn, lim, out = false, mask = null) {
+// comp (optional, outward mode): body id per triangle; a gap to another body counts below `lim`, a slit inside one body below `lim2`.
+function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = lim) {
   const n = p.length / 9; if (n > 2e6) return null;
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
@@ -626,14 +694,14 @@ function thinWalls(p, sgn, lim, out = false, mask = null) {
       const k = (z * N[1] + y) * N[0] + x, c = cells.get(k); if (c) c.push(t); else cells.set(k, [t]);
     }
   }
-  const tris = []; let area = 0, total = 0, min = Infinity;
+  const tris = [], trisX = []; let area = 0, total = 0, min = Infinity, areaX = 0, minX = Infinity;
   for (let t = 0; t < n; t++) {
     if (!ar[t] || (mask && !mask[t])) continue; total += ar[t];
     const sd = out ? 1 : -1, i = t * 9, dx = sd * nrm[t*3], dy = sd * nrm[t*3+1], dz = sd * nrm[t*3+2];
     const ox = (p[i] + p[i+3] + p[i+6]) / 3, oy = (p[i+1] + p[i+4] + p[i+7]) / 3, oz = (p[i+2] + p[i+5] + p[i+8]) / 3;
     const ex = ox + dx * lim, ey = oy + dy * lim, ez = oz + dz * lim;
     const x0 = ci(Math.min(ox, ex), 0), x1 = ci(Math.max(ox, ex), 0), y0 = ci(Math.min(oy, ey), 1), y1 = ci(Math.max(oy, ey), 1), z0 = ci(Math.min(oz, ez), 2), z1 = ci(Math.max(oz, ez), 2);
-    let best = Infinity;
+    let best = Infinity, bestX = Infinity;
     for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = cells.get((z * N[1] + y) * N[0] + x); if (!c) continue;
       for (const u of c) {
@@ -647,12 +715,15 @@ function thinWalls(p, sgn, lim, out = false, mask = null) {
         const qx = sy*e1z - sz*e1y, qy = sz*e1x - sx*e1z, qz = sx*e1y - sy*e1x;
         const vv = (dx*qx + dy*qy + dz*qz) * inv; if (vv < 0 || uu + vv > 1) continue;
         const d = (e2x*qx + e2y*qy + e2z*qz) * inv;
-        if (d > 0.05 && d <= lim && d < best) best = d;
+        if (d <= 0.05) continue;
+        if (comp && comp[u] !== comp[t]) { if (d <= lim && d < bestX) bestX = d; }
+        else if (d <= lim2 && d < best) best = d;
       }
     }
-    if (best <= lim) { tris.push(t); area += ar[t]; if (best < min) min = best; }
+    if (best <= lim2) { tris.push(t); area += ar[t]; if (best < min) min = best; }
+    if (bestX <= lim) { trisX.push(t); areaX += ar[t]; if (bestX < minX) minX = bestX; }
   }
-  return {area, total, min, tris};
+  return {area, total, min, tris, areaX, minX, trisX};
 }
 
 // all checks for one file (sizes in mm; fileSize in bytes or null)
@@ -667,10 +738,15 @@ function runChecks(p, info, d, fileSize) {
   if (!tw) out.push({s: 'warn', id: 'wallNa'});
   else if (tw.area > thinLim) out.push({s: 'bad', id: 'wallBad', a: tw.area, m: tw.min});
   else out.push({s: 'ok', id: 'wallOk'});
-  const gp = thinWalls(p, info.sgn, 0.7, true);
+  // gaps: between separate bodies (assembly parts) from 0.7 mm, slits inside one body from 0.5 mm
+  const gp = thinWalls(p, info.sgn, 0.7, true, null, topo ? topo.tc : null, topo ? 0.5 : 0.7);
   if (!gp) out.push({s: 'warn', id: 'gapNa'});
-  else if (gp.area > Math.max(1, 2e-4 * gp.total)) out.push({s: 'bad', id: 'gapBad', a: gp.area, m: gp.min});
-  else out.push({s: 'ok', id: 'gapOk'});
+  else {
+    const gl = Math.max(1, 2e-4 * gp.total), gx = gp.areaX > gl, gs = gp.area > gl;
+    if (gx) out.push({s: 'bad', id: 'gapBad', a: gp.areaX, m: gp.minX});
+    if (gs) out.push({s: 'bad', id: 'slitBad', a: gp.area, m: gp.min});
+    if (!gx && !gs) out.push({s: 'ok', id: 'gapOk'});
+  }
   if (topo) out.push(topo.sharpLen > 1 ? {s: 'warn', id: 'sharp', l: topo.sharpLen} : {s: 'ok', id: 'sharpOk'});
   if (!topo || topo.open) out.push({s: 'warn', id: 'cavNa'});
   else {
@@ -691,7 +767,7 @@ function runChecks(p, info, d, fileSize) {
   out.push(asp > 10 ? {s: 'warn', id: 'aspect', r: asp} : {s: 'ok', id: 'aspectOk'});
   if (s[0] < 5 && s[1] > 50) out.push({s: 'warn', id: 'flat', m: s[0]});
   if (fileSize != null) out.push({s: fileSize > 50 * 1048576 ? 'warn' : 'ok', id: fileSize > 50 * 1048576 ? 'sizeBig' : 'sizeOk', m: fileSize / 1048576});
-  return {items: out, thin: (tw ? tw.tris : []).concat(gp ? gp.tris : [])};
+  return {items: out, thin: (tw ? tw.tris : []).concat(gp ? gp.tris.concat(gp.trisX) : [])};
 }
 
 // ---------- packing ----------
@@ -1058,7 +1134,6 @@ function makePlan(best, count, margin) {
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbzyCU8hwKeUCjBVJDTiuPMR0EUd_KXobRMSeumc69NU3GSPROYxELdAkSmIcjhQ2Xtu/exec';
 const LOG_ON = !!LOG_URL && /github\.io$/.test(location.hostname);
 let who = ''; try { who = localStorage.getItem('stl-email') || ''; } catch (e) {}
-let loggedId = 0;
 function renderWho() {
   if (!LOG_ON) return;
   $('whoLine').hidden = !who; $('whoText').textContent = who ? t('whoYou')(who) : '';
@@ -1069,26 +1144,29 @@ $('whoForm').addEventListener('submit', e => {
   const v = $('whoName').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('whoName').focus(); return; }
   who = v; try { localStorage.setItem('stl-email', who); } catch (err) {}
   $('who').hidden = true; renderWho();
-  if (raw && res && loggedId !== raw.id) logCalc();
+  list.forEach(en => { if (!en.logged && en.log) logEntry(en); });
 });
 $('whoChange').addEventListener('click', askWho);
 if (LOG_ON && !who) askWho();
 const ISSUE_RU = {meshBad: 'дырки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallNa: 'стенки не проверены',
-  sharp: 'острые кромки', gapBad: 'зазоры <0,7 мм', gapNa: 'зазоры не проверены', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
-function logCalc() {
-  if (!LOG_ON || !raw || !res) return;
-  if (!who) { askWho(); return; }
-  loggedId = raw.id;
+  sharp: 'острые кромки', gapBad: 'зазоры между деталями <0,7 мм', slitBad: 'щели <0,5 мм', gapNa: 'зазоры не проверены', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
+function logBody() {
   const issues = raw.checks ? raw.checks.items.filter(it => it.s !== 'ok') : [];
   const r2 = v => Math.round(v * 100) / 100;
-  const body = JSON.stringify({
-    user: who, file: raw.name, lang, material: mat,
+  return {
+    file: raw.name, lang, material: mat,
     x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass), count: res.count,
     limit: res.total === 0 ? 'не помещается' : res.total <= res.byDens ? 'геометрия' : 'плотность',
     buKg: r2(res.count * res.mass / 1000), issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
     hp: raw.checks ? {ok: 'да', bad: 'нет', na: 'не всё проверено'}[hpState(raw.checks).st] : 'не проверено',
     sizeMb: raw.size != null ? r2(raw.size / 1048576) : '', tris: raw.info.tris, where: location.hostname
-  });
+  };
+}
+function logEntry(en) {
+  if (!LOG_ON || !en.log) return;
+  if (!who) { askWho(); return; }
+  en.logged = true;
+  const body = JSON.stringify(Object.assign({user: who}, en.log));
   try { if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
   fetch(LOG_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body}).catch(() => {});
 }
@@ -1126,7 +1204,13 @@ async function compute() {
   const plan = !count ? null : useSt ? planFromLayers(st, nestCache.nest, count, margin) : makePlan(best, count, margin);
   res = {d, volCm3, areaCm2, mass, best, total, byDens, count, chVol, gap, margin, plan};
   render();
-  if (loggedId !== raw.id) logCalc();
+  const en = raw.entry;
+  if (en) {
+    const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
+    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na)});
+    if (!en.logged) { en.log = logBody(); logEntry(en); }
+    renderList();
+  }
 }
 
 function renderChecks() {
@@ -1151,7 +1235,7 @@ function hpState(c) {
   const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id));
   return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
-const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
+const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
 function render() {
   const r = res, i = raw.info, b = r.best;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
@@ -1324,35 +1408,130 @@ $('tabPart').onclick = () => setView('part');
 $('tabBU').onclick = () => setView('bu');
 
 // ---------- loading ----------
-function load(pos, name, sample, size) {
+// ---------- file list ----------
+// One entry per file: {name, size, file, mat, qty, vol, hp, why, log, logged}. Weight = volume × density of the entry's own material.
+let list = [], loading = false;
+const densOf = m => MATS.find(x => x[0] === m)[1];
+const escH = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const wOf = en => en.vol != null ? en.vol * densOf(en.mat) : NaN;
+const fmtW = v => fmt(v, v < 10 ? 2 : 1);
+function hpWord(en) {
+  if (en.hp === 'ok') return t('yes');
+  const R = t('hpR'), why = (en.why || []).map(it => R[it.id] ? R[it.id](it) : it.id).join('; ');
+  return (en.hp === 'bad' ? t('no') : t('notAll')) + (why ? ': ' + why : '');
+}
+function renderList() {
+  const card = $('filesCard'); card.hidden = !list.length;
+  if (!list.length) return;
+  const cur = raw && raw.entry;
+  $('filesN').textContent = '· ' + list.length;
+  $('filesBody').innerHTML = list.map((en, k) => {
+    const w = wOf(en), ic = en.hp === 'ok' ? ['hp-y', '✓'] : en.hp === 'bad' ? ['hp-n', '✕'] : ['hp-q', en.vol == null ? '…' : '?'];
+    return `<tr data-k="${k}"${en === cur ? ' class="cur"' : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}</td><td>${en.mat}</td>`
+      + `<td class="num">${fmtW(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
+      + `<td class="num" data-sum>${fmtW(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(hpWord(en))}">${ic[1]}</span></td>`
+      + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}">×</button></td></tr>`;
+  }).join('');
+  renderFoot();
+}
+function renderFoot() {
+  const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+  const ok = list.filter(en => en.hp === 'ok').length;
+  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}</td></tr>`;
+}
+$('filesBody').addEventListener('input', e => {
+  const inp = e.target.closest('input'); if (!inp) return;
+  const tr = inp.closest('tr'), en = list[+tr.dataset.k], v = Math.floor(+inp.value);
+  if (!(v >= 1)) return;
+  en.qty = Math.min(v, 1e6); tr.querySelector('[data-sum]').textContent = fmtW(wOf(en) * en.qty); renderFoot();
+});
+$('filesBody').addEventListener('change', e => { const inp = e.target.closest('input'); if (inp) inp.value = list[+inp.closest('tr').dataset.k].qty; });
+$('filesBody').addEventListener('click', e => {
+  const tr = e.target.closest('tr'); if (!tr || e.target.closest('input') || loading) return;
+  const k = +tr.dataset.k, en = list[k];
+  if (e.target.closest('.x')) {
+    list.splice(k, 1);
+    if (!list.length) { newCalc(); return; }
+    if (raw && raw.entry === en) openEntries([list[Math.max(0, k - 1)].file]); else renderList();
+    return;
+  }
+  if (raw && raw.entry === en) return;
+  openEntries([en.file]);
+});
+$('copyBtn').addEventListener('click', async () => {
+  const head = [t('colFile'), t('colMat'), t('colW'), t('colQty'), t('colSum'), t('colHp')];
+  const rows = list.map(en => [en.name, en.mat, fmtW(wOf(en)), en.qty, fmtW(wOf(en) * en.qty), hpWord(en)]);
+  const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+  rows.push([t('total'), '', '', q, fmtW(g), t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length)]);
+  const txt = [head].concat(rows).map(r => r.join('\t')).join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  const b = $('copyBtn'); b.textContent = ok ? t('copied') : '✕'; setTimeout(() => { b.textContent = t('copy'); }, 1600);
+});
+let resetTimer = 0;
+$('resetBtn').addEventListener('click', () => {
+  const b = $('resetBtn');
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('resetSure'); clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { b.classList.remove('sure'); b.textContent = t('reset'); }, 3000); return; }
+  newCalc();
+});
+function newCalc() {
+  list = []; raw = null; res = null; seq++; nestCache = {}; layoutCache = {}; mat = 'PA12';
+  clear(partView); clear(buView);
+  ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr'].forEach(id => { $(id).hidden = true; });
+  $('empty').hidden = false;
+  ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris', 'count', 'factDens', 'buMass'].forEach(id => { $(id).textContent = '—'; });
+  $('limitPill').innerHTML = ''; $('buWarn').hidden = true;
+  const b = $('resetBtn'); b.classList.remove('sure'); b.textContent = t('reset');
+  renderMats(); renderParams();
+}
+
+function load(pos, name, sample, size, file) {
   const info = analyze(pos);
   if (!Number.isFinite(info.min[0])) throw new Error(t('errEmpty'));
   const ctr = [0,1,2].map(a => (info.min[a] + info.max[a]) / 2), d = [0,1,2].map(a => (info.max[a] - info.min[a]) * SET.unit);
   info.topo = topology(pos, ctr, info.sgn); info.open = info.topo ? info.topo.open : null;
   let checks = null;
   try { checks = runChecks(pos, info, d, size ?? null); } catch (e) { console.error(e); }
-  raw = {pos, info, name, sample, checks, size: size ?? null, id: ++fileId};
+  let en = list.find(x => x.name === name && x.size === (size ?? null));
+  if (!en) { en = {name, size: size ?? null, file, mat: 'PA12', qty: 1, vol: null, hp: null, why: [], log: null, logged: false}; list.push(en); }
+  if (file) en.file = file;
+  mat = en.mat; renderMats(); renderParams();
+  raw = {pos, info, name, sample, checks, size: size ?? null, id: ++fileId, entry: en};
   const chip = $('fname'); chip.textContent = name;
   $('empty').hidden = true; $('overlay').hidden = false; $('hint').hidden = false; chip.title = name; chip.classList.toggle('sample', !!sample);
   // suggest inches/m if sizes look off
   fitted = {part: false, bu: false};
-  compute();
+  return compute();
 }
-async function openFile(f) {
-  if (!f) return;
-  $('busy').hidden = false;
-  await new Promise(r => setTimeout(r, 30));
-  try { load(parseSTL(await f.arrayBuffer()), f.name, false, f.size); }
-  catch (e) { const msg = t('err') + e.message; if (raw) $('fname').textContent = msg; else { const el = document.querySelector('#empty small'); el.textContent = msg; el.style.color = 'var(--accent-text)'; } }
-  finally { $('busy').hidden = true; }
+// open one or several files one after another; each lands in the list
+async function openEntries(files) {
+  files = files.filter(Boolean); if (!files.length || loading) return;
+  loading = true; const busy = $('busy'), errs = [];
+  try {
+    for (let k = 0; k < files.length; k++) {
+      const f = files[k];
+      busy.textContent = t('busy') + (files.length > 1 ? ` ${k + 1} / ${files.length}` : ''); busy.hidden = false;
+      await new Promise(r => setTimeout(r, 30));
+      try { await load(parseSTL(await f.arrayBuffer()), f.name, false, f.size, f); }
+      catch (e) { console.error(e); errs.push(`${f.name} (${e.message})`); }
+    }
+  } finally { loading = false; busy.hidden = true; busy.textContent = t('busy'); }
+  if (errs.length) {
+    if (!raw) { const el = document.querySelector('#empty small'); el.textContent = t('err') + errs.join('; '); el.style.color = 'var(--accent-text)'; }
+    else { $('filesErr').textContent = t('failed') + errs.join('; '); $('filesErr').hidden = false; }
+  } else $('filesErr').hidden = true;
+  renderList();
 }
-$('file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
+$('file').addEventListener('change', e => { openEntries([...e.target.files]); e.target.value = ''; });
 document.querySelectorAll('label[for=file]').forEach(l => l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } }));
 let dragDepth = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').hidden = false; });
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop').hidden = true; } });
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').hidden = true; openFile(e.dataTransfer.files[0]); });
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').hidden = true; openEntries([...e.dataTransfer.files]); });
 
 applyTheme(); resize(); applyLang();
 })();
