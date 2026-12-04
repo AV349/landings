@@ -1086,6 +1086,7 @@ function logCalc() {
     x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass), count: res.count,
     limit: res.total === 0 ? 'не помещается' : res.total <= res.byDens ? 'геометрия' : 'плотность',
     buKg: r2(res.count * res.mass / 1000), issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
+    hp: raw.checks ? {ok: 'да', bad: 'нет', na: 'не всё проверено'}[hpState(raw.checks).st] : 'не проверено',
     sizeMb: raw.size != null ? r2(raw.size / 1048576) : '', tris: raw.info.tris, where: location.hostname
   });
   try { if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
@@ -1138,14 +1139,17 @@ function renderChecks() {
   const n = c.items.filter(it => it.s !== 'ok').length;
   $('chkPill').innerHTML = n ? `<span class="pill bad">${t('chkIssues')(n)}</span>` : `<span class="pill ok">${t('chkOk')}</span>`;
   $('chkCard').hidden = false;
-  const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id)), R = t('hpR');
-  const st = bad.length ? 'bad' : na.length ? 'na' : 'ok';
+  const {bad, na, st} = hpState(c), R = t('hpR');
   $('hpCard').className = 'card hp ' + st;
   $('hpIc').textContent = st === 'ok' ? '✓' : st === 'bad' ? '✕' : '?';
   $('hpTitle').textContent = t(st === 'ok' ? 'hpOk' : st === 'bad' ? 'hpBad' : 'hpNa');
   $('hpList').innerHTML = bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
   $('hpList').hidden = st === 'ok';
   $('hpCard').hidden = false;
+}
+function hpState(c) {
+  const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id));
+  return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
 const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa']);
 function render() {
