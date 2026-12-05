@@ -238,6 +238,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .rep-bar b{font-size:18px;font-weight:400;color:var(--accent-text)}
 .rep-bar small{font-size:12px;font-weight:500;color:var(--ink-muted);flex:1 1 200px}
 .rep-busy{text-align:center;padding:48px 0;font-weight:500}
+.rep-pdf{display:block;width:100%;max-width:1000px;margin:0 auto;height:calc(100vh - 80px);border:0;border-radius:8px;background:#fff}
 .sheet{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#000;padding:12mm 14mm 14mm;position:relative;overflow:hidden;
   box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:var(--sans);font-size:9.5pt;line-height:1.4;display:flex;flex-direction:column;
   -webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -272,9 +273,9 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .s-n.o{background:none;color:#000;border:1px solid #87898b}
 .s-iss td{font-size:8.5pt;padding:2mm 2mm;line-height:5mm}
 .s-iss .s-n{vertical-align:top}
-.s-iss tr.c td{border-top:0;padding-top:0}
-.s-iss td:first-child{width:9mm}
-.s-iss .w{width:30%}
+.s-iss td:first-child,.s-iss th:first-child{width:1%;white-space:nowrap}
+.s-iss .s-n+.s-n{margin-left:1mm}
+.s-iss .s-m{color:#4c5359}
 .s-note{margin-top:auto;padding-top:4mm;font-size:8pt;color:#4c5359}
 .s-note p{margin:0 0 1.5mm}
 .s-note p:last-child{margin:0}
@@ -411,7 +412,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
       <button type="button" data-lang="en">EN</button>
       <button type="button" data-lang="ro">RO</button>
     </div>
-    <small id="repHint" data-i18n="repHint"></small>
+    <small id="repHint"></small>
     <button type="button" class="btn sm" id="repPrint" data-i18n="repPrint"></button>
   </div>
   <div id="repPages"></div>
@@ -476,18 +477,14 @@ const T = {
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
     help: 'Шпаргалка',
     repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'До калькулятора', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
-    repHint: 'У вікні друку виберіть «Зберегти як PDF».', repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
+    repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
     rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
-    rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — де проблеми і як їх виправити.' : '.'),
+    rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — що не так і де.' : '.'),
     rNoteBad: 'За результатами попередньої перевірки у файлах виявлено невідповідності критеріям посібника Makerly з підготовки 3D‑моделей до друку. Вони можуть призвести до дефектів надрукованих виробів, тому рекомендуємо виправити файли перед друком.\nЯкщо модель розроблено з порушенням цих критеріїв і це призвело до дефектів у надрукованому виробі, відповідальність несе сторона розробки моделі.\nПогоджуючись на друк файлів із виявленими невідповідностями, замовник погоджується з тим, що деталі можуть мати дефекти; такі деталі не передруковуються.',
     rNotePass: 'Попередня перевірка. Перед друком кожен файл перевіряють інженери Makerly.',
     rDims: 'Габарити',rViews: ['Ізометрія', 'Спереду', 'Зверху', 'Збоку'],
-    rLegend: 'Червоним позначені проблемні місця, жовтим — гострі кромки. Цифри на видах — номери в таблиці. Координати — у мм від кута габариту з найменшими X, Y, Z.',
-    rNo: '№', rWhat: 'Що не так', rWhere: 'Де (X / Y / Z, мм)', rFix: 'Що зробити', rWhole: 'уся деталь', rCont: 'продовження', rMore: n => `і ще ${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`,
-    rFixes: {meshBad: 'Закрийте дірки й експортуйте замкнуту (watertight) модель.', wallBad: 'Потовщіть стінки щонайменше до 0,5 мм.', gapBad: 'Збільште зазор між частинами щонайменше до 0,7 мм.',
-      slitBad: 'Розширте щілину щонайменше до 0,5 мм.', sharp: 'Притупіть кромку: кут від 10° або фаска чи радіус.', fitBad: 'Поділіть модель на частини, кожна не більша за 350 × 254 × 350 мм.',
-      cavBad: 'Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.', hollowBad: 'Потовщіть стінку навколо порожнини щонайменше до 2 мм.', overlap: 'Об’єднайте тіла в одну оболонку (Boolean union).',
-      thinBig: 'Додайте внутрішній каркас або ребра, або поділіть модель на частини.', aspect: 'Потовщіть деталь або додайте ребра жорсткості.', flat: 'Збільште товщину до 5 мм або додайте ребра жорсткості.'},
+    rLegend: 'Червоним позначені проблемні місця, жовтим — гострі кромки. Цифри на видах — номери в таблиці.',
+    rNo: '№', rWhat: 'Що не так', rWhole: 'уся деталь', rCont: 'продовження', rMore: n => `і ще ${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`,
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і перевіримо файл за вимогами до друку на HP MJF.'
   },
   en: {
@@ -536,18 +533,14 @@ const T = {
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
     help: 'Cheat sheet',
     repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Back to the calculator', repLang: 'Report language', repBusy: 'Preparing the report…',
-    repHint: 'In the print dialog choose “Save as PDF”.', repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
+    repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
     rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
-    rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, where the problems are and how to fix them.' : '.'),
+    rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, what is wrong and where.' : '.'),
     rNoteBad: 'The preliminary check found nonconformities with the criteria of the Makerly 3D Model Preparation Guidelines in the files. They may cause defects in the printed products, so we recommend correcting the files before printing.\nIf a model is developed in violation of the Guidelines’ criteria, resulting in defects in the printed product, the model development party is responsible.\nBy agreeing to print files with the identified nonconformities, the customer accepts that the parts may have defects; such parts are not reprinted.',
     rNotePass: 'Preliminary check. Makerly engineers review every file before printing.',
     rDims: 'Dimensions',rViews: ['Isometric', 'Front', 'Top', 'Side'],
-    rLegend: 'Problem areas are marked red, sharp edges yellow. Numbers on the views match the table. Coordinates are in mm from the bounding-box corner with the smallest X, Y, Z.',
-    rNo: 'No.', rWhat: 'What is wrong', rWhere: 'Where (X / Y / Z, mm)', rFix: 'What to do', rWhole: 'whole part', rCont: 'continued', rMore: n => `and ${n} more ${n === 1 ? 'spot' : 'spots'}`,
-    rFixes: {meshBad: 'Close the holes and export a closed (watertight) model.', wallBad: 'Thicken the walls to at least 0.5 mm.', gapBad: 'Widen the gap between parts to at least 0.7 mm.',
-      slitBad: 'Widen the slit to at least 0.5 mm.', sharp: 'Blunt the edge: an angle of 10° or more, or a chamfer or fillet.', fitBad: 'Split the model so each part is no larger than 350 × 254 × 350 mm.',
-      cavBad: 'Add at least two powder-removal holes, Ø 5–7 mm.', hollowBad: 'Thicken the wall around the cavity to at least 2 mm.', overlap: 'Merge the bodies into one shell (Boolean union).',
-      thinBig: 'Add an inner frame or ribs, or split the model.', aspect: 'Make the part thicker or add stiffening ribs.', flat: 'Increase the thickness to 5 mm or add stiffening ribs.'},
+    rLegend: 'Problem areas are marked red, sharp edges yellow. Numbers on the views match the table.',
+    rNo: 'No.', rWhat: 'What is wrong', rWhole: 'whole part', rCont: 'continued', rMore: n => `and ${n} more ${n === 1 ? 'spot' : 'spots'}`,
     emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions and the weight, and the file is checked against the HP MJF printing requirements.'
   },
   ro: {
@@ -596,18 +589,14 @@ const T = {
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
     help: 'Fișă rapidă',
     repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Înapoi la calculator', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
-    repHint: 'În fereastra de imprimare alegeți „Salvare ca PDF”.', repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
+    repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
     rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
-    rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — unde sunt problemele și cum se corectează.' : '.'),
+    rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — ce nu este în regulă și unde.' : '.'),
     rNoteBad: 'În urma verificării preliminare, în fișiere au fost identificate neconformități cu criteriile ghidului Makerly „Cum să pregătiți un model pentru imprimarea 3D”. Acestea pot duce la defecte ale pieselor imprimate, de aceea vă recomandăm să corectați fișierele înainte de imprimare.\nDacă modelul a fost realizat cu încălcarea acestor criterii și acest lucru a dus la defecte ale piesei imprimate, răspunderea revine părții care a realizat modelul.\nPrin acordul de a imprima fișierele cu neconformitățile identificate, clientul acceptă că piesele pot avea defecte; astfel de piese nu se reimprimă.',
     rNotePass: 'Verificare preliminară. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
     rDims: 'Dimensiuni',rViews: ['Izometric', 'Din față', 'De sus', 'Lateral'],
-    rLegend: 'Zonele cu probleme sunt marcate cu roșu, muchiile ascuțite cu galben. Numerele de pe vederi corespund tabelului. Coordonatele sunt în mm față de colțul gabaritului cu cele mai mici X, Y, Z.',
-    rNo: 'Nr.', rWhat: 'Ce nu este în regulă', rWhere: 'Unde (X / Y / Z, mm)', rFix: 'Ce trebuie făcut', rWhole: 'toată piesa', rCont: 'continuare', rMore: n => n === 1 ? 'și încă 1 loc' : `și încă ${n} locuri`,
-    rFixes: {meshBad: 'Închideți găurile și exportați un model închis (watertight).', wallBad: 'Îngroșați pereții la cel puțin 0,5 mm.', gapBad: 'Măriți spațiul dintre piese la cel puțin 0,7 mm.',
-      slitBad: 'Lărgiți fanta la cel puțin 0,5 mm.', sharp: 'Teșiți muchia: unghi de cel puțin 10°, teșitură sau rază.', fitBad: 'Împărțiți modelul în părți de cel mult 350 × 254 × 350 mm.',
-      cavBad: 'Adăugați cel puțin două orificii de evacuare a pulberii, Ø 5–7 mm.', hollowBad: 'Îngroșați peretele din jurul cavității la cel puțin 2 mm.', overlap: 'Uniți corpurile într-o singură carcasă (Boolean union).',
-      thinBig: 'Adăugați un cadru interior sau nervuri, ori împărțiți modelul.', aspect: 'Îngroșați piesa sau adăugați nervuri de rigidizare.', flat: 'Măriți grosimea la 5 mm sau adăugați nervuri de rigidizare.'},
+    rLegend: 'Zonele cu probleme sunt marcate cu roșu, muchiile ascuțite cu galben. Numerele de pe vederi corespund tabelului.',
+    rNo: 'Nr.', rWhat: 'Ce nu este în regulă', rWhole: 'toată piesa', rCont: 'continuare', rMore: n => n === 1 ? 'și încă 1 loc' : `și încă ${n} locuri`,
     emptyTitle: 'Trageți aici unul sau mai multe fișiere STL', emptySub: 'Veți vedea dimensiunile și greutatea, iar fișierul este verificat după cerințele de imprimare HP MJF.'
   }
 };
@@ -1267,7 +1256,7 @@ addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').hidden = true; openEntries([...e.dataTransfer.files]); });
 
 // ---------- PDF report ----------
-// A4 sheets shown over the app; window.print() → "Save as PDF". Nothing leaves the browser.
+// A4 sheets shown over the app; the PDF file itself is made in the browser (pdfmake). Nothing leaves the browser.
 // Sheet 1: all files of the order. Then one sheet per file: three views; for a file that failed the check the problem
 // areas are painted red, sharp edges yellow, spots numbered, and a table says what is wrong, where and what to do.
 let repLang = lang, repR = null;
@@ -1402,14 +1391,12 @@ const sheet = (body, date) => `<section class="sheet"><header class="s-head">${d
 function fileSheet(en) {
   if (!en.iss) en.iss = repIssues(en);
   if (!en.shots) en.shots = repShots(en, en.iss);
-  const d = en.rep.d, mn = en.rep.info.min, V = t('rViews'), Rr = t('hpR'), F = t('rFixes');
-  const xyz = c => [0, 1, 2].map(a => fmt(c[a] - mn[a], 0)).join(' / ');
+  const d = en.rep.d, V = t('rViews'), Rr = t('hpR');
+  // one row per rule: its spot numbers (as on the views), what is wrong; a rule without spots is about the whole part
   const rows = en.iss.map(x => {
-    const what = cap(Rr[x.it.id](x.it)), fix = F[x.it.id] || '';
-    if (!x.spots.length) return `<tr><td><span class="s-n o">${x.n}</span></td><td class="w">${what}</td><td>${t('rWhole')}</td><td>${fix}</td></tr>`;
-    const k1 = x.spots.length;
-    return x.spots.map((z, k) => `<tr${k ? ' class="c"' : ''}><td><span class="s-n">${z.n}</span></td>${k ? '' : `<td class="w" rowspan="${k1}">${what}</td>`}`
-      + `<td>${xyz(z.c)}${k === k1 - 1 && x.more ? `<br>${t('rMore')(x.more)}` : ''}</td>${k ? '' : `<td rowspan="${k1}">${fix}</td>`}</tr>`).join('');
+    const nums = x.spots.length ? x.spots.map(z => `<span class="s-n">${z.n}</span>`).join('') : `<span class="s-n o">${x.n}</span>`;
+    const extra = !x.spots.length ? t('rWhole') : x.more ? t('rMore')(x.more) : '';
+    return `<tr><td>${nums}</td><td>${cap(Rr[x.it.id](x.it))}${extra ? `<br><span class="s-m">${extra}</span>` : ''}</td></tr>`;
   }).join('');
   const v = en.hp === 'ok' ? ['ok', '✓', 'hpOk'] : en.hp === 'bad' ? ['bad', '✕', 'hpBad'] : ['na', '?', 'hpNa'];
   const na = en.hp === 'na' && en.rep.checks ? hpState(en.rep.checks).na.map(it => cap(Rr[it.id](it))).join('; ') : '';
@@ -1419,7 +1406,7 @@ function fileSheet(en) {
     + `<div class="s-views">${en.shots.map((src, k) => `<figure><img src="${src}" width="${k ? 812 : 1300}" height="${k ? 616 : 500}" alt=""><figcaption>${V[k]}</figcaption></figure>`).join('')}</div>`
     + (na ? `<p class="s-legend">${na}.</p>` : '')
     + (rows ? `<p class="s-legend">${t('rLegend')}</p>`
-      + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th><th>${t('rWhere')}</th><th>${t('rFix')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
+      + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
     + repNote(en.hp === 'bad');
 }
 function repBuild(L) {
@@ -1469,27 +1456,211 @@ function repSplit(box, L) {
     }
   });
 }
-let repGen = 0;
+let repGen = 0, repUrl = null;
+// browsers with a built-in PDF viewer preview the PDF file itself; others (phones, the artifact frame) show the sheets
+const PDF_VIEW = !FRAMED && navigator.pdfViewerEnabled === true;
 async function renderReport() {
   const gen = ++repGen;   // a language switch while images decode: only the last render splits
   document.querySelectorAll('#repLangs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === repLang));
   const box = $('repPages');
   if (list.some(en => en.rep && !en.shots)) { box.innerHTML = `<p class="rep-busy">${t('repBusy')}</p>`; await new Promise(r => setTimeout(r, 40)); }
+  if (PDF_VIEW) {
+    box.innerHTML = `<p class="rep-busy">${t('repBusy')}</p>`;
+    try {
+      const blob = await pdfBlob(repLang);
+      if (gen !== repGen) return;
+      if (repUrl) URL.revokeObjectURL(repUrl);
+      repUrl = URL.createObjectURL(blob);
+      box.innerHTML = `<iframe class="rep-pdf" title="${escH(t('repTitle'))}" src="${repUrl}#view=FitH"></iframe>`;
+      return;
+    } catch (e) { console.error(e); }   // pdfmake did not load: fall back to the sheets
+    if (gen !== repGen) return;
+  }
   try {
     box.innerHTML = repBuild(repLang);
     await Promise.all([document.fonts.ready, ...[...box.querySelectorAll('img')].map(im => im.decode().catch(() => {}))]);
     if (gen === repGen) repSplit(box, repLang);
   } catch (e) { console.error(e); box.innerHTML = `<p class="rep-busy">${t('err')}${escH(e.message)}</p>`; }
 }
-$('repBtn').addEventListener('click', () => { if (loading || !list.length) return; repLang = lang; $('rep').hidden = false; renderReport(); });
+// ---------- PDF file ----------
+// The same report as a real PDF (text stays text), laid out with pdfmake from the same data as the sheets.
+// pdfmake and the Montserrat files load only when the first PDF is made.
+const PDF_LIB = 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/pdfmake.min.js';
+const PDF_FONT = w => `https://cdn.jsdelivr.net/gh/JulietaUla/Montserrat@v7.222/fonts/ttf/Montserrat-${w}.ttf`;
+let pdfLib = null;
+function loadPdf() {
+  if (!pdfLib) pdfLib = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = PDF_LIB;
+    s.onload = () => {
+      // a family has four faces: normal = Regular 400, bold = SemiBold 600, italics = Medium 500 (upright, despite the name)
+      pdfMake.fonts = {M: {normal: PDF_FONT('Regular'), bold: PDF_FONT('SemiBold'), italics: PDF_FONT('Medium'), bolditalics: PDF_FONT('SemiBold')}};
+      ok(pdfMake);
+    };
+    s.onerror = () => { pdfLib = null; no(new Error('pdfmake')); };
+    document.head.appendChild(s);
+  });
+  return pdfLib;
+}
+const mm = v => v * 72 / 25.4;
+const PC = {muted: '#4c5359', line: '#d0d0d0', red: '#dd0b2f', green: '#1d8a4a', gray: '#87898b'};
+const W5 = {italics: true}, W6 = {bold: true};   // weights 500 and 600, see loadPdf
+const PX = 12;   // canvas pixels per mm for the small drawn pieces (badges, verdict pill, rounded views)
+// a view with rounded corners (white outside, like the page)
+async function pdfRound(src, wMm) {
+  const im = new Image(); im.src = src; await im.decode();
+  const r = 3 * im.naturalWidth / wMm, cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.beginPath(); g.roundRect(0, 0, cv.width, cv.height, r); g.clip(); g.drawImage(im, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.9);
+}
+// a pill drawn on canvas: spot numbers and the verdict
+function pdfPill(txt, o) {
+  const h = o.h * PX, f = `${o.w} ${o.pt * 25.4 / 72 * PX}px Montserrat, Arial, sans-serif`, cv = document.createElement('canvas'), g = cv.getContext('2d');
+  g.font = f; const w = Math.max(h, Math.ceil(g.measureText(txt).width + 2 * o.pad * PX));
+  cv.width = w; cv.height = h; g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.beginPath(); g.roundRect(o.line ? 1.5 : 0, o.line ? 1.5 : 0, w - (o.line ? 3 : 0), h - (o.line ? 3 : 0), h / 2);
+  if (o.bg) { g.fillStyle = o.bg; g.fill(); }
+  if (o.line) { g.lineWidth = 3; g.strokeStyle = o.line; g.stroke(); }
+  g.fillStyle = o.fg; g.fillText(txt, w / 2, h / 2 + h * 0.03);
+  return {image: cv.toDataURL('image/png'), width: mm(w / PX), height: mm(o.h)};
+}
+const pdfBadge = (n, outline) => pdfPill(String(n), outline ? {h: 5, pt: 7.5, w: 600, pad: 1, fg: '#000', line: PC.gray} : {h: 5, pt: 7.5, w: 600, pad: 1, fg: '#fff', bg: PC.red});
+// how many lines a paragraph takes, to sit the note on the bottom of the page
+let measureCtx = null;
+function pdfLines(txt, pt, weight, widthPt) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = `${weight} 100px Montserrat`;
+  let n = 1, cur = 0; const sp = measureCtx.measureText(' ').width * pt / 100;
+  for (const w of txt.split(/\s+/)) { const ww = measureCtx.measureText(w).width * pt / 100; if (cur && cur + sp + ww > widthPt) { n++; cur = ww; } else cur += (cur ? sp : 0) + ww; }
+  return n;
+}
+const PDF_W = mm(182), LH = 1.219;   // text width; Montserrat line height in em
+const ICON = {ok: '<svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.4" fill="none" stroke="#1d8a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="#dd0b2f" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  na: '<svg viewBox="0 0 12 12"><text x="6" y="10" text-anchor="middle" font-size="11" font-weight="bold" fill="#4c5359">?</text></svg>'};
+async function repPdf(L) {
+  for (const en of list) if (en.rep) { if (!en.iss) en.iss = repIssues(en); if (!en.shots) en.shots = repShots(en, en.iss); }
+  await document.fonts.load('600 30px Montserrat'); await document.fonts.load('500 30px Montserrat');
+  const shots = new Map();
+  for (const en of list) if (en.rep) shots.set(en, await Promise.all(en.shots.map((s, k) => pdfRound(s, k ? 58 : 182))));
+  // pass 1 lays the pages out and records where each unit starts; pass 2 draws headers and notes from that map
+  const start = {};
+  return () => withLang(L, () => {
+    const date = new Date().toLocaleDateString(LOC[lang], {day: 'numeric', month: 'long', year: 'numeric'});
+    const fail = list.filter(en => en.hp === 'bad' && en.rep && en.rep.checks);
+    const logo = document.querySelector('.top .logo').outerHTML.replace('class="w"', 'fill="#1a171b"').replace(/ class="logo"| role="img"| aria-label="[^"]*"/g, '');
+    const tabLayout = foot => ({
+      hLineWidth: (i, node) => i === 0 || i === node.table.body.length ? 0 : foot && i === node.table.body.length - 1 ? 1.5 : 0.75,
+      vLineWidth: () => 0, hLineColor: () => PC.line,
+      paddingLeft: () => mm(2), paddingRight: () => mm(2), paddingTop: i => i ? mm(1.5) : 0, paddingBottom: () => mm(1.5)});
+    const th = (s, right) => ({text: s, fontSize: 8, ...W5, color: PC.muted, alignment: right ? 'right' : 'left'});
+    const units = [{note: fail.length > 0, title: t('rSum'), h1: true}], content = [];
+    // ---- summary
+    const stCell = (ic, txt, color) => ({columns: [{svg: ICON[ic], width: 7, height: 7, margin: [0, 2.2, 0, 0]}, {text: txt, color, ...W6, width: '*', margin: [2.5, 0, 0, 0]}]});
+    const st = en => en.hp === 'ok' ? ['ok', t('rPass'), PC.green] : en.hp === 'bad' ? ['bad', t('rFail'), PC.red] : ['na', t('rNa'), PC.muted];
+    const nIss = en => en.hp === 'ok' ? '—' : en.rep && en.rep.checks ? String(hpState(en.rep.checks).bad.length) : '—';
+    const body = [[th(t('colFile')), th(t('colMat')), th(t('colW'), 1), th(t('colQty'), 1), th(t('colSum'), 1), th(t('rCheck')), th(t('rIssues'), 1)]];
+    for (const en of list) {
+      const s = st(en);
+      body.push([{text: en.name, ...W5}, en.mat, {text: fmtW(wOf(en)), alignment: 'right'}, {text: fmtInt(en.qty), alignment: 'right'}, {text: fmtW(wOf(en) * en.qty), alignment: 'right'},
+        stCell(s[0], s[1], s[2]), {text: nIss(en), alignment: 'right'}]);
+    }
+    const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+    body.push([t('total'), '', '', {text: fmtInt(q), alignment: 'right'}, {text: fmtW(g), alignment: 'right'}, '', ''].map(c => typeof c === 'string' ? {text: c, ...W6} : {...c, ...W6}));
+    body[body.length - 1][5] = stCell('ok', t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length).replace(/^✓\s*/, ''), '#000');
+    content.push({text: t('rIntro')(fail.length), color: PC.muted, margin: [0, 0, 0, mm(6)], id: 'u0'},
+      {table: {headerRows: 1, dontBreakRows: true, widths: ['*', 'auto', 'auto', 'auto', 'auto', mm(30), 'auto'], body}, layout: tabLayout(true), fontSize: 9});
+    // ---- one sheet per file
+    const Rr = t('hpR'), V = t('rViews'), issLH = mm(5) / (8.5 * LH);
+    list.forEach(en => {
+      if (!en.rep) return;
+      const k = units.length, d = en.rep.d, im = shots.get(en);
+      const v = en.hp === 'ok' ? [PC.green, '✓', 'hpOk'] : en.hp === 'bad' ? [PC.red, '✕', 'hpBad'] : [PC.muted, '?', 'hpNa'];
+      units.push({note: en.hp === 'bad', title: en.name, pill: pdfPill(`${v[1]} ${t(v[2])}`, {h: 6.8, pt: 9, w: 500, pad: 4, fg: '#fff', bg: v[0]})});
+      const fact = (a, b) => ({width: 'auto', stack: [{text: a, fontSize: 8, color: PC.muted}, {text: b, ...W5}]});
+      content.push({pageBreak: 'before', stack: [{id: 'u' + k, columnGap: mm(9), margin: [0, 0, 0, mm(4)], columns: [
+        fact(t('rDims'), `${fmtMm(d[0])} × ${fmtMm(d[1])} × ${fmtMm(d[2])} ${t('mm')}`), fact(t('colMat'), en.mat), fact(t('colW'), fmtW(wOf(en))), fact(t('colQty'), fmtInt(en.qty))]}]});
+      const capt = s => ({text: s, fontSize: 8, color: PC.muted, margin: [0, mm(1), 0, 0]});
+      content.push({image: im[0], width: mm(182), height: mm(70)}, capt(V[0]),
+        {columns: [1, 2, 3].map(i => ({width: mm(58), stack: [{image: im[i], width: mm(58), height: mm(44)}, capt(V[i])]})), columnGap: mm(4), margin: [0, mm(2), 0, 0]});
+      const na = en.hp === 'na' && en.rep.checks ? hpState(en.rep.checks).na.map(it => cap(Rr[it.id](it))).join('; ') : '';
+      if (na) content.push({text: na + '.', fontSize: 8, color: PC.muted, margin: [0, mm(3), 0, mm(4)]});
+      if (en.iss.length) {
+        const rows = en.iss.map(x => {
+          const bs = x.spots.length ? x.spots.map(z => pdfBadge(z.n)) : [pdfBadge(x.n, true)];
+          const extra = !x.spots.length ? t('rWhole') : x.more ? t('rMore')(x.more) : '';
+          return [{columns: bs.map(b => ({...b, width: b.width})), columnGap: mm(1), width: 'auto'},
+            {stack: [{text: cap(Rr[x.it.id](x.it)), lineHeight: issLH}].concat(extra ? [{text: extra, color: PC.muted, lineHeight: issLH}] : [])}];
+        });
+        content.push({text: t('rLegend'), fontSize: 8, color: PC.muted, margin: [0, mm(3), 0, mm(4)]},
+          {table: {headerRows: 1, dontBreakRows: true, widths: ['auto', '*'], body: [[th(t('rNo')), th(t('rWhat'))]].concat(rows)},
+            layout: {...tabLayout(false), paddingTop: i => i ? mm(2) : 0, paddingBottom: i => i ? mm(2) : mm(1.5)}, fontSize: 8.5});
+      }
+    });
+    // ---- the note at the foot of every page, set on the bottom edge like on the sheets
+    const notes = [false, true].map(bad => {
+      const ps = t(bad ? 'rNoteBad' : 'rNotePass').split('\n');
+      const h = ps.reduce((a, p, i) => a + pdfLines(p, 8, bad && i === ps.length - 1 ? 500 : 400, PDF_W) * 8 * LH * 1.15, 0) + mm(1.5) * (ps.length - 1);
+      // Montserrat has no non-breaking hyphen: a plain one, and the word kept whole
+      const nb = p => p.split(/(\S*\u2011\S*)/).filter(Boolean).map(x => x.includes('\u2011') ? {text: x.replace(/\u2011/g, '-'), noWrap: true} : x);
+      return {h, stack: ps.map((p, i) => ({text: nb(p), fontSize: 8, lineHeight: 1.15, color: bad && i === ps.length - 1 ? PC.red : PC.muted, ...(bad && i === ps.length - 1 ? W5 : {}), margin: [0, 0, 0, i < ps.length - 1 ? mm(1.5) : 0]}))};
+    });
+    const noteH = Math.max(...units.map(u => notes[+u.note].h)), bottom = mm(14) + noteH + mm(4);
+    // which unit (summary or a file) each page belongs to: recorded while pdfmake lays out, used by header and footer
+    // header and footer run after withLang has ended: their strings are taken now
+    const headTxt = `${t('repTitle')}\n${date}`, contTxt = ` (${t('rCont')})`;
+    const unitOf = p => { let k = 0; units.forEach((u, i) => { if (start['u' + i] && start['u' + i] <= p) k = i; }); return {k, first: start['u' + k] === p}; };
+    return {
+      pageSize: 'A4', pageMargins: [mm(14), mm(41), mm(14), bottom],
+      info: {title: `Makerly ${t('repTitle')} ${new Date().toISOString().slice(0, 10)}`, author: 'Makerly'},
+      defaultStyle: {font: 'M', fontSize: 9.5, lineHeight: 1.15, color: '#000'},
+      background: (p, size) => ({canvas: [{type: 'rect', x: 0, y: size.height - 2.25, w: size.width, h: 2.25, color: PC.red}]}),
+      header: p => {
+        const {k, first} = unitOf(p), u = units[k], cont = first ? '' : contTxt;
+        const title = u.h1 ? {text: u.title + cont, fontSize: 20, color: PC.red, lineHeight: 1.2 / LH} : {text: u.title + cont, fontSize: 14, ...W5, lineHeight: 1.25 / LH};
+        return {margin: [mm(14), mm(12), mm(14), 0], stack: [
+          {columns: [{svg: logo, width: mm(33.6), height: mm(6.35), margin: [0, mm(1), 0, 0]}, {text: headTxt, alignment: 'right', fontSize: 8.5, ...W5, color: PC.muted, lineHeight: 1.4 / LH}]},
+          {canvas: [{type: 'line', x1: 0, y1: 0, x2: PDF_W, y2: 0, lineWidth: 0.75, lineColor: PC.line}], margin: [0, mm(4), 0, mm(6)]},
+          u.pill && first ? {columns: [title, {...u.pill, width: u.pill.width}], columnGap: mm(6)} : title]};
+      },
+      footer: p => { const n = notes[+units[unitOf(p).k].note]; return {margin: [mm(14), bottom - mm(14) - n.h, mm(14), 0], stack: n.stack}; },
+      pageBreakBefore: node => { if (node.id && /^u\d+$/.test(node.id)) start[node.id] = node.startPosition.pageNumber; return false; },
+      content
+    };
+  });
+}
+// the PDF is made once per language and reused by the preview and the Save button
+const pdfCache = new Map();
+function pdfBlob(L) {
+  if (!pdfCache.has(L)) {
+    const p = (async () => {
+      const lib = await loadPdf(), make = await repPdf(L);
+      await new Promise(r => lib.createPdf(make()).getBuffer(r));   // pass 1: page map
+      const doc = make(), blob = await new Promise(r => lib.createPdf(doc).getBlob(r));
+      blob.fname = doc.info.title + '.pdf';
+      return blob;
+    })();
+    p.catch(() => pdfCache.delete(L));
+    pdfCache.set(L, p);
+  }
+  return pdfCache.get(L);
+}
+async function pdfSave() {
+  const b = $('repPrint'); if (b.disabled) return;
+  b.disabled = true; b.textContent = t('repBusy');
+  try {
+    const blob = await pdfBlob(repLang), a = document.createElement('a'), u = URL.createObjectURL(blob);
+    a.href = u; a.download = blob.fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10000);
+  } catch (e) { console.error(e); window.print(); }   // no pdfmake (offline CDN): the browser print dialog still makes a PDF
+  finally { b.disabled = false; b.textContent = t('repPrint'); }
+}
+if (location.hostname === 'localhost') window.__repPdf = async L => { const lib = await loadPdf(), make = await repPdf(L || repLang); await new Promise(r => lib.createPdf(make()).getBuffer(r)); return new Promise(r => lib.createPdf(make()).getBase64(r)); };
+$('repBtn').addEventListener('click', () => { if (loading || !list.length) return; repLang = lang; pdfCache.clear(); $('rep').hidden = false; renderReport(); });
 $('repLangs').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === repLang) return; repLang = b.dataset.lang; renderReport(); });
 $('repClose').addEventListener('click', () => { $('rep').hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rep').hidden) $('rep').hidden = true; });
-$('repPrint').addEventListener('click', () => {
-  const old = document.title;   // the title becomes the PDF file name
-  document.title = 'Makerly ' + withLang(repLang, () => t('repTitle')) + ' ' + new Date().toISOString().slice(0, 10);
-  window.print(); setTimeout(() => { document.title = old; }, 500);
-});
+$('repPrint').addEventListener('click', pdfSave);
 
 applyTheme(); resize(); applyLang();
 })();
