@@ -260,10 +260,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .s-facts{display:flex;flex-wrap:wrap;gap:1mm 9mm;margin-bottom:4mm}
 .s-facts div{font-weight:500}
 .s-facts span{display:block;color:#4c5359;font-size:8pt;font-weight:400}
-.s-views{display:grid;grid-template-columns:2fr 1fr;gap:3mm;align-items:start}
+.s-views{display:grid;grid-template-columns:repeat(3,58mm);gap:2mm 4mm;align-items:start}
+.s-views figure:first-child{grid-column:1/-1}
 .s-views figure{margin:0}
-.s-views .s-side{display:flex;flex-direction:column;gap:3mm}
-.s-views img{display:block;width:100%;border-radius:3mm}
+.s-views img{display:block;width:100%;height:auto;border-radius:3mm}
 .s-views figcaption{font-size:8pt;color:#4c5359;margin-top:1mm}
 .s-legend{font-size:8pt;color:#4c5359;margin:3mm 0 4mm}
 .s-n{display:inline-flex;align-items:center;justify-content:center;min-width:5mm;height:5mm;padding:0 1mm;border-radius:999px;background:#dd0b2f;color:#fff;font-weight:600;font-size:7.5pt}
@@ -493,9 +493,11 @@ const T = {
     repHint: 'У вікні друку виберіть «Зберегти як PDF».', repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
     rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
     rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — де проблеми і як їх виправити.' : '.'),
-    rDims: 'Габарити', rViews: ['Ізометрія', 'Зверху', 'Спереду'],
+    rNoteBad: 'За результатами попередньої перевірки у файлах виявлено невідповідності критеріям посібника Makerly з підготовки 3D‑моделей до друку. Вони можуть призвести до дефектів надрукованих виробів, тому рекомендуємо виправити файли перед друком. Якщо модель розроблено з порушенням цих критеріїв і це призвело до дефектів у надрукованому виробі, відповідальність несе сторона розробки моделі. Погоджуючись на друк файлів із виявленими невідповідностями, замовник погоджується з тим, що деталі можуть мати дефекти; такі деталі не передруковуються.',
+    rNotePass: 'Попередня перевірка. Перед друком кожен файл перевіряють інженери Makerly.',
+    rDims: 'Габарити',rViews: ['Ізометрія', 'Спереду', 'Зверху', 'Збоку'],
     rLegend: 'Червоним позначені проблемні місця, жовтим — гострі кромки. Цифри на видах — номери в таблиці. Координати — у мм від кута габариту з найменшими X, Y, Z.',
-    rNo: '№', rWhat: 'Що не так', rWhere: 'Де (X / Y / Z, мм)', rFix: 'Що зробити', rWhole: 'уся деталь', rMore: n => `і ще ${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`,
+    rNo: '№', rWhat: 'Що не так', rWhere: 'Де (X / Y / Z, мм)', rFix: 'Що зробити', rWhole: 'уся деталь', rCont: 'продовження', rMore: n => `і ще ${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`,
     rFixes: {meshBad: 'Закрийте дірки й експортуйте замкнуту (watertight) модель.', wallBad: 'Потовщіть стінки щонайменше до 0,5 мм.', gapBad: 'Збільште зазор між частинами щонайменше до 0,7 мм.',
       slitBad: 'Розширте щілину щонайменше до 0,5 мм.', sharp: 'Притупіть кромку: кут від 10° або фаска чи радіус.', fitBad: 'Поділіть модель на частини, кожна не більша за 350 × 254 × 350 мм.',
       cavBad: 'Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.', hollowBad: 'Потовщіть стінку навколо порожнини щонайменше до 2 мм.', overlap: 'Об’єднайте тіла в одну оболонку (Boolean union).',
@@ -555,9 +557,11 @@ const T = {
     repHint: 'In the print dialog choose “Save as PDF”.', repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
     rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
     rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, where the problems are and how to fix them.' : '.'),
-    rDims: 'Dimensions', rViews: ['Isometric', 'Top', 'Front'],
+    rNoteBad: 'The preliminary check found nonconformities with the criteria of the Makerly 3D Model Preparation Guidelines in the files. They may cause defects in the printed products, so we recommend correcting the files before printing. If a model is developed in violation of the Guidelines’ criteria, resulting in defects in the printed product, the model development party is responsible. By agreeing to print files with the identified nonconformities, the customer accepts that the parts may have defects; such parts are not reprinted.',
+    rNotePass: 'Preliminary check. Makerly engineers review every file before printing.',
+    rDims: 'Dimensions',rViews: ['Isometric', 'Front', 'Top', 'Side'],
     rLegend: 'Problem areas are marked red, sharp edges yellow. Numbers on the views match the table. Coordinates are in mm from the bounding-box corner with the smallest X, Y, Z.',
-    rNo: 'No.', rWhat: 'What is wrong', rWhere: 'Where (X / Y / Z, mm)', rFix: 'What to do', rWhole: 'whole part', rMore: n => `and ${n} more ${n === 1 ? 'spot' : 'spots'}`,
+    rNo: 'No.', rWhat: 'What is wrong', rWhere: 'Where (X / Y / Z, mm)', rFix: 'What to do', rWhole: 'whole part', rCont: 'continued', rMore: n => `and ${n} more ${n === 1 ? 'spot' : 'spots'}`,
     rFixes: {meshBad: 'Close the holes and export a closed (watertight) model.', wallBad: 'Thicken the walls to at least 0.5 mm.', gapBad: 'Widen the gap between parts to at least 0.7 mm.',
       slitBad: 'Widen the slit to at least 0.5 mm.', sharp: 'Blunt the edge: an angle of 10° or more, or a chamfer or fillet.', fitBad: 'Split the model so each part is no larger than 350 × 254 × 350 mm.',
       cavBad: 'Add at least two powder-removal holes, Ø 5–7 mm.', hollowBad: 'Thicken the wall around the cavity to at least 2 mm.', overlap: 'Merge the bodies into one shell (Boolean union).',
@@ -617,9 +621,11 @@ const T = {
     repHint: 'În fereastra de imprimare alegeți „Salvare ca PDF”.', repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
     rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
     rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — unde sunt problemele și cum se corectează.' : '.'),
-    rDims: 'Dimensiuni', rViews: ['Izometric', 'De sus', 'Din față'],
+    rNoteBad: 'În urma verificării preliminare, în fișiere au fost identificate neconformități cu criteriile ghidului Makerly „Cum să pregătiți un model pentru imprimarea 3D”. Acestea pot duce la defecte ale pieselor imprimate, de aceea vă recomandăm să corectați fișierele înainte de imprimare. Dacă modelul a fost realizat cu încălcarea acestor criterii și acest lucru a dus la defecte ale piesei imprimate, răspunderea revine părții care a realizat modelul. Prin acordul de a imprima fișierele cu neconformitățile identificate, clientul acceptă că piesele pot avea defecte; astfel de piese nu se reimprimă.',
+    rNotePass: 'Verificare preliminară. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
+    rDims: 'Dimensiuni',rViews: ['Izometric', 'Din față', 'De sus', 'Lateral'],
     rLegend: 'Zonele cu probleme sunt marcate cu roșu, muchiile ascuțite cu galben. Numerele de pe vederi corespund tabelului. Coordonatele sunt în mm față de colțul gabaritului cu cele mai mici X, Y, Z.',
-    rNo: 'Nr.', rWhat: 'Ce nu este în regulă', rWhere: 'Unde (X / Y / Z, mm)', rFix: 'Ce trebuie făcut', rWhole: 'toată piesa', rMore: n => n === 1 ? 'și încă 1 loc' : `și încă ${n} locuri`,
+    rNo: 'Nr.', rWhat: 'Ce nu este în regulă', rWhere: 'Unde (X / Y / Z, mm)', rFix: 'Ce trebuie făcut', rWhole: 'toată piesa', rCont: 'continuare', rMore: n => n === 1 ? 'și încă 1 loc' : `și încă ${n} locuri`,
     rFixes: {meshBad: 'Închideți găurile și exportați un model închis (watertight).', wallBad: 'Îngroșați pereții la cel puțin 0,5 mm.', gapBad: 'Măriți spațiul dintre piese la cel puțin 0,7 mm.',
       slitBad: 'Lărgiți fanta la cel puțin 0,5 mm.', sharp: 'Teșiți muchia: unghi de cel puțin 10°, teșitură sau rază.', fitBad: 'Împărțiți modelul în părți de cel mult 350 × 254 × 350 mm.',
       cavBad: 'Adăugați cel puțin două orificii de evacuare a pulberii, Ø 5–7 mm.', hollowBad: 'Îngroșați peretele din jurul cavității la cel puțin 2 mm.', overlap: 'Uniți corpurile într-o singură carcasă (Boolean union).',
@@ -1799,25 +1805,29 @@ function segPts(seg) {
 // failed rules of one file with up to 3 numbered spots each; rules about the whole part get a number without a spot
 function repIssues(en) {
   const {pos, info, checks, d} = en.rep, out = []; let n = 0;
-  if (!checks) return out;
-  const Z = checks.zones || {};
+  out.rows = 0; if (!checks) return out;
+  const Z = checks.zones || {}, found = [];
   for (const it of hpState(checks).bad) {
     let src = null;
     if (Z[it.id] && Z[it.id].length) src = triPts(pos, Z[it.id]);
     else if (it.id === 'sharp' && info.topo) src = segPts(info.topo.sharp);
     else if (it.id === 'meshBad' && info.topo && info.topo.openSeg.length) src = segPts(info.topo.openSeg);
     const all = src ? spots(src[0], src[1], d) : [];
-    const sig = all.filter(z => z.w >= all[0].w * 0.02);   // crumbs under 2 % of the largest spot are not worth a row
-    const top = sig.slice(0, 3).map(z => ({c: z.c, n: ++n}));
-    out.push({it, spots: top, more: sig.length - top.length, n: top.length ? 0 : ++n});
+    found.push({it, sig: all.filter(z => z.w >= all[0].w * 0.02)});   // crumbs under 2 % of the largest spot are not worth a row
   }
+  // up to 3 spots per rule; a very long table keeps only the largest spot of each rule
+  const rowsOf = k => found.reduce((a, f) => a + Math.max(1, Math.min(k, f.sig.length)), 0), K = rowsOf(3) > 16 ? 1 : 3;
+  for (const f of found) {
+    const top = f.sig.slice(0, K).map(z => ({c: z.c, n: ++n}));
+    out.push({it: f.it, spots: top, more: f.sig.length - top.length, n: top.length ? 0 : ++n});
+  }
+  out.rows = rowsOf(K);
   return out;
 }
 // three views (isometric, top, front) rendered off screen, with the spot numbers drawn on top
 function repShots(en, iss) {
-  const {pos, info, checks, d} = en.rep, W = 1000, H = 750;
+  const {pos, info, checks, d} = en.rep;
   if (!repR) { repR = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); repR.setPixelRatio(1); }
-  repR.setSize(W, H, false);
   const c = [0, 1, 2].map(a => (info.min[a] + info.max[a]) / 2), q = new Float32Array(pos.length);
   for (let k = 0; k < pos.length; k++) q[k] = pos[k] - c[k % 3];
   const sc = new THREE.Scene(), trash = [];
@@ -1845,9 +1855,11 @@ function repShots(en, iss) {
   if (bad.has('meshBad') && info.topo) lines(info.topo.openSeg, 0xdd0b2f);
   const R = Math.max(...d) * 2 + 10, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, R * 4);
   const corners = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push(new THREE.Vector3(sx * d[0] / 2, sz * d[2] / 2, -sy * d[1] / 2));
-  const shots = [[1.4, 1.0, 1.7], [0, 1, 0], [0, 0, 1]].map((v, vi) => {
+  // isometric prints 182×70 mm, the three projections 58×44 mm; r keeps the labels ≈2.4 mm on paper
+  const shots = [[[1.4, 1.0, 1.7], 1300, 500, 17], [[0, 0, 1], 812, 616, 33], [[0, 1, 0], 812, 616, 33], [[1, 0, 0], 812, 616, 33]].map(([v, W, H, r], vi) => {
+    repR.setSize(W, H, false);
     cam.position.set(v[0], v[1], v[2]).normalize().multiplyScalar(R);
-    cam.up.set(0, vi === 1 ? 0 : 1, vi === 1 ? -1 : 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    cam.up.set(0, vi === 2 ? 0 : 1, vi === 2 ? -1 : 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of corners) { const e = p.clone().applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, e.x); x1 = Math.max(x1, e.x); y0 = Math.min(y0, e.y); y1 = Math.max(y1, e.y); }
     let hw = (x1 - x0) / 2 * 1.12, hh = (y1 - y0) / 2 * 1.12; if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
@@ -1856,7 +1868,6 @@ function repShots(en, iss) {
     repR.render(sc, cam);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.drawImage(repR.domElement, 0, 0);
-    const r = vi ? 30 : 22;   // the two small views print at half size: bigger labels
     g.font = `600 ${Math.round(r * 1.05)}px Montserrat, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const x of iss) for (const z of x.spots) {
       const p = new THREE.Vector3(z.c[0] - c[0], z.c[2] - c[2], -(z.c[1] - c[1])).project(cam), px = (p.x + 1) / 2 * W, py = (1 - p.y) / 2 * H;
@@ -1886,12 +1897,11 @@ function fileSheet(en) {
   return `<div class="s-file"><h2>${escH(en.name)}</h2><span class="s-verdict ${v[0]}">${v[1]} ${t(v[2])}</span></div>`
     + `<div class="s-facts"><div><span>${t('rDims')}</span>${fmtMm(d[0])} × ${fmtMm(d[1])} × ${fmtMm(d[2])} ${t('mm')}</div>`
     + `<div><span>${t('colMat')}</span>${en.mat}</div><div><span>${t('colW')}</span>${fmtW(wOf(en))}</div><div><span>${t('colQty')}</span>${fmtInt(en.qty)}</div></div>`
-    + `<div class="s-views"><figure><img src="${en.shots[0]}" alt=""><figcaption>${V[0]}</figcaption></figure>`
-    + `<div class="s-side"><figure><img src="${en.shots[1]}" alt=""><figcaption>${V[1]}</figcaption></figure><figure><img src="${en.shots[2]}" alt=""><figcaption>${V[2]}</figcaption></figure></div></div>`
+    + `<div class="s-views">${en.shots.map((src, k) => `<figure><img src="${src}" width="${k ? 812 : 1300}" height="${k ? 616 : 500}" alt=""><figcaption>${V[k]}</figcaption></figure>`).join('')}</div>`
     + (na ? `<p class="s-legend">${na}.</p>` : '')
     + (rows ? `<p class="s-legend">${t('rLegend')}</p>`
       + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th><th>${t('rWhere')}</th><th>${t('rFix')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
-    + `<p class="s-note">${t('chkNote')}</p>`;
+    + `<p class="s-note">${t(en.hp === 'bad' ? 'rNoteBad' : 'rNotePass')}</p>`;
 }
 function repBuild(L) {
   return withLang(L, () => {
@@ -1908,17 +1918,49 @@ function repBuild(L) {
     for (let i = 0, k = 0; i < rows.length || !k; k++) {   // long orders continue on the next sheet
       const m = k ? 32 : 24, part = rows.slice(i, i + m); i += m; const last = i >= rows.length;
       pages.push(sheet((k ? '' : `<h1>${t('rSum')}</h1><p class="s-sub">${t('rIntro')(fail.length)}</p>`)
-        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? `<p class="s-note">${t('chkNote')}</p>` : ''), date));
+        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? `<p class="s-note">${t(fail.length ? 'rNoteBad' : 'rNotePass')}</p>` : ''), date));
     }
     for (const en of list) if (en.rep) pages.push(sheet(fileSheet(en), date));
     return pages.join('');
   });
 }
+// a file sheet whose issue table runs past the page: move whole issue groups to a "(continued)" sheet
+// with the same header, table head and note; the views never change size
+function repSplit(box, L) {
+  withLang(L, () => {
+    for (let i = 0; i < box.children.length; i++) {
+      const sh = box.children[i], tb = sh.querySelector('.s-iss tbody');
+      if (!tb || sh.scrollHeight <= sh.clientHeight + 1) continue;
+      const first = !!sh.querySelector('.s-views');   // on a continuation sheet one group always stays
+      const nx = document.createElement('section'); nx.className = 'sheet';
+      nx.innerHTML = sh.querySelector('.s-head').outerHTML
+        + `<div class="s-file"><h2>${escH(sh.querySelector('.s-file h2').textContent.replace(/ \(.*\)$/, ''))} (${t('rCont')})</h2></div>`
+        + `<table class="s-tab s-iss">${sh.querySelector('.s-iss thead').outerHTML}<tbody></tbody></table>`
+        + sh.querySelector('.s-note').outerHTML + '<div class="s-line"></div>';
+      sh.after(nx);
+      const nb = nx.querySelector('tbody');
+      while (tb.rows.length && sh.scrollHeight > sh.clientHeight + 1) {
+        const rows = [...tb.rows]; let k = rows.length - 1;
+        while (k > 0 && rows[k].classList.contains('c')) k--;
+        if (k === 0 && !first) break;
+        nb.prepend(...rows.slice(k));
+      }
+      if (!tb.rows.length) { const tab = tb.closest('table'), lg = tab.previousElementSibling; tab.remove(); if (lg && lg.classList.contains('s-legend')) lg.remove(); }
+      if (!nb.rows.length) nx.remove();
+    }
+  });
+}
+let repGen = 0;
 async function renderReport() {
+  const gen = ++repGen;   // a language switch while images decode: only the last render splits
   document.querySelectorAll('#repLangs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === repLang));
   const box = $('repPages');
   if (list.some(en => en.rep && !en.shots)) { box.innerHTML = `<p class="rep-busy">${t('repBusy')}</p>`; await new Promise(r => setTimeout(r, 40)); }
-  try { box.innerHTML = repBuild(repLang); } catch (e) { console.error(e); box.innerHTML = `<p class="rep-busy">${t('err')}${escH(e.message)}</p>`; }
+  try {
+    box.innerHTML = repBuild(repLang);
+    await Promise.all([document.fonts.ready, ...[...box.querySelectorAll('img')].map(im => im.decode().catch(() => {}))]);
+    if (gen === repGen) repSplit(box, repLang);
+  } catch (e) { console.error(e); box.innerHTML = `<p class="rep-busy">${t('err')}${escH(e.message)}</p>`; }
 }
 $('repBtn').addEventListener('click', () => { if (loading || !list.length) return; repLang = lang; $('rep').hidden = false; renderReport(); });
 $('repLangs').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === repLang) return; repLang = b.dataset.lang; renderReport(); });
