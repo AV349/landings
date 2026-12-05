@@ -64,7 +64,6 @@ button,select{font-family:inherit}
 .overlay-top{position:absolute;top:var(--space-3);left:var(--space-3);right:var(--space-3);display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;pointer-events:none}
 .overlay-top>*{pointer-events:auto}
 .oversize{position:absolute;left:var(--space-3);right:var(--space-3);top:64px;background:var(--red);color:var(--on-red);border-radius:var(--radius-button);padding:12px 16px;font-size:18px;font-weight:600;text-align:center;pointer-events:none}
-.big b.nofit{font-size:28px;font-weight:500;letter-spacing:0}
 .ftab .fit{display:block;color:var(--accent-text);font-size:11px;font-weight:600;white-space:normal;line-height:1.25}
 .chip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-pill);padding:6px 12px;font-size:12px;font-weight:500;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -274,6 +273,9 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .s-iss td:first-child{width:9mm}
 .s-iss .w{width:30%}
 .s-note{margin-top:auto;padding-top:4mm;font-size:8pt;color:#4c5359}
+.s-note p{margin:0 0 1.5mm}
+.s-note p:last-child{margin:0}
+.s-note .s-warn{color:#dd0b2f;font-weight:500}
 .s-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:#dd0b2f}
 @media print{
   @page{size:A4;margin:0}
@@ -314,10 +316,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <canvas id="c"></canvas>
     <div class="empty" id="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg><p data-i18n="emptyTitle"></p><small data-i18n="emptySub"></small><label class="btn" for="file" tabindex="0"><span data-i18n="open"></span></label></div>
     <div class="overlay-top" id="overlay" hidden>
-      <div class="seg" role="group" data-i18n-aria="viewAria">
-        <button type="button" id="tabPart" aria-pressed="true" data-i18n="tabPart"></button>
-        <button type="button" id="tabBU" aria-pressed="false" data-i18n="tabBU"></button>
-      </div>
       <div class="seg"><button type="button" id="wireBtn" aria-pressed="false" data-i18n="wire"></button></div>
       <span class="chip" id="fname">—</span>
     </div>
@@ -378,21 +376,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
       <p class="note" data-i18n="chkNote"></p>
     </div>
 
-    <div class="card">
-      <h2 data-i18n="buTitle"></h2>
-      <div class="big"><b class="red" id="count">—</b><span class="unit" data-i18n="pcs"></span><span id="limitPill"></span></div>
-      <div class="rows">
-        <div class="row"><span data-i18n="factDens"></span><span id="factDens">—</span></div>
-        <div class="row"><span data-i18n="buMass"></span><span id="buMass">—</span></div>
-      </div>
-      <div class="warnline" id="buWarn" hidden></div>
-    </div>
-
     <details class="card" id="settings">
       <summary><span data-i18n="paramsTitle"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="settings">
         <div class="rows" id="paramRows"></div>
-        <p class="note" data-i18n="note"></p>
       </div>
     </details>
   </aside>
@@ -441,23 +428,19 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // ---------- languages ----------
 const T = {
   uk: {
-    title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і скільки деталей влізе в один BU',
-    open: 'Відкрити STL', langAria: 'Мова', viewAria: 'Вид', tabPart: 'Деталь', tabBU: 'Укладання в BU', wire: 'Wireframe',
+    title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і перевірка файлу перед друком',
+    open: 'Відкрити STL', langAria: 'Мова', wire: 'Wireframe',
     hint: 'Перетягніть .stl у вікно або натисніть «Відкрити STL». Обертання — миша або палець, масштаб — колесо або щипок, зсув — права кнопка, Shift + миша або два пальці.',
-    drop: 'Відпустіть, щоб відкрити STL', busy: 'Шукаю, як вкласти деталі…',
+    drop: 'Відпустіть, щоб відкрити STL', busy: 'Аналізую файл…',
     dimsTitle: 'Габарити деталі', material: 'Матеріал', weight: 'Вага деталі',
     vol: 'Об’єм', area: 'Площа поверхні', tris: 'Трикутників', mesh: 'Сітка',
-    buTitle: 'Влізе в BU HP MJF', factDens: 'Фактична щільність', buMass: 'Вага деталей у BU',
     paramsTitle: 'Параметри розрахунку',
-    pUnits: 'Одиниці файлу', pDens: 'Щільність матеріалу', pGap: 'Зазор між деталями', pMargin: 'Відступ від стінок камери',
-    pPack: 'Макс. щільність пакування', pChamber: 'Камера',
-    note: 'Підсумок — менше з двох обмежень: скільки деталей поміщається в камеру геометрично і скільки дає максимальна щільність пакування. Геометрію рахуємо за формою деталі: вона переводиться в кубики (вокселі) у 24 поворотах на 90°, і шукається, як вкласти деталі одна в одну — парою в замок або стопкою «куточок у куточок». Отримані блоки розкладаються по шару з поворотами. Повороти на довільний кут не перебираються, тому Magics може укласти ще щільніше.',
-    mm: 'мм', g: 'г', kg: 'кг', cm3: 'см³', cm2: 'см²', gcm3: 'г/см³', pcs: 'шт.', sample: 'приклад',
+    pUnits: 'Одиниці файлу', pDens: 'Щільність матеріалу', pMargin: 'Відступ від стінок камери',
+    pChamber: 'Камера',
+    mm: 'мм', g: 'г', cm3: 'см³', cm2: 'см²', gcm3: 'г/см³', sample: 'приклад',
     closed: 'замкнута', notChecked: 'не перевірялась', openEdges: n => 'є дірки',
-    noFit: 'не поміщається', noFitBig: 'Не поміщається в камеру', limGeo: 'обмежила геометрія', limDens: 'обмежила щільність',
-    warnBig: 'Деталь більша за камеру 380 × 284 × 380 мм у будь-якій орієнтації по осях — її потрібно ділити на частини.',
+    noFit: 'не поміщається', noFitBig: 'Не поміщається в камеру', warnBig: 'Деталь більша за камеру 380 × 284 × 380 мм у будь-якій орієнтації по осях — її потрібно ділити на частини.',
     warnOpen: 'У поверхні моделі є дірки (сітка не замкнута). Об’єм і вага можуть бути пораховані неточно. Перевірте й виправте модель у Magics.',
-    warnNest: 'Вкладання деталей порахувати не вдалося, укладання за габаритами.',
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', err: 'Помилка: ',
     chkTitle: 'Що перевірили', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
     hpOk: 'Файл пройшов перевірку', hpBad: 'Файл не пройшов перевірку', hpNa: 'Не все вдалося перевірити', hpSub: 'HP Design Recommendations + вимоги Makerly',
@@ -493,7 +476,7 @@ const T = {
     repHint: 'У вікні друку виберіть «Зберегти як PDF».', repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
     rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
     rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — де проблеми і як їх виправити.' : '.'),
-    rNoteBad: 'За результатами попередньої перевірки у файлах виявлено невідповідності критеріям посібника Makerly з підготовки 3D‑моделей до друку. Вони можуть призвести до дефектів надрукованих виробів, тому рекомендуємо виправити файли перед друком. Якщо модель розроблено з порушенням цих критеріїв і це призвело до дефектів у надрукованому виробі, відповідальність несе сторона розробки моделі. Погоджуючись на друк файлів із виявленими невідповідностями, замовник погоджується з тим, що деталі можуть мати дефекти; такі деталі не передруковуються.',
+    rNoteBad: 'За результатами попередньої перевірки у файлах виявлено невідповідності критеріям посібника Makerly з підготовки 3D‑моделей до друку. Вони можуть призвести до дефектів надрукованих виробів, тому рекомендуємо виправити файли перед друком.\nЯкщо модель розроблено з порушенням цих критеріїв і це призвело до дефектів у надрукованому виробі, відповідальність несе сторона розробки моделі.\nПогоджуючись на друк файлів із виявленими невідповідностями, замовник погоджується з тим, що деталі можуть мати дефекти; такі деталі не передруковуються.',
     rNotePass: 'Попередня перевірка. Перед друком кожен файл перевіряють інженери Makerly.',
     rDims: 'Габарити',rViews: ['Ізометрія', 'Спереду', 'Зверху', 'Збоку'],
     rLegend: 'Червоним позначені проблемні місця, жовтим — гострі кромки. Цифри на видах — номери в таблиці. Координати — у мм від кута габариту з найменшими X, Y, Z.',
@@ -505,23 +488,19 @@ const T = {
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL', emptySub: 'Покажемо габарити, вагу і скільки таких деталей влізе в один BU HP MJF.'
   },
   en: {
-    title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and how many parts fit in one BU',
-    open: 'Open STL', langAria: 'Language', viewAria: 'View', tabPart: 'Part', tabBU: 'Packing in BU', wire: 'Wireframe',
+    title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and a file check before printing',
+    open: 'Open STL', langAria: 'Language', wire: 'Wireframe',
     hint: 'Drop an .stl here or press Open STL. Rotate with the mouse or a finger, zoom with the wheel or a pinch, pan with the right button, Shift + drag or two fingers.',
-    drop: 'Release to open the STL', busy: 'Working out how to nest the parts…',
+    drop: 'Release to open the STL', busy: 'Analysing the file…',
     dimsTitle: 'Part dimensions', material: 'Material', weight: 'Part weight',
     vol: 'Volume', area: 'Surface area', tris: 'Triangles', mesh: 'Mesh',
-    buTitle: 'Fits in one HP MJF BU', factDens: 'Actual packing density', buMass: 'Parts weight per BU',
     paramsTitle: 'Calculation settings',
-    pUnits: 'File units', pDens: 'Material density', pGap: 'Gap between parts', pMargin: 'Clearance from chamber walls',
-    pPack: 'Max packing density', pChamber: 'Build chamber',
-    note: 'The result is the smaller of two limits: how many parts fit in the chamber geometrically, and how many the maximum packing density allows. Geometry follows the real shape: the part is turned into voxels in 24 right-angle orientations, and the search looks for ways to nest parts into each other, as an interlocking pair or a corner-into-corner stack. The resulting blocks are laid out across each layer with turns. Arbitrary-angle rotations are not tried, so Magics may pack even tighter.',
-    mm: 'mm', g: 'g', kg: 'kg', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', pcs: 'pcs', sample: 'sample',
+    pUnits: 'File units', pDens: 'Material density', pMargin: 'Clearance from chamber walls',
+    pChamber: 'Build chamber',
+    mm: 'mm', g: 'g', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', sample: 'sample',
     closed: 'closed', notChecked: 'not checked', openEdges: n => 'has holes',
-    noFit: 'does not fit', noFitBig: 'Does not fit the build chamber', limGeo: 'limited by geometry', limDens: 'limited by density',
-    warnBig: 'The part is larger than the 380 × 284 × 380 mm chamber in every axis-aligned orientation and has to be split.',
+    noFit: 'does not fit', noFitBig: 'Does not fit the build chamber', warnBig: 'The part is larger than the 380 × 284 × 380 mm chamber in every axis-aligned orientation and has to be split.',
     warnOpen: 'The model surface has holes (the mesh is not closed). Volume and weight may be inaccurate. Check and repair the model in Magics.',
-    warnNest: 'Nesting could not be computed; packing uses bounding boxes.',
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', err: 'Error: ',
     chkTitle: 'What was checked', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
     hpOk: 'File passed the check', hpBad: 'File failed the check', hpNa: 'Not everything could be checked', hpSub: 'HP Design Recommendations + Makerly requirements',
@@ -557,7 +536,7 @@ const T = {
     repHint: 'In the print dialog choose “Save as PDF”.', repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
     rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
     rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, where the problems are and how to fix them.' : '.'),
-    rNoteBad: 'The preliminary check found nonconformities with the criteria of the Makerly 3D Model Preparation Guidelines in the files. They may cause defects in the printed products, so we recommend correcting the files before printing. If a model is developed in violation of the Guidelines’ criteria, resulting in defects in the printed product, the model development party is responsible. By agreeing to print files with the identified nonconformities, the customer accepts that the parts may have defects; such parts are not reprinted.',
+    rNoteBad: 'The preliminary check found nonconformities with the criteria of the Makerly 3D Model Preparation Guidelines in the files. They may cause defects in the printed products, so we recommend correcting the files before printing.\nIf a model is developed in violation of the Guidelines’ criteria, resulting in defects in the printed product, the model development party is responsible.\nBy agreeing to print files with the identified nonconformities, the customer accepts that the parts may have defects; such parts are not reprinted.',
     rNotePass: 'Preliminary check. Makerly engineers review every file before printing.',
     rDims: 'Dimensions',rViews: ['Isometric', 'Front', 'Top', 'Side'],
     rLegend: 'Problem areas are marked red, sharp edges yellow. Numbers on the views match the table. Coordinates are in mm from the bounding-box corner with the smallest X, Y, Z.',
@@ -569,23 +548,19 @@ const T = {
     emptyTitle: 'Drop one or more STL files here', emptySub: 'You will see the dimensions, the weight and how many of these parts fit in one HP MJF BU.'
   },
   ro: {
-    title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și câte piese încap într-un BU',
-    open: 'Deschide STL', langAria: 'Limbă', viewAria: 'Vizualizare', tabPart: 'Piesă', tabBU: 'Așezare în BU', wire: 'Wireframe',
+    title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și verificarea fișierului înainte de imprimare',
+    open: 'Deschide STL', langAria: 'Limbă', wire: 'Wireframe',
     hint: 'Trageți un fișier .stl aici sau apăsați „Deschide STL”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire, deplasați cu butonul drept, Shift + mouse sau două degete.',
-    drop: 'Eliberați pentru a deschide STL-ul', busy: 'Caut cum să încadrez piesele…',
+    drop: 'Eliberați pentru a deschide STL-ul', busy: 'Analizez fișierul…',
     dimsTitle: 'Dimensiunile piesei', material: 'Material', weight: 'Greutatea piesei',
     vol: 'Volum', area: 'Suprafață', tris: 'Triunghiuri', mesh: 'Mesh',
-    buTitle: 'Încap într-un BU HP MJF', factDens: 'Densitate efectivă', buMass: 'Greutatea pieselor în BU',
     paramsTitle: 'Parametri de calcul',
-    pUnits: 'Unități fișier', pDens: 'Densitatea materialului', pGap: 'Distanța între piese', pMargin: 'Distanța față de pereții camerei',
-    pPack: 'Densitate maximă de așezare', pChamber: 'Camera de lucru',
-    note: 'Rezultatul este cel mai mic dintre două limite: câte piese încap geometric în cameră și câte permite densitatea maximă de așezare. Geometria urmează forma reală: piesa este transformată în voxeli în 24 de orientări la 90°, iar căutarea găsește moduri de a încadra piesele una în alta, în pereche îmbinată sau în stivă „colț în colț”. Blocurile rezultate sunt așezate pe fiecare strat, cu rotiri. Rotirile la unghiuri arbitrare nu sunt încercate, așa că Magics poate așeza și mai dens.',
-    mm: 'mm', g: 'g', kg: 'kg', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', pcs: 'buc.', sample: 'exemplu',
+    pUnits: 'Unități fișier', pDens: 'Densitatea materialului', pMargin: 'Distanța față de pereții camerei',
+    pChamber: 'Camera de lucru',
+    mm: 'mm', g: 'g', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', sample: 'exemplu',
     closed: 'închis', notChecked: 'neverificat', openEdges: n => 'are găuri',
-    noFit: 'nu încape', noFitBig: 'Nu încape în cameră', limGeo: 'limitat de geometrie', limDens: 'limitat de densitate',
-    warnBig: 'Piesa este mai mare decât camera de 380 × 284 × 380 mm în orice orientare pe axe și trebuie împărțită.',
+    noFit: 'nu încape', noFitBig: 'Nu încape în cameră', warnBig: 'Piesa este mai mare decât camera de 380 × 284 × 380 mm în orice orientare pe axe și trebuie împărțită.',
     warnOpen: 'Suprafața modelului are găuri (mesh-ul nu este închis). Volumul și greutatea pot fi imprecise. Verificați și reparați modelul în Magics.',
-    warnNest: 'Încadrarea pieselor nu a putut fi calculată; așezarea folosește dimensiunile de gabarit.',
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', err: 'Eroare: ',
     chkTitle: 'Ce am verificat', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
     hpOk: 'Fișierul a trecut verificarea', hpBad: 'Fișierul nu a trecut verificarea', hpNa: 'Nu s-a putut verifica totul', hpSub: 'HP Design Recommendations + cerințele Makerly',
@@ -621,7 +596,7 @@ const T = {
     repHint: 'În fereastra de imprimare alegeți „Salvare ca PDF”.', repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
     rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
     rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — unde sunt problemele și cum se corectează.' : '.'),
-    rNoteBad: 'În urma verificării preliminare, în fișiere au fost identificate neconformități cu criteriile ghidului Makerly „Cum să pregătiți un model pentru imprimarea 3D”. Acestea pot duce la defecte ale pieselor imprimate, de aceea vă recomandăm să corectați fișierele înainte de imprimare. Dacă modelul a fost realizat cu încălcarea acestor criterii și acest lucru a dus la defecte ale piesei imprimate, răspunderea revine părții care a realizat modelul. Prin acordul de a imprima fișierele cu neconformitățile identificate, clientul acceptă că piesele pot avea defecte; astfel de piese nu se reimprimă.',
+    rNoteBad: 'În urma verificării preliminare, în fișiere au fost identificate neconformități cu criteriile ghidului Makerly „Cum să pregătiți un model pentru imprimarea 3D”. Acestea pot duce la defecte ale pieselor imprimate, de aceea vă recomandăm să corectați fișierele înainte de imprimare.\nDacă modelul a fost realizat cu încălcarea acestor criterii și acest lucru a dus la defecte ale piesei imprimate, răspunderea revine părții care a realizat modelul.\nPrin acordul de a imprima fișierele cu neconformitățile identificate, clientul acceptă că piesele pot avea defecte; astfel de piese nu se reimprimă.',
     rNotePass: 'Verificare preliminară. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
     rDims: 'Dimensiuni',rViews: ['Izometric', 'Din față', 'De sus', 'Lateral'],
     rLegend: 'Zonele cu probleme sunt marcate cu roșu, muchiile ascuțite cu galben. Numerele de pe vederi corespund tabelului. Coordonatele sunt în mm față de colțul gabaritului cu cele mai mici X, Y, Z.',
@@ -648,7 +623,7 @@ const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { r
 const MATS = [['PA12', 1.01], ['PA12W', 1.01], ['TPU', 1.16]];
 let mat = 'PA12';
 // fixed calculation settings (shown read-only)
-const SET = {unit: 1, gap: 5, margin: 15, pack: 0.10};
+const SET = {unit: 1, margin: 15};
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -672,9 +647,7 @@ function renderParams() {
   const dens = MATS.find(m => m[0] === mat)[1];
   const rows = [
     [t('pDens'), `${mat} · ${fmt(dens, 2)} ${t('gcm3')}`],
-    [t('pGap'), `${fmt(SET.gap, 0)} ${t('mm')}`],
     [t('pMargin'), `${fmt(SET.margin, 0)} ${t('mm')}`],
-    [t('pPack'), `${fmt(SET.pack * 100, 0)} %`],
     [t('pUnits'), t('mm')],
     [t('pChamber'), `380 × 284 × 380 ${t('mm')}`]
   ];
@@ -701,10 +674,9 @@ controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x666670, 0.9));
 const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(1, 2, 1.5); scene.add(key);
 const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-1.5, 0.5, -1); scene.add(fill);
-const partView = new THREE.Group(), buView = new THREE.Group();
-scene.add(partView, buView);
+const partView = new THREE.Group();
+scene.add(partView);
 const partMat = new THREE.MeshStandardMaterial({color: 0x5d6166, roughness: 0.75, metalness: 0.05});
-let view = 'part';
 
 function applyTheme() {
   scene.background = new THREE.Color(css('--stage'));
@@ -977,364 +949,16 @@ function runChecks(p, info, d, fileSize) {
   return {items: out, zones, thin: (tw ? tw.tris : []).concat(gp ? gp.tris.concat(gp.trisX) : [])};
 }
 
-// ---------- packing ----------
-// One layer: pack a × b rectangles (90° turns allowed) into W × H with a gap.
-// Guillotine DP over "raster points" (sums p·A + q·B) — the classic pallet-loading method:
-// a region is filled with one grid, or cut in two and each part packed best on its own.
-function pack2D(a, b, W, H, gap) {
-  const A = a + gap, B = b + gap, Wg = W + gap, Hg = H + gap, EPS = 1e-6;
-  const raster = L => { const s = new Set([0]);
-    for (let p = 0; p * A <= L + EPS; p++) for (let q = 0; p * A + q * B <= L + EPS; q++) s.add(Math.round((p * A + q * B) * 1e4) / 1e4);
-    return [...s].sort((x, y) => x - y); };
-  const rx = raster(Wg), ry = raster(Hg);
-  const snap = (arr, v) => { let lo = 0, hi = arr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (arr[m] <= v + EPS) lo = m; else hi = m - 1; } return lo; };
-  const fl = v => Math.floor(v + EPS);
-  const useCuts = rx.length * ry.length <= 60000, memo = new Map();
-  function f(i, j) {
-    const key = i * ry.length + j; let best = memo.get(key); if (best) return best;
-    const W = rx[i], H = ry[j];
-    best = {n: fl(W / A) * fl(H / B), t: 'g', r: 0};
-    const n2 = fl(W / B) * fl(H / A); if (n2 > best.n) best = {n: n2, t: 'g', r: 1};
-    if (useCuts) {
-      for (let k = 1; k < rx.length && rx[k] <= W / 2 + EPS; k++) {
-        const i2 = snap(rx, W - rx[k]), n = f(k, j).n + f(i2, j).n;
-        if (n > best.n) best = {n, t: 'x', k, i2};
-      }
-      for (let k = 1; k < ry.length && ry[k] <= H / 2 + EPS; k++) {
-        const j2 = snap(ry, H - ry[k]), n = f(i, k).n + f(i, j2).n;
-        if (n > best.n) best = {n, t: 'y', k, j2};
-      }
-    }
-    memo.set(key, best); return best;
-  }
-  const rects = [];
-  function build(i, j, ox, oy) {
-    const s = f(i, j), W = rx[i], H = ry[j];
-    if (s.t === 'g') {
-      const w = s.r ? b : a, h = s.r ? a : b, nx = fl(W / (w + gap)), ny = fl(H / (h + gap));
-      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) rects.push({x: ox + x * (w + gap), y: oy + y * (h + gap), w, h, r: s.r});
-    } else if (s.t === 'x') { build(s.k, j, ox, oy); build(s.i2, j, ox + rx[s.k], oy); }
-    else { build(i, s.k, ox, oy); build(i, s.j2, ox, oy + ry[s.k]); }
-  }
-  const I = rx.length - 1, J = ry.length - 1;
-  if (f(I, J).n > 0) build(I, J, 0, 0);
-  return rects;
-}
-
-// Try each part axis as the height; pack one layer, stack identical layers.
-function packBest(d, gap, margin) {
-  const W = CH[0] - 2 * margin, H = CH[1] - 2 * margin, Hz = CH[2] - 2 * margin;
-  let best = {total: 0, per: 0, nz: 0, rects: [], hz: 2, ia: 0, ib: 1, h: d[2]};
-  for (const hz of [2, 0, 1]) {
-    if (d[hz] > Hz) continue;
-    const [ia, ib] = [0, 1, 2].filter(k => k !== hz);
-    const rects = pack2D(d[ia], d[ib], W, H, gap);
-    const nz = Math.floor((Hz + gap) / (d[hz] + gap) + 1e-6), total = rects.length * nz;
-    if (total > best.total || (total === best.total && total > 0 && d[hz] < best.h))
-      best = {total, per: rects.length, nz, rects, hz, ia, ib, h: d[hz]};
-  }
-  // centre the layer pattern in the chamber
-  if (best.rects.length) {
-    const bw = Math.max(...best.rects.map(r => r.x + r.w)), bh = Math.max(...best.rects.map(r => r.y + r.h));
-    const ox = (CH[0] - bw) / 2, oy = (CH[1] - bh) / 2;
-    best.rects.forEach(r => { r.x += ox; r.y += oy; });
-  }
-  best.turned = best.rects.filter(r => r.r).length;
-  return best;
-}
-
-// ---------- voxel nesting ----------
-// The part is turned into voxels in all 24 right-angle orientations. A second part is
-// "dropped" onto the first from above at every XY offset (its bottom must clear the first
-// part's top + gap in every shared column), and the offset with the smallest common box wins.
-// Two kinds of blocks come out of it: a pair locked together (second part turned) and a
-// stack of identical parts nested one into the next (corner into corner).
-function det3(M) { return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1]) - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0]) + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]); }
-function mul3(A, B) { return [0,1,2].map(i => [0,1,2].map(j => A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j])); }
-const mv3 = (M, v) => [0,1,2].map(i => M[i][0]*v[0] + M[i][1]*v[1] + M[i][2]*v[2]);
-const I3 = [[1,0,0],[0,1,0],[0,0,1]];
-const ROTS = (() => { const out = [];
-  for (const p of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]) for (let s = 0; s < 8; s++) {
-    const M = [[0,0,0],[0,0,0],[0,0,0]]; for (let a = 0; a < 3; a++) M[a][p[a]] = (s >> a) & 1 ? -1 : 1;
-    if (det3(M) === 1) out.push(M);
-  } return out; })();
-
-// conservative solid voxelization: column ray parity + every voxel the surface touches
-function voxelize(pos, ctr, unit, R, v) {
-  const n3 = pos.length / 3, q = new Float32Array(pos.length);
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < n3; i++) {
-    const x = (pos[i*3] - ctr[0]) * unit, y = (pos[i*3+1] - ctr[1]) * unit, z = (pos[i*3+2] - ctr[2]) * unit;
-    for (let a = 0; a < 3; a++) { const w = R[a][0]*x + R[a][1]*y + R[a][2]*z; q[i*3+a] = w; if (w < lo[a]) lo[a] = w; if (w > hi[a]) hi[a] = w; }
-  }
-  const D = [0,1,2].map(a => hi[a] - lo[a]);
-  const n = D.map(x => Math.max(1, Math.ceil(x / v - 1e-6))), nx = n[0], ny = n[1], nz = n[2];
-  // the grid is centred on the part (o = padding on each side), so 90° turns of the grid match turns of the part
-  const o = D.map((x, a) => (n[a] * v - x) / 2);
-  for (let a = 0; a < 3; a++) lo[a] -= o[a];
-  const occ = new Uint8Array(nx * ny * nz);
-  for (let i = 0; i < n3; i++) for (let a = 0; a < 3; a++) q[i*3+a] = (q[i*3+a] - lo[a]) / v;
-  const cl = (x, m) => x < 0 ? 0 : x >= m ? m - 1 : x | 0;
-  const mark = (x, y, z) => { occ[(cl(z, nz) * ny + cl(y, ny)) * nx + cl(x, nx)] = 1; };
-  const cols = new Array(nx * ny);
-  for (let t = 0; t < n3; t += 3) {
-    const o = t * 3;
-    const x0 = q[o], y0 = q[o+1], z0 = q[o+2], x1 = q[o+3], y1 = q[o+4], z1 = q[o+5], x2 = q[o+6], y2 = q[o+7], z2 = q[o+8];
-    const d = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
-    if (Math.abs(d) > 1e-12) {
-      const ixa = Math.max(0, Math.ceil(Math.min(x0, x1, x2) - 0.5)), ixb = Math.min(nx - 1, Math.floor(Math.max(x0, x1, x2) - 0.5));
-      const iya = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5)), iyb = Math.min(ny - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
-      for (let ix = ixa; ix <= ixb; ix++) for (let iy = iya; iy <= iyb; iy++) {
-        const px = ix + 0.5 + 1.3e-4, py = iy + 0.5 + 1.7e-4;
-        const l1 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / d, l2 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / d, l3 = 1 - l1 - l2;
-        if (l1 >= 0 && l2 >= 0 && l3 >= 0) { const k = iy * nx + ix; (cols[k] || (cols[k] = [])).push(l1 * z0 + l2 * z1 + l3 * z2); }
-      }
-    }
-    const e = Math.max(Math.hypot(x1-x0, y1-y0, z1-z0), Math.hypot(x2-x0, y2-y0, z2-z0), Math.hypot(x2-x1, y2-y1, z2-z1));
-    const m = Math.max(1, Math.ceil(e * 2));
-    for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) {
-      const u = i / m, w = j / m;
-      mark(x0 + (x1-x0)*u + (x2-x0)*w, y0 + (y1-y0)*u + (y2-y0)*w, z0 + (z1-z0)*u + (z2-z0)*w);
-    }
-  }
-  for (let k = 0; k < cols.length; k++) {
-    const h = cols[k]; if (!h) continue;
-    h.sort((a, b) => a - b);
-    const spans = h.length % 2 === 0 ? h : [h[0], h[h.length - 1]];
-    for (let s = 0; s < spans.length; s += 2)
-      for (let z = cl(spans[s], nz); z <= cl(spans[s+1], nz); z++) occ[z * nx * ny + k] = 1;
-  }
-  const g = {n, occ, D, o};
-  finishGrid(g);
-  return g;
-}
-function finishGrid(g) {
-  const [nx, ny, nz] = g.n, occ = g.occ;
-  g.cols = []; g.key = g.n.join('x') + ':';
-  let hsh = 2166136261;
-  for (let i = 0; i < occ.length; i++) hsh = Math.imul(hsh ^ occ[i], 16777619);
-  g.key += hsh >>> 0;
-  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
-    for (let z = 0; z < nz; z++) if (occ[(z * ny + y) * nx + x]) { g.cols.push(x, y, z); break; }
-}
-// the same voxel grid turned by a right-angle rotation R (exact: cells are only permuted / mirrored)
-function rotGrid(g, R) {
-  const p = [0, 1, 2].map(a => R[a].findIndex(x => x !== 0)), sg = [0, 1, 2].map(a => R[a][p[a]]);
-  const n = p.map(j => g.n[j]), [nx, ny, nz] = n, [ox, oy, oz] = g.n, occ = new Uint8Array(nx * ny * nz);
-  const c = [0, 0, 0];
-  for (let z = 0; z < oz; z++) for (let y = 0; y < oy; y++) for (let x = 0; x < ox; x++) {
-    if (!g.occ[(z * oy + y) * ox + x]) continue;
-    c[0] = x; c[1] = y; c[2] = z;
-    const X = sg[0] > 0 ? c[p[0]] : n[0] - 1 - c[p[0]], Y = sg[1] > 0 ? c[p[1]] : n[1] - 1 - c[p[1]], Z = sg[2] > 0 ? c[p[2]] : n[2] - 1 - c[p[2]];
-    occ[(Z * ny + Y) * nx + X] = 1;
-  }
-  const out = {n, occ, D: p.map(j => g.D[j]), o: p.map(j => g.o[j])};
-  finishGrid(out);
-  return out;
-}
-
-function dilate(g, r) {
-  const [nx, ny, nz] = g.n, m = [nx + 2*r, ny + 2*r, nz + 2*r];
-  let a = new Uint8Array(m[0] * m[1] * m[2]);
-  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
-    if (g.occ[(z * ny + y) * nx + x]) a[((z + r) * m[1] + y + r) * m[0] + x + r] = 1;
-  const strides = [1, m[0], m[0] * m[1]];
-  for (let ax = 0; ax < 3 && r > 0; ax++) {
-    const b = new Uint8Array(a.length), s = strides[ax], len = m[ax];
-    for (let i = 0; i < a.length; i++) {
-      if (!a[i]) continue;
-      const p = Math.floor(i / s) % len;
-      for (let k = -r; k <= r; k++) if (p + k >= 0 && p + k < len) b[i + k * s] = 1;
-    }
-    a = b;
-  }
-  const top = new Int16Array(m[0] * m[1]).fill(-1);
-  for (let y = 0; y < m[1]; y++) for (let x = 0; x < m[0]; x++)
-    for (let z = m[2] - 1; z >= 0; z--) if (a[(z * m[1] + y) * m[0] + x]) { top[y * m[0] + x] = z + 1; break; }
-  return {n: g.n, nd: m, top, r};
-}
-
-// lowest height (in voxels) at which B, shifted by (ox, oy), clears A from above; -Infinity if no shared column
-function reqDz(A, Bc, ox, oy) {
-  let dz = -Infinity; const W = A.nd[0], H = A.nd[1], r = A.r;
-  for (let k = 0; k < Bc.length; k += 3) {
-    const ax = ox + Bc[k] + r, ay = oy + Bc[k+1] + r;
-    if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
-    const t = A.top[ay * W + ax]; if (t < 0) continue;
-    const c = t - r - Bc[k+2]; if (c > dz) dz = c;
-  }
-  return dz;
-}
-
-function bestOffset(A, B) {
-  let best = {vol: Infinity}; const r = A.r;
-  for (let ox = -B.n[0] - r; ox <= A.n[0] + r; ox++) for (let oy = -B.n[1] - r; oy <= A.n[1] + r; oy++) {
-    let dz = reqDz(A, B.cols, ox, oy); if (dz === -Infinity) dz = 0;
-    const ux = Math.max(A.n[0], ox + B.n[0]) - Math.min(0, ox);
-    const uy = Math.max(A.n[1], oy + B.n[1]) - Math.min(0, oy);
-    const uz = Math.max(A.n[2], dz + B.n[2]) - Math.min(0, dz);
-    const vol = ux * uy * uz;
-    if (vol < best.vol) best = {vol, off: [ox, oy, dz]};
-  }
-  return best;
-}
-
-function nestSearch(pos, ctr, unit, d, gap) {
-  // voxel size: about 60 cells along the longest side, but no more than ~60 000 cells in the bounding box
-  // and sized so the gap is a whole number of cells (5 mm gap → 5 / 2.5 / 1.67 / 1.25 … mm cells), so it is not rounded up
-  const v0 = Math.max(0.5, Math.max(...d) / 60, Math.cbrt(d[0] * d[1] * d[2] / 60000));
-  const r = gap > 0 ? Math.max(1, Math.round(gap / v0)) : 0, v = gap > 0 ? gap / r : v0;
-  const base = voxelize(pos, ctr, unit, I3, v), grids = ROTS.map(R => rotGrid(base, R));
-  const seen = new Set(), uniq = [];
-  grids.forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); uniq.push(i); } });
-  const ups = [0, 1, 2].map(ax => ROTS.findIndex(R => R[2][ax] === 1));
-  let pair = null; const chains = [];
-  for (const ia of ups) {
-    const A = grids[ia], Ad = dilate(A, r);
-    let same = null;
-    for (const ib of uniq) {
-      const b = bestOffset(Ad, grids[ib]);
-      if (!pair || b.vol < pair.vol) pair = {vol: b.vol, ia, ib, off: b.off};
-      if (grids[ib].key === A.key && (!same || b.vol < same.vol)) same = {vol: b.vol, ia, off: b.off};
-    }
-    if (same && (same.off[0] || same.off[1])) {
-      let maxK = 1000;
-      for (let j = 2; j <= 4; j++) {
-        const need = reqDz(Ad, A.cols, j * same.off[0], j * same.off[1]);
-        if (need > j * same.off[2]) { maxK = j; break; }
-      }
-      chains.push({...same, maxK});
-    }
-  }
-  return {v, r, grids, pair, chains};
-}
-
-// a block of parts: real outer size and each part's turn and centre (relative to the block centre)
-function clusterOf(items, v) {
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const it of items) for (let a = 0; a < 3; a++) {
-    lo[a] = Math.min(lo[a], it.off[a] * v + it.o[a]); hi[a] = Math.max(hi[a], it.off[a] * v + it.o[a] + it.D[a]);
-  }
-  const mid = [0,1,2].map(a => (lo[a] + hi[a]) / 2);
-  return {dims: [0,1,2].map(a => hi[a] - lo[a]),
-    parts: items.map(it => ({R: it.R, c: [0,1,2].map(a => it.off[a] * v + it.o[a] + it.D[a] / 2 - mid[a])}))};
-}
+// does the part fit the HP MJF chamber (minus the wall margin) in some right-angle orientation
 function fitsChamber(dims, margin) {
   const s = [...dims].sort((a, b) => a - b), c = [CH[1], CH[0], CH[2]].map(x => x - 2 * margin).sort((a, b) => a - b);
   return s.every((x, i) => x <= c[i] + 1e-9);
 }
 
-function bestLayout(d, nest, gap, margin) {
-  const cands = [{kind: 'single', cl: {dims: d, parts: [{R: I3, c: [0, 0, 0]}]}}];
-  if (nest) {
-    const {v, grids, pair} = nest;
-    if (pair) cands.push({kind: 'pair', cl: clusterOf([
-      {R: ROTS[pair.ia], D: grids[pair.ia].D, o: grids[pair.ia].o, off: [0, 0, 0]},
-      {R: ROTS[pair.ib], D: grids[pair.ib].D, o: grids[pair.ib].o, off: pair.off}], v)});
-    for (const ch of nest.chains) {
-      for (let k = 2; k <= Math.min(ch.maxK, 60); k++) {
-        const items = [];
-        for (let i = 0; i < k; i++) items.push({R: ROTS[ch.ia], D: grids[ch.ia].D, o: grids[ch.ia].o, off: ch.off.map(o => o * i)});
-        const cl = clusterOf(items, v);
-        if (!fitsChamber(cl.dims, margin)) break;
-        cands.push({kind: 'chain', k, cl});
-      }
-    }
-  }
-  let best = null;
-  for (const c of cands) {
-    const g = packBest(c.cl.dims, gap, margin), total = g.total * c.cl.parts.length;
-    if (!best || total > best.total) best = {...c, g, total};
-  }
-  return best;
-}
-
-
-// Staggered layers: a regular grid of single parts where every other layer is shifted by half a pitch
-// and each part drops into the gaps of the layer below (voxel heightmap of dilated parts).
-// Plain layers (no shift) are tried too; the best orientation and shift win.
-function layerPack(nest, gap, margin) {
-  const v = nest.v, r = nest.r;
-  const W = Math.floor((CH[0] - 2 * margin) / v), Hh = Math.floor((CH[1] - 2 * margin) / v), Z = Math.floor((CH[2] - 2 * margin) / v);
-  const seen = new Set(); let best = {count: 0, parts: []};
-  nest.grids.forEach((g, gi) => {
-    if (seen.has(g.key)) return; seen.add(g.key);
-    const [nx, ny, nz] = g.n; if (nx > W || ny > Hh || nz > Z) return;
-    const cols = [];
-    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
-      let b = -1, t = -1;
-      for (let z = 0; z < nz; z++) if (g.occ[(z * ny + y) * nx + x]) { if (b < 0) b = z; t = z + 1; }
-      if (b >= 0) cols.push(x, y, b, t);
-    }
-    const Dg = dilate(g, r), dW = Dg.nd[0], dH = Dg.nd[1], dcols = [];   // dilated top profile, stamped in one pass
-    for (let y = 0; y < dH; y++) for (let x = 0; x < dW; x++) { const tp = Dg.top[y * dW + x]; if (tp >= 0) dcols.push(x - r, y - r, tp - r); }
-    const px = nx + r, py = ny + r;
-    const pat = (ox, oy) => {
-      const out = []; for (let y = oy; y + ny <= Hh; y += py) for (let x = ox; x + nx <= W; x += px) out.push(x, y);
-      if (!out.length) return out;
-      let mx = 0, my = 0; for (let k = 0; k < out.length; k += 2) { mx = Math.max(mx, out[k] + nx); my = Math.max(my, out[k+1] + ny); }
-      const sx = Math.floor((W - mx + ox) / 2) - ox, sy = Math.floor((Hh - my + oy) / 2) - oy;
-      return out.map((u, k) => u + (k % 2 ? sy : sx));
-    };
-    const A = pat(0, 0), hx = Math.floor(px / 2), hy = Math.floor(py / 2);
-    for (const B of [A, pat(hx, 0), pat(0, hy), pat(hx, hy)]) {
-      const H = new Int16Array(W * Hh), parts = [];
-      for (let layer = 0; ; layer++) {
-        const P = layer % 2 ? B : A; let any = false;
-        for (let k = 0; k < P.length; k += 2) {
-          const x = P[k], y = P[k+1]; let z = 0;
-          for (let c = 0; c < cols.length; c += 4) { const need = H[(y + cols[c+1]) * W + x + cols[c]] - cols[c+2]; if (need > z) z = need; }
-          if (z + nz > Z) continue;
-          parts.push(gi, x, y, z); any = true;
-          for (let c = 0; c < dcols.length; c += 3) {
-            const X = x + dcols[c], Y = y + dcols[c+1], tt = z + dcols[c+2];
-            if (X >= 0 && Y >= 0 && X < W && Y < Hh && H[Y * W + X] < tt) H[Y * W + X] = tt;
-          }
-        }
-        if (!any) break;
-      }
-      if (parts.length / 4 > best.count) best = {count: parts.length / 4, parts, staggered: B !== A};
-    }
-  });
-  return best;
-}
-// placement list (voxel corner → part centre in mm) for the 3D view
-function planFromLayers(st, nest, count, margin) {
-  const pos = [];
-  for (let k = 0; k < st.parts.length && pos.length < count; k += 4) {
-    const g = nest.grids[st.parts[k]];
-    pos.push({p: [0, 1, 2].map(a => margin + st.parts[k + 1 + a] * nest.v + g.o[a] + g.D[a] / 2), M: ROTS[st.parts[k]]});
-  }
-  return {pos};
-}
-
 // ---------- state ----------
 let raw = null;   // {pos, info, name, sample, id}
-const P = () => ({unit: SET.unit, dens: MATS.find(m => m[0] === mat)[1], gap: SET.gap, margin: SET.margin, pack: SET.pack});
-let res = null, nestCache = {}, layoutCache = {}, seq = 0, fileId = 0;
-
-// Blocks fill the layer pattern; only as many layers as needed, stacked up from the floor.
-function makePlan(best, count, margin) {
-  if (!count) return null;
-  const g = best.g, cl = best.cl, kp = cl.parts.length, perBlocks = g.per;
-  const layers = Math.ceil(Math.ceil(count / kp) / perBlocks), H = CH[2] - 2 * margin, dz = g.h;
-  const zPitch = dz + SET.gap;
-  const pos = []; let left = count;
-  for (let k = 0; k < layers && left > 0; k++) for (const r of g.rects) {
-    if (left <= 0) break;
-    const p = r.r ? [g.ib, g.ia, g.hz] : [g.ia, g.ib, g.hz];
-    const Q = [[0,0,0],[0,0,0],[0,0,0]]; for (let a = 0; a < 3; a++) Q[a][p[a]] = 1;
-    if (det3(Q) < 0) Q[0] = Q[0].map(x => -x);
-    const C = [r.x + r.w / 2, r.y + r.h / 2, margin + dz / 2 + k * zPitch];
-    for (const part of cl.parts) {
-      if (left-- <= 0) break;
-      const o = mv3(Q, part.c);
-      pos.push({p: [C[0] + o[0], C[1] + o[1], C[2] + o[2]], M: mul3(Q, part.R)});
-    }
-  }
-  const per = perBlocks * kp;
-  return {per, layers, zPitch, last: count - (layers - 1) * per, pos};
-}
+const P = () => ({unit: SET.unit, dens: MATS.find(m => m[0] === mat)[1], margin: SET.margin});
+let res = null, seq = 0, fileId = 0;
 
 // ---------- usage log (public GitHub page only) ----------
 // Each new file adds one row to Viktor's Google Sheet through an Apps Script web app.
@@ -1362,9 +986,8 @@ function logBody() {
   const r2 = v => Math.round(v * 100) / 100;
   return {
     file: raw.name, lang, material: mat,
-    x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass), count: res.count,
-    limit: res.total === 0 ? 'не помещается' : res.total <= res.byDens ? 'геометрия' : 'плотность',
-    buKg: r2(res.count * res.mass / 1000), issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
+    x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass),
+    issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
     hp: raw.checks ? {ok: 'да', bad: 'нет', na: 'не всё проверено'}[hpState(raw.checks).st] : 'не проверено',
     sizeMb: raw.size != null ? r2(raw.size / 1048576) : '', tris: raw.info.tris, where: location.hostname
   };
@@ -1379,42 +1002,15 @@ function logEntry(en) {
 }
 
 async function compute() {
-  const my = ++seq;
-  const {unit, dens, gap, margin, pack} = P(), i = raw.info;
+  const {unit, dens, margin} = P(), i = raw.info;
   const d = [0,1,2].map(a => (i.max[a] - i.min[a]) * unit);
   const volCm3 = i.vol * unit ** 3 / 1000, areaCm2 = i.area * unit ** 2 / 100;
-  const mass = volCm3 * dens;
-  const nk = raw.id + '|' + unit + '|' + gap;
-  if (nestCache.key !== nk) {
-    $('busy').hidden = false;
-    try {
-      await new Promise(r => setTimeout(r, 30));
-      if (my !== seq) return;
-      const ctr = [0,1,2].map(a => (i.min[a] + i.max[a]) / 2);
-      let nest = null;
-      try { nest = nestSearch(raw.pos, ctr, unit, d, gap); } catch (e) { console.error(e); }
-      nestCache = {key: nk, nest};
-    } finally { $('busy').hidden = true; }
-  }
-  const lk = nk + '|' + margin;
-  const chVol = CH[0] * CH[1] * CH[2] / 1000;
-  const byDens = volCm3 > 0 ? Math.floor(chVol * pack / volCm3) : 0;
-  if (layoutCache.key !== lk) {
-    const nest = nestCache.nest, bl = bestLayout(d, nest, gap, margin); let st = null;
-    // staggered layers only matter when geometry, not the density limit, decides the count
-    if (nest && bl.total < byDens) try { st = layerPack(nest, gap, margin); } catch (e) { console.error(e); }
-    layoutCache = {key: lk, best: bl, st};
-  }
-  const best = layoutCache.best, st = layoutCache.st, useSt = !!(st && st.count > best.total);
-  const total = useSt ? st.count : best.total;
-  const count = Math.min(total, byDens);
-  const plan = !count ? null : useSt ? planFromLayers(st, nestCache.nest, count, margin) : makePlan(best, count, margin);
-  res = {d, volCm3, areaCm2, mass, best, total, byDens, count, chVol, gap, margin, plan};
+  res = {d, volCm3, areaCm2, mass: volCm3 * dens, fits: fitsChamber(d, margin)};
   render();
   const en = raw.entry;
   if (en) {
     const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
-    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na), nofit: res.total === 0});
+    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na), nofit: !res.fits});
     if (!en.logged) { en.log = logBody(); logEntry(en); }
     renderList();
   }
@@ -1443,56 +1039,18 @@ function hpState(c) {
 }
 const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
 function render() {
-  const r = res, i = raw.info, b = r.best;
+  const r = res, i = raw.info;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
   $('mass').textContent = fmt(r.mass, r.mass < 10 ? 2 : 1);
   $('vol').textContent = fmt(r.volCm3, 2) + ' ' + t('cm3');
   $('area').textContent = fmt(r.areaCm2, 1) + ' ' + t('cm2');
   $('tris').textContent = fmtInt(i.tris);
   renderChecks();
-  const nofit = r.total === 0;
-  $('count').textContent = nofit ? t('noFitBig') : fmtInt(r.count); $('count').classList.toggle('nofit', nofit);
-  document.querySelector('#count + .unit').hidden = nofit;
-  $('oversize').hidden = !nofit;
-  const pill = $('limitPill'), warn = $('buWarn');
-  warn.hidden = true;
-  if (r.total === 0) pill.innerHTML = '';
-  else pill.innerHTML = r.total <= r.byDens ? `<span class="pill warn">${t('limGeo')}</span>` : `<span class="pill ok">${t('limDens')}</span>`;
-  if (!nestCache.nest) { warn.hidden = false; warn.textContent = t('warnNest'); }
-  $('factDens').textContent = fmt(r.count * r.volCm3 / r.chVol * 100, 1) + ' %';
-  const bm = r.count * r.mass;
-  $('buMass').textContent = bm >= 1000 ? fmt(bm / 1000, 2) + ' ' + t('kg') : fmt(bm, 0) + ' ' + t('g');
+  $('oversize').hidden = r.fits;
   rebuildViews();
 }
 
 // ---------- 3D views ----------
-// Display-only simplification: vertices snapped to a grid (vertex clustering), collapsed triangles dropped.
-function decimate(q, target) {
-  const n = q.length / 9; if (n <= target) return q;
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < q.length; i++) { const a = i % 3; if (q[i] < lo[a]) lo[a] = q[i]; if (q[i] > hi[a]) hi[a] = q[i]; }
-  const span = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
-  let cs = span / Math.sqrt(target) / 1.5, out = null;
-  for (let it = 0; it < 8; it++) {
-    const N = Math.ceil(span / cs) + 2, cells = new Map(), sum = [], ids = new Int32Array(n * 3);
-    for (let v = 0; v < n * 3; v++) {
-      const x = q[v*3], y = q[v*3+1], z = q[v*3+2];
-      const k = (Math.floor((z - lo[2]) / cs) * N + Math.floor((y - lo[1]) / cs)) * N + Math.floor((x - lo[0]) / cs);
-      let id = cells.get(k); if (id === undefined) { id = cells.size; cells.set(k, id); sum.push(0, 0, 0, 0); }
-      sum[id*4] += x; sum[id*4+1] += y; sum[id*4+2] += z; sum[id*4+3]++; ids[v] = id;
-    }
-    const keep = [];
-    for (let t = 0; t < n; t++) { const a = ids[t*3], b = ids[t*3+1], c = ids[t*3+2]; if (a !== b && b !== c && a !== c) keep.push(a, b, c); }
-    if (keep.length / 3 <= target || it === 7) {
-      out = new Float32Array(keep.length * 3);
-      for (let k = 0; k < keep.length; k++) { const id = keep[k], w = sum[id*4+3]; out[k*3] = sum[id*4] / w; out[k*3+1] = sum[id*4+1] / w; out[k*3+2] = sum[id*4+2] / w; }
-      break;
-    }
-    cs *= 1.4;
-  }
-  return out;
-}
-
 let baseGeo = null, partFrame = 1;   // centered geometry in mm, file axes (Z up)
 function clear(g) {
   // free GPU memory of everything below the view (geometries, materials, instance buffers); the part mesh and its material are shared
@@ -1544,7 +1102,7 @@ function rebuildViews() {
     holder.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({color: css('--red'), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})));
   }
   partView.add(holder);
-  // BU chamber drawn as in the BU view (red frame + red floor), turned like the part: longest side to longest side
+  // BU chamber (red frame + red floor), turned like the part: longest side to longest side
   const ord = [0, 1, 2].sort((a, b) => d[a] - d[b]), cs = [...CH].sort((a, b) => a - b), bu = [0, 0, 0];
   ord.forEach((ax, k) => bu[ax] = cs[k]);
   partFrame = Math.max(...d, ...bu);
@@ -1553,59 +1111,17 @@ function rebuildViews() {
   pfloor.material.transparent = true; pfloor.material.opacity = 0.45;
   pfloor.scale.z = bu[1] / bu[0]; pfloor.position.y = -bu[2] / 2; partView.add(pfloor);
 
-  // BU view: printer X → x, printer Z (height) → y, printer Y → z
-  clear(buView);
-  const chamber = lineBox(CH[0], CH[2], CH[1], css('--red'));
-  chamber.position.set(0, CH[2] / 2, 0);
-  buView.add(chamber);
-  const floor = new THREE.GridHelper(CH[0], 19, css('--red'), css('--red'));
-  floor.material.transparent = true; floor.material.opacity = 0.45;
-  floor.scale.z = CH[1] / CH[0]; buView.add(floor);
-  const n = res.count;
-  if (n > 0) {
-    // printer (x, y, z up) → three (x, z, -y): a proper rotation, so parts are never mirrored
-    const S = [[1,0,0],[0,0,1],[0,-1,0]];
-    // many heavy parts: draw a simplified copy so the browser keeps up (display only, the numbers use the full mesh)
-    const useMesh = true;
-    let geo = baseGeo;
-    if (i.tris * n > 6e6) {
-      geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(decimate(q, Math.max(200, Math.floor(6e6 / n))), 3));
-      geo.computeVertexNormals();
-    }
-    const inst = new THREE.InstancedMesh(geo, partMat, n);
-    const m = new THREE.Matrix4();
-    res.plan.pos.forEach((q, idx) => {
-      const T = mul3(S, q.M), s = useMesh ? [1, 1, 1] : d;
-      m.set(T[0][0]*s[0], T[0][1]*s[1], T[0][2]*s[2], q.p[0] - CH[0]/2,
-            T[1][0]*s[0], T[1][1]*s[1], T[1][2]*s[2], q.p[2],
-            T[2][0]*s[0], T[2][1]*s[1], T[2][2]*s[2], -(q.p[1] - CH[1]/2),
-            0, 0, 0, 1);
-      inst.setMatrixAt(idx, m);
-    });
-    buView.add(inst);
-  }
-  setView(view, true);
+  fitView(true);
 }
 
-let fitted = {part: false, bu: false};
-function setView(v, keepCam) {
-  if (!res) return;
-  view = v;
-  partView.visible = v === 'part'; buView.visible = v === 'bu';
-  $('tabPart').setAttribute('aria-pressed', v === 'part'); $('tabBU').setAttribute('aria-pressed', v === 'bu');
-  if (keepCam && fitted[v]) return;
-  fitted[v] = true;
-  if (v === 'part') {
-    const s = partFrame;
-    controls.target.set(0, 0, 0); camera.position.set(s * 1.4, s * 1.0, s * 1.7);
-  } else {
-    controls.target.set(0, CH[2] * 0.4, 0); camera.position.set(CH[0] * 1.1, CH[2] * 1.05, CH[1] * 1.9);
-  }
+let fitted = false;
+function fitView(keepCam) {
+  if (!res || (keepCam && fitted)) return;
+  fitted = true;
+  const s = partFrame;
+  controls.target.set(0, 0, 0); camera.position.set(s * 1.4, s * 1.0, s * 1.7);
   camera.near = Math.max(...res.d, 1) / 500; camera.updateProjectionMatrix(); controls.update();
 }
-$('tabPart').onclick = () => setView('part');
-$('tabBU').onclick = () => setView('bu');
 $('wireBtn').onclick = () => { partMat.wireframe = !partMat.wireframe; $('wireBtn').setAttribute('aria-pressed', partMat.wireframe); };
 
 // ---------- loading ----------
@@ -1691,14 +1207,12 @@ $('resetBtn').addEventListener('click', () => {
   newCalc();
 });
 function newCalc() {
-  list = []; raw = null; res = null; seq++; nestCache = {}; layoutCache = {}; mat = 'PA12';
-  clear(partView); clear(buView);
+  list = []; raw = null; res = null; seq++; mat = 'PA12';
+  clear(partView);
   ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr', 'oversize'].forEach(id => { $(id).hidden = true; });
   $('empty').hidden = false;
   const es = document.querySelector('#empty small'); es.textContent = t('emptySub'); es.style.color = '';
-  ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris', 'count', 'factDens', 'buMass'].forEach(id => { $(id).textContent = '—'; });
-  $('limitPill').innerHTML = ''; $('buWarn').hidden = true;
-  $('count').classList.remove('nofit'); document.querySelector('#count + .unit').hidden = false;
+  ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris'].forEach(id => { $(id).textContent = '—'; });
   const b = $('resetBtn'); b.classList.remove('sure'); b.textContent = t('reset');
   renderMats(); renderParams();
 }
@@ -1719,7 +1233,7 @@ function load(pos, name, sample, size, file) {
   const chip = $('fname'); chip.textContent = name;
   $('empty').hidden = true; $('overlay').hidden = false; $('hint').hidden = false; chip.title = name; chip.classList.toggle('sample', !!sample);
   // suggest inches/m if sizes look off
-  fitted = {part: false, bu: false};
+  fitted = false;
   return compute();
 }
 // open one or several files one after another; each lands in the list
@@ -1879,6 +1393,8 @@ function repShots(en, iss) {
   trash.forEach(o => o && o.dispose());
   return shots;
 }
+// the note under a sheet: one paragraph per line; for failed files the customer's consent line is red
+const repNote = bad => `<div class="s-note">${t(bad ? 'rNoteBad' : 'rNotePass').split('\n').map((x, k, a) => `<p${bad && k === a.length - 1 ? ' class="s-warn"' : ''}>${x}</p>`).join('')}</div>`;
 const sheet = (body, date) => `<section class="sheet"><header class="s-head">${document.querySelector('.top .logo').outerHTML}<span>${t('repTitle')}<br>${date}</span></header>${body}<div class="s-line"></div></section>`;
 function fileSheet(en) {
   if (!en.iss) en.iss = repIssues(en);
@@ -1901,7 +1417,7 @@ function fileSheet(en) {
     + (na ? `<p class="s-legend">${na}.</p>` : '')
     + (rows ? `<p class="s-legend">${t('rLegend')}</p>`
       + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th><th>${t('rWhere')}</th><th>${t('rFix')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
-    + `<p class="s-note">${t(en.hp === 'bad' ? 'rNoteBad' : 'rNotePass')}</p>`;
+    + repNote(en.hp === 'bad');
 }
 function repBuild(L) {
   return withLang(L, () => {
@@ -1918,7 +1434,7 @@ function repBuild(L) {
     for (let i = 0, k = 0; i < rows.length || !k; k++) {   // long orders continue on the next sheet
       const m = k ? 32 : 24, part = rows.slice(i, i + m); i += m; const last = i >= rows.length;
       pages.push(sheet((k ? '' : `<h1>${t('rSum')}</h1><p class="s-sub">${t('rIntro')(fail.length)}</p>`)
-        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? `<p class="s-note">${t(fail.length ? 'rNoteBad' : 'rNotePass')}</p>` : ''), date));
+        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? repNote(fail.length > 0) : ''), date));
     }
     for (const en of list) if (en.rep) pages.push(sheet(fileSheet(en), date));
     return pages.join('');
