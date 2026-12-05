@@ -45,6 +45,7 @@ button,select{font-family:inherit}
 .spacer{flex:1}
 .help{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;background:var(--surface)}
 .help:hover{border-color:var(--red);color:var(--accent-text)}
+.help svg{width:15px;height:15px;fill:currentColor}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-pill);padding:3px;gap:2px;background:var(--surface)}
 .seg button{border:0;background:transparent;color:var(--ink-muted);font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--radius-pill);cursor:pointer;letter-spacing:.04em}
 .seg button:hover{color:var(--ink)}
@@ -310,6 +311,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <button type="button" data-lang="en">EN</button>
     <button type="button" data-lang="ro">RO</button>
   </div>
+  <a class="help" id="videoLink" href="https://av349.github.io/landings/stl-calc/help/guide-uk.mp4" target="_blank" rel="noopener" data-i18n-aria="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></a>
   <a class="help" id="helpLink" href="https://av349.github.io/landings/stl-calc/help/" target="_blank" rel="noopener" data-i18n-aria="help">?</a>
   <input type="file" id="file" accept=".stl,model/stl" multiple hidden>
 </header>
@@ -475,7 +477,7 @@ const T = {
     filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'File Check', total: 'Разом',
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
-    help: 'Шпаргалка',
+    help: 'Шпаргалка', video: 'Відеогайд',
     repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'До калькулятора', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
     repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
     rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
@@ -531,7 +533,7 @@ const T = {
     filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
-    help: 'Cheat sheet',
+    help: 'Cheat sheet', video: 'Video guide',
     repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Back to the calculator', repLang: 'Report language', repBusy: 'Preparing the report…',
     repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
     rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
@@ -587,7 +589,7 @@ const T = {
     filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
-    help: 'Fișă rapidă',
+    help: 'Fișă rapidă', video: 'Ghid video',
     repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Înapoi la calculator', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
     repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
     rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
@@ -626,6 +628,7 @@ function applyLang() {
   if (FRAMED) { $('repHint').textContent = t('repFrame'); $('repPrint').hidden = true; }
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   const hl = $('helpLink'); hl.href = hl.href.split('?')[0] + '?lang=' + lang; hl.title = t('help');
+  const vl = $('videoLink'); vl.href = vl.href.replace(/guide-\w+\.mp4$/, `guide-${lang}.mp4`); vl.title = t('video');
   document.title = t('title');
   renderMats(); renderParams();
   if (res) render(true);
