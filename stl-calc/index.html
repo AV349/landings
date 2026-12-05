@@ -232,6 +232,9 @@ details.card[open] summary svg{transform:rotate(180deg)}
 /* PDF report: preview over the app on screen, only the A4 sheets on paper */
 .rep{position:fixed;inset:0;z-index:60;background:var(--surface-gray);overflow:auto;padding:0 16px 32px}
 .rep-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 0;background:var(--surface-gray)}
+.rep-back{display:inline-flex;align-items:center;gap:6px;border-color:var(--ink);font-size:14px;font-weight:600;padding:8px 14px 8px 10px}
+.rep-back:hover{background:var(--ink);color:var(--surface)}
+.rep-back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rep-bar b{font-size:18px;font-weight:400;color:var(--accent-text)}
 .rep-bar small{font-size:12px;font-weight:500;color:var(--ink-muted);flex:1 1 200px}
 .rep-busy{text-align:center;padding:48px 0;font-weight:500}
@@ -401,6 +404,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 <div class="rule"></div>
 <div class="rep" id="rep" hidden>
   <div class="rep-bar">
+    <button type="button" class="lbtn rep-back" id="repClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="repClose"></span></button>
     <b data-i18n="repTitle"></b>
     <div class="seg" role="group" id="repLangs" data-i18n-aria="repLang">
       <button type="button" data-lang="uk">UA</button>
@@ -409,7 +413,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
     </div>
     <small id="repHint" data-i18n="repHint"></small>
     <button type="button" class="btn sm" id="repPrint" data-i18n="repPrint"></button>
-    <button type="button" class="lbtn" id="repClose" data-i18n="repClose"></button>
   </div>
   <div id="repPages"></div>
 </div>
@@ -472,7 +475,7 @@ const T = {
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
     help: 'Шпаргалка',
-    repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'Закрити', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
+    repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'До калькулятора', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
     repHint: 'У вікні друку виберіть «Зберегти як PDF».', repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
     rSum: 'Файли замовлення', rPass: 'пройшов', rFail: 'не пройшов', rNa: 'не все перевірено', rCheck: 'Перевірка', rIssues: 'Проблем',
     rIntro: n => (n ? `Не пройшли перевірку: ${n}.` : 'Усі файли пройшли перевірку.') + ' Далі для кожного файлу окрема сторінка' + (n ? ', для непрошедших — де проблеми і як їх виправити.' : '.'),
@@ -532,7 +535,7 @@ const T = {
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
     help: 'Cheat sheet',
-    repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Close', repLang: 'Report language', repBusy: 'Preparing the report…',
+    repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Back to the calculator', repLang: 'Report language', repBusy: 'Preparing the report…',
     repHint: 'In the print dialog choose “Save as PDF”.', repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
     rSum: 'Order files', rPass: 'passed', rFail: 'failed', rNa: 'not fully checked', rCheck: 'Check', rIssues: 'Issues',
     rIntro: n => (n ? `Failed the check: ${n}.` : 'All files passed the check.') + ' Each file has its own page below' + (n ? '; for failed files, where the problems are and how to fix them.' : '.'),
@@ -592,7 +595,7 @@ const T = {
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
     help: 'Fișă rapidă',
-    repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Închide', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
+    repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Înapoi la calculator', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
     repHint: 'În fereastra de imprimare alegeți „Salvare ca PDF”.', repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
     rSum: 'Fișierele comenzii', rPass: 'a trecut', rFail: 'nu a trecut', rNa: 'neverificat complet', rCheck: 'Verificare', rIssues: 'Probleme',
     rIntro: n => (n ? `Nu au trecut verificarea: ${n}.` : 'Toate fișierele au trecut verificarea.') + ' Mai jos fiecare fișier are o pagină proprie' + (n ? '; pentru cele care nu au trecut — unde sunt problemele și cum se corectează.' : '.'),
