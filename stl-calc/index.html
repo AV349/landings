@@ -453,7 +453,7 @@ const T = {
     hpR: {meshBad: () => 'у поверхні є дірки', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
-      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', overlapNa: () => 'перетин тіл не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
+      meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', overlapNa: () => 'перетин тіл не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не поміщається в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може повести`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', shells: o => `у файлі ${o.n} ${(o.n < 5 ? 'окремі деталі' : 'окремих деталей')} — кожну окремим файлом`, thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може повести`},
     gapOk: ['Зазори між частинами від 0,7 мм, щілини від 0,5 мм'], gapBad: ['Зазори між частинами менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це зазори між окремими тілами збірки: порошок може їх спекти. На вкладці «Деталь» вони позначені червоним. HP рекомендує від 0,7 мм.`],
     slitBad: ['Щілини менші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужча ≈ ${fmt(o.m, 2)} мм. Це вузькі пази або щілини в одній деталі: їх може заплавити порошком. На вкладці «Деталь» вони позначені червоним. Мінімум — 0,5 мм.`],
     gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'], overlapNa: ['Перетин тіл не перевірено', () => 'Забагато тіл або трикутників для перевірки в браузері.'],
@@ -468,7 +468,7 @@ const T = {
     sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На вкладці «Деталь» вони позначені жовтим: лінії по кромках, які видно крізь деталь. Такі кромки можуть не надрукуватися або обламатися під час обробки, а піскоструминна обробка їх скругляє.`],
     cavOk: ['Закритих порожнин немає'], cavBad: ['Закрита порожнина всередині', () => 'Порошок звідти не вийде. Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.'],
     cavNa: ['Порожнини не перевірено', () => 'Спершу треба закрити дірки в поверхні.'],
-    shells: [o => `Модель з ${o.n} окремих тіл`, () => 'Якщо це одна деталь, об’єднайте тіла в одну оболонку, інакше всередині залишаться зайві стінки.'],
+    shells: [o => `У файлі ${o.n} ${(o.n < 5 ? 'окремі деталі' : 'окремих деталей')}`, () => 'Калькулятор рахує файл як одну деталь, а надруковано буде кожну з них. Збережіть кожну деталь окремим файлом. Якщо це одна деталь, об’єднайте тіла в одну оболонку.'],
     overlap: [o => `Тіла перетинаються або вкладені одне в одне`, () => 'Усередині залишиться зайва стінка або закритий порошок. Об’єднайте тіла в одну оболонку (Boolean union).'],
     thinBig: [o => `Велика тонкостінна деталь, середня стінка ≈ ${fmt(o.t, 1)} мм`, () => 'Деталь більша за 150 мм зі стінками тонше 3 мм може повести або «видути» гарячим повітрям. Додайте внутрішній каркас або поділіть модель на частини.'],
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Таку деталь може повести під час друку. Рекомендована товщина — від 5 мм.'],
@@ -509,7 +509,7 @@ const T = {
     hpR: {meshBad: () => 'the surface has holes', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', overlapNa: () => 'overlapping bodies not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
+      meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', overlapNa: () => 'overlapping bodies not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', shells: o => `the file has ${o.n} separate parts — one file per part`, thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
     gapOk: ['Gaps between parts 0.7 mm or more, slits 0.5 mm or more'], gapBad: ['Gaps between parts under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are gaps between separate bodies of an assembly; powder can fuse them. They are marked red on the Part tab. HP recommends 0.7 mm or more.`],
     slitBad: ['Slits under 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest ≈ ${fmt(o.m, 2)} mm. These are narrow grooves or slits within one part; powder can fill them. They are marked red on the Part tab. The minimum is 0.5 mm.`],
     gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'], overlapNa: ['Overlapping bodies not checked', () => 'Too many bodies or triangles to check in the browser.'],
@@ -524,7 +524,7 @@ const T = {
     sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the Part tab they are marked yellow: lines along the edges, visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
     cavOk: ['No enclosed cavities'], cavBad: ['Enclosed cavity inside', () => 'Powder cannot get out. Add at least two powder-removal holes, Ø 5–7 mm.'],
     cavNa: ['Cavities not checked', () => 'Close the holes in the surface first.'],
-    shells: [o => `Model has ${o.n} separate bodies`, () => 'If this is one part, merge the bodies into one shell; otherwise extra walls stay inside.'],
+    shells: [o => `The file has ${o.n} separate parts`, () => 'The calculator counts the file as one part, but each of them will be printed. Save each part as a separate file. If it is one part, merge the bodies into one shell.'],
     overlap: [o => `Bodies overlap or sit inside one another`, () => 'An extra wall or trapped powder stays inside. Merge the bodies into one shell (Boolean union).'],
     thinBig: [o => `Large thin-walled part, average wall ≈ ${fmt(o.t, 1)} mm`, () => 'A part over 150 mm with walls under 3 mm can warp or be blown out by hot air. Add an inner frame or split the model.'],
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
@@ -565,7 +565,7 @@ const T = {
     hpR: {meshBad: () => 'suprafața are găuri', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
-      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', overlapNa: () => 'intersecția corpurilor neverificată', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
+      meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', overlapNa: () => 'intersecția corpurilor neverificată', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', shells: o => `fișierul conține ${o.n} ${(o.n >= 20 ? 'de piese separate' : 'piese separate')} — câte un fișier pentru fiecare`, thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
     gapOk: ['Spații între piese de cel puțin 0,7 mm, fante de cel puțin 0,5 mm'], gapBad: ['Spații între piese sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt spații între corpurile separate ale unui ansamblu; pulberea le poate suda. În fila „Piesă” sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
     slitBad: ['Fante sub 0,5 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cea mai îngustă ≈ ${fmt(o.m, 2)} mm. Sunt canale sau fante înguste în aceeași piesă; pulberea le poate umple. În fila „Piesă” sunt marcate cu roșu. Minimul este 0,5 mm.`],
     gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'], overlapNa: ['Intersecția corpurilor neverificată', () => 'Prea multe corpuri sau triunghiuri pentru verificare în browser.'],
@@ -580,7 +580,7 @@ const T = {
     sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. În fila „Piesă” sunt marcate cu galben: linii de-a lungul muchiilor, vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
     cavOk: ['Fără cavități închise'], cavBad: ['Cavitate închisă în interior', () => 'Pulberea nu poate ieși. Adăugați cel puțin două orificii de evacuare, Ø 5–7 mm.'],
     cavNa: ['Cavități neverificate', () => 'Mai întâi trebuie închise găurile din suprafață.'],
-    shells: [o => `Modelul are ${o.n} corpuri separate`, () => 'Dacă este o singură piesă, uniți corpurile într-o singură carcasă; altfel rămân pereți în plus în interior.'],
+    shells: [o => `Fișierul conține ${o.n} ${(o.n >= 20 ? 'de piese separate' : 'piese separate')}`, () => 'Calculatorul socotește fișierul ca o singură piesă, dar va fi imprimată fiecare dintre ele. Salvați fiecare piesă într-un fișier separat. Dacă este o singură piesă, uniți corpurile într-o singură carcasă.'],
     overlap: [o => `Corpuri care se suprapun sau sunt unul în altul`, () => 'Rămâne un perete în plus sau pulbere închisă în interior. Uniți corpurile într-o singură carcasă (Boolean union).'],
     thinBig: [o => `Piesă mare cu pereți subțiri, perete mediu ≈ ${fmt(o.t, 1)} mm`, () => 'O piesă de peste 150 mm cu pereți sub 3 mm se poate deforma sau „umfla” de aerul cald. Adăugați un cadru interior sau împărțiți modelul.'],
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
@@ -929,7 +929,9 @@ function runChecks(p, info, d, fileSize) {
     if (bodies > 1) {
       const roots = new Set(topo.comps.filter(c => Math.sign(c.vol) === sg && Math.abs(c.vol) > tiny).map(c => c.root));
       let ov = null; try { ov = overlapBodies(p, topo.tc, info.sgn, roots); } catch (e) { console.error(e); }
-      out.push(ov ? {s: 'bad', id: 'overlap', n: ov} : ov === null ? {s: 'warn', id: 'overlapNa'} : {s: 'warn', id: 'shells', n: bodies});
+      // several bodies always fail: the calculator prices the file as one part, but every body gets printed
+      out.push(ov ? {s: 'bad', id: 'overlap', n: ov} : {s: 'bad', id: 'shells', n: bodies});
+      if (ov === null) out.push({s: 'warn', id: 'overlapNa'});
     }
   }
   const s = [...d].sort((a, b) => a - b);
@@ -1032,7 +1034,7 @@ function hpState(c) {
   bad.sort((a, b) => (b.id === 'fitBad') - (a.id === 'fitBad'));
   return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
-const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
+const HP_RULES = new Set(['meshBad', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'shells', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
 function render() {
   const r = res, i = raw.info;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
