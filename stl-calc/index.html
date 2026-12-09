@@ -293,9 +293,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
   .sheet{margin:0;box-shadow:none;break-after:page}
   .sheet:last-child{break-after:auto}
 }
-</style>
-</head>
-<body>
+</style></head><body>
 
 <header class="top">
   <svg class="logo" viewBox="0 0 328.88 62.31" role="img" aria-label="makerly">
@@ -470,7 +468,8 @@ const T = {
     aspectOk: ['Пропорції без ризику викривлення'], aspect: [o => `Довга тонка деталь, ${fmt(o.r, 0)} : 1`, () => 'За габаритами довжина більше ніж у 10 разів перевищує ширину. HP попереджає: такі деталі можуть деформуватися. Потовщіть деталь або додайте ребра.'],
     hollowOk: ['Стінка навколо порожнини не тонша 2 мм'], hollowBad: ['Стінка навколо порожнини тонша 2 мм', o => `Найтонше місце ≈ ${fmt(o.m, 1)} мм. HP рекомендує для порожнистих деталей стінку від 2 мм.`],
     chkNote: 'Перевірка приблизна. Перед друком кожен файл перевіряють інженери Makerly.',
-    fixBtn: 'Виправити сітку', fixSave: 'Зберегти виправлений STL',
+    fixBtn: 'Виправити сітку', fixSave: 'Зберегти виправлений STL', splitZip: 'Зберегти всі в ZIP',
+    split: [o => `Деталь ${o.k} з ${o.n} із файлу «${escH(o.src)}»`, o => `У файлі було ${o.n} ${plUk(o.n, 'окрема деталь', 'окремі деталі', 'окремих деталей')}. Калькулятор розділив його: кожна деталь перевіряється й рахується окремо.`],
     meshFixed: ['Сітку виправлено автоматично', o => cap(fixWhat.uk(o)) + (o.holes ? ' латками по їхньому краю.' : '. Форма і розміри деталі не змінилися.')],
     rFixed: o => `Сітку виправлено автоматично в калькуляторі: ${fixWhat.uk(o)}.`,
     meshOk: ['Поверхня замкнута'], meshErr: ['Сітка моделі має помилки', () => 'Трикутники поверхні накладаються один на одний або утворюють дрібні окремі оболонки. Програми підготовки до друку вважають таку модель пошкодженою, тому її не можна відправити в друк. Ці місця позначені червоним на моделі. Збережіть STL заново зі своєї CAD-програми або виправте сітку.'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними. Збережіть STL заново зі своєї CAD-програми або виправте сітку.`],
@@ -529,7 +528,8 @@ const T = {
     aspectOk: ['Proportions carry no warping risk'], aspect: [o => `Long thin part, ${fmt(o.r, 0)} : 1`, () => 'By its dimensions the part is more than 10 times longer than it is wide. HP warns such parts can warp. Make it thicker or add ribs.'],
     hollowOk: ['Wall around the cavity 2 mm or more'], hollowBad: ['Wall around the cavity thinner than 2 mm', o => `Thinnest point ≈ ${fmt(o.m, 1)} mm. HP recommends a wall of 2 mm or more for hollow parts.`],
     chkNote: 'This check is approximate. Makerly engineers review every file before printing.',
-    fixBtn: 'Repair the mesh', fixSave: 'Save the repaired STL',
+    fixBtn: 'Repair the mesh', fixSave: 'Save the repaired STL', splitZip: 'Save all as ZIP',
+    split: [o => `Part ${o.k} of ${o.n} from “${escH(o.src)}”`, o => `The file had ${o.n} separate parts. The calculator split it: each part is checked and priced separately.`],
     meshFixed: ['Mesh repaired automatically', o => cap(fixWhat.en(o)) + (o.holes ? ' with patches along their edges.' : '. The shape and size of the part did not change.')],
     rFixed: o => `The mesh was repaired automatically in the calculator: ${fixWhat.en(o)}.`,
     meshOk: ['Surface is closed'], meshErr: ['The model mesh has errors', () => 'Surface triangles overlap each other or form tiny separate shells. Print preparation software treats such a model as damaged, so it cannot be sent to print. These spots are marked red on the model. Save the STL again from your CAD program or repair the mesh.'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate. Save the STL again from your CAD program or repair the mesh.`],
@@ -588,7 +588,8 @@ const T = {
     aspectOk: ['Proporții fără risc de deformare'], aspect: [o => `Piesă lungă și subțire, ${fmt(o.r, 0)} : 1`, () => 'După dimensiuni, lungimea depășește de peste 10 ori lățimea. HP avertizează că astfel de piese se pot deforma. Îngroșați piesa sau adăugați nervuri.'],
     hollowOk: ['Perete în jurul cavității de cel puțin 2 mm'], hollowBad: ['Perete în jurul cavității mai subțire de 2 mm', o => `Cel mai subțire loc ≈ ${fmt(o.m, 1)} mm. HP recomandă pentru piesele goale un perete de cel puțin 2 mm.`],
     chkNote: 'Verificarea este aproximativă. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
-    fixBtn: 'Reparați mesh-ul', fixSave: 'Salvați STL-ul reparat',
+    fixBtn: 'Reparați mesh-ul', fixSave: 'Salvați STL-ul reparat', splitZip: 'Salvați toate în ZIP',
+    split: [o => `Piesa ${o.k} din ${o.n} din fișierul «${escH(o.src)}»`, o => `Fișierul conținea ${plRo(o.n, 'o piesă separată', 'piese separate').replace(/^/, o.n + ' ')}. Calculatorul l-a împărțit: fiecare piesă este verificată și calculată separat.`],
     meshFixed: ['Mesh-ul a fost reparat automat', o => cap(fixWhat.ro(o)) + (o.holes ? ' cu petice de-a lungul marginilor.' : '. Forma și dimensiunile piesei nu s-au schimbat.')],
     rFixed: o => `Mesh-ul a fost reparat automat în calculator: ${fixWhat.ro(o)}.`,
     meshOk: ['Suprafața este închisă'], meshErr: ['Mesh-ul modelului are erori', () => 'Triunghiurile suprafeței se suprapun sau formează învelișuri separate foarte mici. Programele de pregătire a imprimării consideră un astfel de model deteriorat, așa că nu poate fi trimis la imprimare. Aceste zone sunt marcate cu roșu pe model. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.`],
@@ -1004,9 +1005,9 @@ function repairMesh(p, unit) {
   if (tp.comps.slice(1).some(c => Math.abs(c.vol) <= Math.max(1, mv2 * 1e-4))) return null;
   return {pos: out, tris: removed, holes: loops.length};
 }
-function stlBytes(p) {
+function stlBytes(p, title = 'repaired mesh') {
   const n = p.length / 9, buf = new ArrayBuffer(84 + n * 50), dv = new DataView(buf);
-  const head = 'Makerly STL calculator: repaired mesh'; for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
+  const head = 'Makerly STL calculator: ' + title; for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
   dv.setUint32(80, n, true);
   for (let t = 0; t < n; t++) {
     const i = t * 9, o = 84 + t * 50, ux = p[i+3]-p[i], uy = p[i+4]-p[i+1], uz = p[i+5]-p[i+2], wx = p[i+6]-p[i], wy = p[i+7]-p[i+1], wz = p[i+8]-p[i+2];
@@ -1015,6 +1016,33 @@ function stlBytes(p) {
     for (let k = 0; k < 9; k++) dv.setFloat32(o + 12 + k * 4, p[i + k], true);
   }
   return buf;
+}
+
+// Several separate bodies in one closed file: one triangle array per body, cavities and crumbs go with the body around them.
+// null when the bodies' boxes overlap (chain links, a hinge printed assembled, a part inside another): those stay one file.
+function splitBodies(p, topo) {
+  if (!topo || topo.open) return null;
+  const main = topo.comps[0], sg = Math.sign(main.vol), tiny = Math.max(1, Math.abs(main.vol) * 1e-4);
+  const bodies = topo.comps.filter(c => Math.sign(c.vol) === sg && Math.abs(c.vol) > tiny);
+  if (bodies.length < 2) return null;
+  const box = new Map();
+  topo.comps.forEach(c => box.set(c.root, [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
+  for (let t = 0; t < topo.tc.length; t++) { const b = box.get(topo.tc[t]);
+    for (let j = 0; j < 9; j++) { const a = j % 3, v = p[t*9+j]; if (v < b[a]) b[a] = v; if (v > b[a+3]) b[a+3] = v; } }
+  const B = bodies.map(c => box.get(c.root));
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++)
+    if ([0, 1, 2].every(a => B[i][a] < B[j][a+3] && B[j][a] < B[i][a+3])) return null;
+  const owner = new Map(); bodies.forEach((c, k) => owner.set(c.root, k));
+  topo.comps.forEach(c => { if (owner.has(c.root)) return;
+    const b = box.get(c.root), m = [0, 1, 2].map(a => (b[a] + b[a+3]) / 2);
+    let best = 0, bd = Infinity;
+    B.forEach((q, k) => { const d = Math.hypot(...[0, 1, 2].map(a => Math.max(q[a] - m[a], 0, m[a] - q[a+3]))); if (d < bd) { bd = d; best = k; } });
+    owner.set(c.root, best); });
+  const cnt = new Array(bodies.length).fill(0), own = new Int32Array(topo.tc.length);
+  for (let t = 0; t < own.length; t++) { own[t] = owner.get(topo.tc[t]); cnt[own[t]]++; }
+  const out = cnt.map(n => new Float32Array(n * 9)), at = new Array(bodies.length).fill(0);
+  for (let t = 0; t < own.length; t++) { const k = own[t]; out[k].set(p.subarray(t * 9, t * 9 + 9), at[k]); at[k] += 9; }
+  return out;
 }
 
 // all checks for one file (sizes in mm; fileSize in bytes or null)
@@ -1156,7 +1184,7 @@ function renderChecks() {
   const tx = v => typeof v === 'function' ? v : () => v;
   $('checks').innerHTML = c.items.map(it => {
     const [ti, de] = t(it.id), mark = it.s === 'ok' ? '✓' : it.s === 'bad' ? '✕' : '!';
-    const btn = it.id === 'meshFixed' ? ['fixSave', 'fixSave'] : (it.id === 'meshErr' || it.id === 'meshBad') && c.fix ? ['fixBtn', 'fixBtn'] : null;
+    const btn = it.id === 'split' ? ['splitZip', 'splitZip'] : it.id === 'meshFixed' ? ['fixSave', 'fixSave'] : (it.id === 'meshErr' || it.id === 'meshBad') && c.fix ? ['fixBtn', 'fixBtn'] : null;
     return `<li class="${it.s}"><span class="ic" aria-hidden="true">${mark}</span><b>${tx(ti)(it)}</b>${de ? `<p>${tx(de)(it)}</p>` : ''}`
       + (btn ? `<p class="fixp"><button type="button" class="btn sm" id="${btn[0]}">${t(btn[1])}</button></p>` : '') + '</li>';
   }).join('');
@@ -1354,16 +1382,22 @@ function newCalc() {
   renderMats(); renderParams();
 }
 
-function load(pos, name, sample, size, file) {
+function load(pos, name, sample, size, file, extra) {
   const info = analyze(pos);
   if (!Number.isFinite(info.min[0])) throw new Error(t('errEmpty'));
   const ctr = [0,1,2].map(a => (info.min[a] + info.max[a]) / 2), d = [0,1,2].map(a => (info.max[a] - info.min[a]) * SET.unit);
   info.topo = topology(pos, ctr, info.sgn); info.open = info.topo ? info.topo.open : null;
   let checks = null;
   try { checks = runChecks(pos, info, d, size ?? null); } catch (e) { console.error(e); }
+  // several separate parts in a new file: one row per part instead of the file
+  if (!extra && checks && checks.items.some(it => it.id === 'shells') && !list.some(x => x.name === name && x.size === (size ?? null))) {
+    let parts = null; try { parts = splitBodies(pos, info.topo); } catch (e) { console.error(e); }
+    if (parts) { const base = name.replace(/\.stl$/i, ''); return addParts(name, parts.map((q, k) => ({name: `${base}_${k + 1}.stl`, pos: q})), {split: true}); }
+  }
   let en = list.find(x => x.name === name && x.size === (size ?? null));
-  if (!en) { en = {name, size: size ?? null, file, mat: 'PA12', qty: 1, vol: null, hp: null, why: [], log: null, logged: false}; list.push(en); }
+  if (!en) { en = {name, size: size ?? null, file, mat: 'PA12', qty: 1, vol: null, hp: null, why: [], log: null, logged: false, ...extra}; list.push(en); }
   if (file) en.file = file;
+  if (en.split && en.group && checks) checks.items.unshift({s: 'ok', id: 'split', ...en.group});
   if (en.fixed && checks) checks.items.splice(1, 0, {s: 'ok', id: 'meshFixed', ...en.fixed});
   en.rep = {pos, info, checks, d}; en.iss = null; en.shots = null;   // kept for the PDF report
   mat = en.mat; renderMats(); renderParams();
@@ -1373,6 +1407,16 @@ function load(pos, name, sample, size, file) {
   // suggest inches/m if sizes look off
   fitted = false;
   return compute();
+}
+// Parts of one source file (a file with several bodies, a STEP assembly): one list row each, grouped for «Save all as ZIP».
+// parts = [{name, pos}] with pos as parseSTL returns it; flags (e.g. {split: true} or {step: …}) go onto every row.
+let groupId = 0;
+async function addParts(src, parts, flags = {}) {
+  const g = ++groupId;
+  for (let k = 0; k < parts.length; k++) {
+    const {name, pos} = parts[k], file = new File([stlBytes(pos, 'part ' + (k + 1) + ' of ' + src)], name, {type: 'model/stl'});
+    await load(pos, name, false, file.size, file, {...(typeof flags === 'function' ? flags(k) : flags), group: {g, src, k: k + 1, n: parts.length}});
+  }
 }
 // open one or several files one after another; each lands in the list
 async function openEntries(files) {
@@ -1394,13 +1438,54 @@ async function openEntries(files) {
   renderList();
 }
 $('file').addEventListener('change', e => { openEntries([...e.target.files]); e.target.value = ''; });
+// Saving a file: a plain download link on the website; inside a Claude artifact the page may not download itself,
+// so the file goes through the artifact's downloads capability, and an STL (not a format it accepts) is packed into a ZIP.
+let dlApi;
+async function saveFile(name, blob) {
+  if (dlApi === undefined) dlApi = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads').catch(() => null) : null;
+  if (dlApi) {
+    let fname = name, data = blob;
+    if (/\.stl$/i.test(name)) { fname = name.replace(/\.stl$/i, '.zip'); data = zipStore([{name, bytes: new Uint8Array(await blob.arrayBuffer())}]); }
+    try { await dlApi.save({filename: fname, data}); } catch (e) { if (!e || e.code !== 'declined') console.error(e); }
+    return;
+  }
+  const a = document.createElement('a'), u = URL.createObjectURL(blob);
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4e4);
+}
+// files in a ZIP without compression: files = [{name, bytes}]
+function zipStore(files) {
+  const enc = new TextEncoder(), recs = files.map(f => {
+    let crc = -1; const b = f.bytes; for (let i = 0; i < b.length; i++) { crc ^= b[i]; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1)); }
+    return {nm: enc.encode(f.name), b, crc: (crc ^ -1) >>> 0};
+  });
+  const size = recs.reduce((a, r) => a + 30 + 46 + 2 * r.nm.length + r.b.length, 22), out = new Uint8Array(size), dv = new DataView(out.buffer);
+  const hdr = (o, sig, central, r) => {
+    dv.setUint32(o, sig, true); let p = o + 4; if (central) { dv.setUint16(p, 20, true); p += 2; }
+    dv.setUint16(p, 20, true); dv.setUint16(p + 2, 0x0800, true); dv.setUint16(p + 4, 0, true); dv.setUint32(p + 6, 0x00210000, true);
+    dv.setUint32(p + 10, r.crc, true); dv.setUint32(p + 14, r.b.length, true); dv.setUint32(p + 18, r.b.length, true); dv.setUint16(p + 22, r.nm.length, true); dv.setUint16(p + 24, 0, true);
+    return p + 26;
+  };
+  let o = 0; const offs = [];
+  recs.forEach(r => { offs.push(o); o = hdr(o, 0x04034b50, false, r); out.set(r.nm, o); o += r.nm.length; out.set(r.b, o); o += r.b.length; });
+  const cd = o;
+  recs.forEach((r, i) => { o = hdr(o, 0x02014b50, true, r); dv.setUint16(o, 0, true); dv.setUint16(o + 2, 0, true); dv.setUint16(o + 4, 0, true); dv.setUint32(o + 6, 0, true); dv.setUint32(o + 10, offs[i], true); o += 14;
+    out.set(r.nm, o); o += r.nm.length; });
+  dv.setUint32(o, 0x06054b50, true); dv.setUint16(o + 8, recs.length, true); dv.setUint16(o + 10, recs.length, true); dv.setUint32(o + 12, o - cd, true); dv.setUint32(o + 16, cd, true);
+  return out;
+}
+// all parts of the current row's source file in one ZIP (the current file of each row, repaired if it was)
+async function saveGroupZip(en) {
+  const rows = list.filter(x => x.group && x.group.g === en.group.g && x.file);
+  const files = await Promise.all(rows.map(async x => ({name: x.file.name, bytes: new Uint8Array(await x.file.arrayBuffer())})));
+  saveFile(en.group.src.replace(/\.(stl|stp|step)$/i, '') + '.zip', new Blob([zipStore(files)], {type: 'application/zip'}));
+}
 // repair the current file in place: the list row now holds the repaired copy, which is checked again
 $('checks').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !raw) return;
   const en = raw.entry;
+  if (b.id === 'splitZip' && en && en.group) { saveGroupZip(en); return; }
   if (b.id === 'fixSave' && en && en.file) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(en.file); a.download = en.file.name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4e4);
+    saveFile(en.file.name, en.file);
     return;
   }
   if (b.id !== 'fixBtn' || loading || !en || !raw.checks || !raw.checks.fix) return;
@@ -1814,9 +1899,8 @@ async function pdfSave() {
   const b = $('repPrint'); if (b.disabled) return;
   b.disabled = true; b.textContent = t('repBusy');
   try {
-    const blob = await pdfBlob(repLang), a = document.createElement('a'), u = URL.createObjectURL(blob);
-    a.href = u; a.download = blob.fname; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 10000);
+    const blob = await pdfBlob(repLang);
+    await saveFile(blob.fname, blob);
   } catch (e) { console.error(e); window.print(); }   // no pdfmake (offline CDN): the browser print dialog still makes a PDF
   finally { b.disabled = false; b.textContent = t('repPrint'); }
 }
@@ -1830,6 +1914,4 @@ $('repPrint').addEventListener('click', pdfSave);
 applyTheme(); resize(); applyLang();
 })();
 </script>
-
-</body>
-</html>
+</body></html>
