@@ -968,16 +968,19 @@ function repairMesh(p, unit) {
     if (odd(a, b, c) !== odd(vid[u*3], vid[u*3+1], vid[u*3+2])) { keep[u] = keep[t] = 0; removed += 2; seen.set(k, -1); }
     else { keep[t] = 0; removed++; }
   }
-  // 2. tiny shells with doubled faces next to the main body
-  const cv = new Map(), cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, cz = (lo[2] + hi[2]) / 2;
+  // 2. tiny shells next to the main body: with doubled faces, or flat as a sheet (average thickness 2·V/S under 0.02 mm;
+  //    engraved letters, also tiny shells, are ≈ 0.085 mm and stay)
+  const ca = new Map(), cv = new Map(), cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, cz = (lo[2] + hi[2]) / 2;
   for (let t = 0; t < n; t++) if (keep[t]) {
     const i = t * 9, ax = p[i]-cx, ay = p[i+1]-cy, az = p[i+2]-cz, bx = p[i+3]-cx, by = p[i+4]-cy, bz = p[i+5]-cz, qx = p[i+6]-cx, qy = p[i+7]-cy, qz = p[i+8]-cz;
     const r = find(vid[t*3]); cv.set(r, (cv.get(r) || 0) + (ax * (by * qz - bz * qy) - ay * (bx * qz - bz * qx) + az * (bx * qy - by * qx)) / 6);
+    const ux = bx - ax, uy = by - ay, uz = bz - az, wx = qx - ax, wy = qy - ay, wz = qz - az;
+    ca.set(r, (ca.get(r) || 0) + Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2);
   }
   const mv = Math.max(0, ...[...cv.values()].map(Math.abs)), tinyV = Math.max(1, mv * 1e-4);
   for (let t = 0; t < n; t++) if (keep[t]) {
     const r = find(vid[t*3]), v = Math.abs(cv.get(r));
-    if (dupShell.has(r) && v <= tinyV && v < mv) { keep[t] = 0; removed++; }
+    if ((dupShell.has(r) || 2 * v / (ca.get(r) || Infinity) * unit < 0.02) && v <= tinyV && v < mv) { keep[t] = 0; removed++; }
   }
   // 3. small simple holes: each boundary loop gets a fan of triangles around its centre
   const B = ids.size + 1, E = new Map();
