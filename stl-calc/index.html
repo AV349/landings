@@ -464,7 +464,7 @@ const T = {
       meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', overlapNa: () => 'перетин тіл не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не вміщується в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може деформуватися`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', shells: o => `у файлі ${o.n} ${(o.n < 5 ? 'окремі деталі' : 'окремих деталей')} — кожну окремим файлом`, thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може деформуватися`},
     gapOk: ['Зазори між частинами від 0,7 мм, щілини від 0,5 мм'], gapBad: ['Зазори між частинами менші 0,7 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужчий зазор ≈ ${fmt(o.m, 2)} мм. Це зазори між окремими тілами збірки: порошок може їх спекти. На моделі вони позначені червоним. HP рекомендує від 0,7 мм.`],
     slitBad: ['Щілини менші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найвужча ≈ ${fmt(o.m, 2)} мм. Це вузькі пази або щілини в одній деталі: їх може заплавити порошком. На моделі вони позначені червоним. Мінімум — 0,5 мм.`],
-    gapNa: ['Зазори не перевірено', () => 'Файл завеликий для перевірки в браузері.'], overlapNa: ['Перетин тіл не перевірено', () => 'Забагато тіл або трикутників для перевірки в браузері.'],
+    gapNa: ['Зазори не перевірено', () => 'Файл завеликий або надто складний для перевірки в браузері.'], overlapNa: ['Перетин тіл не перевірено', () => 'Забагато тіл або трикутників для перевірки в браузері.'],
     aspectOk: ['Пропорції без ризику викривлення'], aspect: [o => `Довга тонка деталь, ${fmt(o.r, 0)} : 1`, () => 'За габаритами довжина більше ніж у 10 разів перевищує ширину. HP попереджає: такі деталі можуть деформуватися. Потовщіть деталь або додайте ребра.'],
     hollowOk: ['Стінка навколо порожнини не тонша 2 мм'], hollowBad: ['Стінка навколо порожнини тонша 2 мм', o => `Найтонше місце ≈ ${fmt(o.m, 1)} мм. HP рекомендує для порожнистих деталей стінку від 2 мм.`],
     chkNote: 'Перевірка приблизна. Перед друком кожен файл перевіряють інженери Makerly.',
@@ -476,7 +476,7 @@ const T = {
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     fitOk: ['Вміщується в камеру'], fitBad: ['Не вміщується в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм.'],
     wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На моделі такі ділянки зафарбовані червоним. Мінімальна товщина — 0,5 мм.`],
-    wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
+    wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий або надто складний для перевірки в браузері.'],
     sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На моделі вони позначені жовтим: лінії по кромках, які видно крізь деталь. Такі кромки можуть не надрукуватися або відламатися під час обробки, а піскоструминна обробка їх заокруглює.`],
     cavOk: ['Закритих порожнин немає'], cavBad: ['Закрита порожнина всередині', () => 'Порошок звідти не вийде. Додайте щонайменше два отвори Ø 5–7 мм для видалення порошку.'],
     cavNa: ['Порожнини не перевірено', () => 'Спершу треба закрити дірки в поверхні.'],
@@ -524,7 +524,7 @@ const T = {
       meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', overlapNa: () => 'overlapping bodies not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', shells: o => `the file has ${o.n} separate parts — one file per part`, thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
     gapOk: ['Gaps between parts 0.7 mm or more, slits 0.5 mm or more'], gapBad: ['Gaps between parts under 0.7 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest gap ≈ ${fmt(o.m, 2)} mm. These are gaps between separate bodies of an assembly; powder can fuse them. They are marked red on the model. HP recommends 0.7 mm or more.`],
     slitBad: ['Slits under 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, narrowest ≈ ${fmt(o.m, 2)} mm. These are narrow grooves or slits within one part; powder can fill them. They are marked red on the model. The minimum is 0.5 mm.`],
-    gapNa: ['Gaps not checked', () => 'The file is too large to check in the browser.'], overlapNa: ['Overlapping bodies not checked', () => 'Too many bodies or triangles to check in the browser.'],
+    gapNa: ['Gaps not checked', () => 'The file is too large or too complex to check in the browser.'], overlapNa: ['Overlapping bodies not checked', () => 'Too many bodies or triangles to check in the browser.'],
     aspectOk: ['Proportions carry no warping risk'], aspect: [o => `Long thin part, ${fmt(o.r, 0)} : 1`, () => 'By its dimensions the part is more than 10 times longer than it is wide. HP warns such parts can warp. Make it thicker or add ribs.'],
     hollowOk: ['Wall around the cavity 2 mm or more'], hollowBad: ['Wall around the cavity thinner than 2 mm', o => `Thinnest point ≈ ${fmt(o.m, 1)} mm. HP recommends a wall of 2 mm or more for hollow parts.`],
     chkNote: 'This check is approximate. Makerly engineers review every file before printing.',
@@ -536,7 +536,7 @@ const T = {
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
     fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls.'],
     wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the model these areas are painted red. Minimum wall is 0.5 mm.`],
-    wallNa: ['Wall thickness not checked', () => 'The file is too large to check in the browser.'],
+    wallNa: ['Wall thickness not checked', () => 'The file is too large or too complex to check in the browser.'],
     sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the model they are marked yellow: lines along the edges, visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
     cavOk: ['No enclosed cavities'], cavBad: ['Enclosed cavity inside', () => 'Powder cannot get out. Add at least two powder-removal holes, Ø 5–7 mm.'],
     cavNa: ['Cavities not checked', () => 'Close the holes in the surface first.'],
@@ -584,7 +584,7 @@ const T = {
       meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', overlapNa: () => 'intersecția corpurilor neverificată', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', shells: o => `fișierul conține ${o.n} ${(o.n >= 20 ? 'de piese separate' : 'piese separate')} — câte un fișier pentru fiecare`, thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
     gapOk: ['Spații între piese de cel puțin 0,7 mm, fante de cel puțin 0,5 mm'], gapBad: ['Spații între piese sub 0,7 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cel mai îngust spațiu ≈ ${fmt(o.m, 2)} mm. Sunt spații între corpurile separate ale unui ansamblu; pulberea le poate suda. Pe model sunt marcate cu roșu. HP recomandă cel puțin 0,7 mm.`],
     slitBad: ['Fante sub 0,5 mm', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, cea mai îngustă ≈ ${fmt(o.m, 2)} mm. Sunt canale sau fante înguste în aceeași piesă; pulberea le poate umple. Pe model sunt marcate cu roșu. Minimul este 0,5 mm.`],
-    gapNa: ['Spații neverificate', () => 'Fișierul este prea mare pentru verificare în browser.'], overlapNa: ['Intersecția corpurilor neverificată', () => 'Prea multe corpuri sau triunghiuri pentru verificare în browser.'],
+    gapNa: ['Spații neverificate', () => 'Fișierul este prea mare sau prea complex pentru verificare în browser.'], overlapNa: ['Intersecția corpurilor neverificată', () => 'Prea multe corpuri sau triunghiuri pentru verificare în browser.'],
     aspectOk: ['Proporții fără risc de deformare'], aspect: [o => `Piesă lungă și subțire, ${fmt(o.r, 0)} : 1`, () => 'După dimensiuni, lungimea depășește de peste 10 ori lățimea. HP avertizează că astfel de piese se pot deforma. Îngroșați piesa sau adăugați nervuri.'],
     hollowOk: ['Perete în jurul cavității de cel puțin 2 mm'], hollowBad: ['Perete în jurul cavității mai subțire de 2 mm', o => `Cel mai subțire loc ≈ ${fmt(o.m, 1)} mm. HP recomandă pentru piesele goale un perete de cel puțin 2 mm.`],
     chkNote: 'Verificarea este aproximativă. Inginerii Makerly verifică fiecare fișier înainte de imprimare.',
@@ -596,7 +596,7 @@ const T = {
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți.'],
     wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. Pe model aceste zone sunt colorate cu roșu. Peretele minim este 0,5 mm.`],
-    wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
+    wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare sau prea complex pentru verificare în browser.'],
     sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. Pe model sunt marcate cu galben: linii de-a lungul muchiilor, vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
     cavOk: ['Fără cavități închise'], cavBad: ['Cavitate închisă în interior', () => 'Pulberea nu poate ieși. Adăugați cel puțin două orificii de evacuare, Ø 5–7 mm.'],
     cavNa: ['Cavități neverificate', () => 'Mai întâi trebuie închise găurile din suprafață.'],
@@ -727,8 +727,10 @@ function parseSTL(buf) {
   const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; const out = []; let m;
   while ((m = re.exec(text))) out.push(+m[1], +m[2], +m[3]);
   // binary STL whose triangle count field is wrong (0, or trailing bytes after the data): read as many triangles as fit
-  const nb = Math.floor((buf.byteLength - 84) / 50);
-  if (!out.length && nb > 0) {
+  // a text file (STEP, OBJ…) is not read as binary: its bytes would turn into thousands of random triangles
+  const nb = Math.floor((buf.byteLength - 84) / 50), u8 = new Uint8Array(buf, 84, Math.min(4096, Math.max(0, buf.byteLength - 84)));
+  let txt = 0; for (const c of u8) if (c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127)) txt++;
+  if (!out.length && nb > 0 && txt < u8.length * 0.9) {
     const p = new Float32Array(nb * 9);
     for (let i = 0; i < nb; i++) { const o = 84 + i * 50 + 12; for (let k = 0; k < 9; k++) p[i * 9 + k] = dv.getFloat32(o + k * 4, true); }
     if (p.every(Number.isFinite)) return p;
@@ -828,8 +830,11 @@ function topology(p, ctr, sgn = 1) {
 // With out = true the ray goes outward instead and looks for the solid's surface again: a gap narrower than `lim`.
 // mask (optional): only these triangles are tested.
 // comp (optional, outward mode): body id per triangle; a gap to another body counts below `lim`, a slit inside one body below `lim2`.
+// Each heavy check gets at most CHECK_MS; past it the check gives up (null = «not checked») and the page comes back to life.
+const CHECK_MS = 10000, late = end => performance.now() > end;
 function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = lim) {
   const n = p.length / 9; if (n > 2e6) return null;
+  const end = performance.now() + CHECK_MS;
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
   const cs = Math.max(lim * 4, Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 128);
@@ -837,6 +842,7 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
   const ci = (x, a) => Math.min(N[a] - 1, Math.max(0, Math.floor((x - lo[a]) / cs)));
   const cells = new Map(), nrm = new Float32Array(n * 3), ar = new Float32Array(n);
   for (let t = 0; t < n; t++) {
+    if (!(t & 255) && late(end)) return null;
     const i = t * 9;
     const ux = p[i+3]-p[i], uy = p[i+4]-p[i+1], uz = p[i+5]-p[i+2], wx = p[i+6]-p[i], wy = p[i+7]-p[i+1], wz = p[i+8]-p[i+2];
     const nx = uy*wz - uz*wy, ny = uz*wx - ux*wz, nz = ux*wy - uy*wx, L = Math.hypot(nx, ny, nz);
@@ -848,6 +854,7 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
   }
   const tris = [], trisX = [], dist = [], distX = []; let area = 0, total = 0, areaX = 0;
   for (let t = 0; t < n; t++) {
+    if (!(t & 63) && late(end)) return null;
     if (!ar[t] || (mask && !mask[t])) continue; total += ar[t];
     const sd = out ? 1 : -1, i = t * 9, dx = sd * nrm[t*3], dy = sd * nrm[t*3+1], dz = sd * nrm[t*3+2];
     const ox = (p[i] + p[i+3] + p[i+6]) / 3, oy = (p[i+1] + p[i+4] + p[i+7]) / 3, oz = (p[i+2] + p[i+5] + p[i+8]) / 3;
@@ -889,6 +896,7 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
 // are tested against all other triangles; an odd number of crossings means the point is inside another body's material.
 function overlapBodies(p, tc, sgn, roots) {
   const n = p.length / 9; if (roots.size < 2) return 0; if (n > 6e5 || roots.size > 40) return null;   // null: too big to check
+  const end = performance.now() + CHECK_MS;
   const byRoot = new Map();
   for (let t = 0; t < n; t++) { const r = tc[t]; if (!roots.has(r)) continue; const a = byRoot.get(r); if (a) a.push(t); else byRoot.set(r, [t]); }
   const yz = new Float32Array(n * 5);   // per triangle: ymin ymax zmin zmax xmax
@@ -899,6 +907,7 @@ function overlapBodies(p, tc, sgn, roots) {
   for (const [r, arr] of byRoot) {
     const step = Math.max(1, Math.floor(arr.length / per));
     for (let k = 0; k < arr.length && !hit.has(r); k += step) {
+      if (late(end)) return null;
       const t = arr[k], i = t * 9;
       const ux = p[i+3]-p[i], uy = p[i+4]-p[i+1], uz = p[i+5]-p[i+2], wx = p[i+6]-p[i], wy = p[i+7]-p[i+1], wz = p[i+8]-p[i+2];
       let nx = uy*wz - uz*wy, ny = uz*wx - ux*wz, nz = ux*wy - uy*wx; const L = Math.hypot(nx, ny, nz); if (!L) continue;
