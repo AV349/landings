@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Makerly · STL calculator HP MJF</title>
 <meta name="description" content="Makerly STL calculator: part dimensions, weight in PA12, PA12 W or TPU and a check against HP and Makerly design rules before printing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,7 +163,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .hp.ok .hp-t{color:var(--good)}
 .hp ul{margin:var(--space-3) 0 0;padding-left:20px;font-size:14px;line-height:1.45}
 .hp ul li{margin:4px 0}
-.hp-step{margin:var(--space-3) 0 0;font-size:14px;line-height:1.45}
+.hp-step{margin:0;font-size:14px;line-height:1.45}
 .hp-step a{color:inherit}
 .note{font-size:12px;color:var(--ink-muted);margin:var(--space-3) 0 0;line-height:1.5}
 
@@ -358,8 +358,8 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <div class="card hp" id="hpCard" hidden>
       <div class="hp-head"><span class="hp-ic" id="hpIc" aria-hidden="true"></span><div><b class="hp-t" id="hpTitle"></b><small class="hp-s" data-i18n="hpSub"></small></div></div>
       <ul id="hpList"></ul>
-      <p class="hp-step" id="hpStep" hidden></p>
     </div>
+    <div class="card step-card" id="stepCard" hidden><p class="hp-step" id="hpStep"></p></div>
     <div class="card">
       <h2 data-i18n="dimsTitle"></h2>
       <div class="dims">
@@ -460,7 +460,7 @@ const T = {
     warnOpen: 'У поверхні моделі є дірки (сітка не замкнута). Об’єм і вага можуть бути обчислені неточно. Збережіть STL заново зі своєї CAD-програми або виправте сітку.',
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', errStep: 'Не вдалося прочитати файл STEP.', errStepLib: 'Не вдалося завантажити конвертер STEP.', errStepEmpty: 'У файлі STEP немає твердотільної геометрії.', err: 'Помилка: ',
     chkTitle: 'Що перевірили', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
-    hpOk: 'Файл пройшов перевірку', hpBad: 'Файл не пройшов перевірку', hpNa: 'Не все вдалося перевірити', hpSub: 'HP Design Recommendations + вимоги Makerly', hpStep: 'Файл STEP конвертовано в STL. Завантажити STL можна <a href="#" data-step>нижче</a>.',
+    hpOk: 'Файл пройшов перевірку', hpBad: 'Файл не пройшов перевірку', hpNa: 'Не все вдалося перевірити', hpSub: 'HP Design Recommendations', hpStep: 'Файл STEP конвертовано в STL. Завантажити STL можна <a href="#" data-step>нижче</a>.',
     hpR: {meshBad: () => 'у поверхні є дірки', meshErr: () => 'сітка має помилки (накладені трикутники)', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
@@ -522,7 +522,7 @@ const T = {
     warnOpen: 'The model surface has holes (the mesh is not closed). Volume and weight may be inaccurate. Save the STL again from your CAD program or repair the mesh.',
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', errStep: 'Could not read the STEP file.', errStepLib: 'Could not load the STEP converter.', errStepEmpty: 'The STEP file has no solid geometry.', err: 'Error: ',
     chkTitle: 'What was checked', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
-    hpOk: 'File passed the check', hpBad: 'File failed the check', hpNa: 'Not everything could be checked', hpSub: 'HP Design Recommendations + Makerly requirements', hpStep: 'The STEP file was converted to STL. You can download the STL <a href="#" data-step>below</a>.',
+    hpOk: 'File passed the check', hpBad: 'File failed the check', hpNa: 'Not everything could be checked', hpSub: 'HP Design Recommendations', hpStep: 'The STEP file was converted to STL. You can download the STL <a href="#" data-step>below</a>.',
     hpR: {meshBad: () => 'the surface has holes', meshErr: () => 'the mesh has errors (overlapping triangles)', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
@@ -584,7 +584,7 @@ const T = {
     warnOpen: 'Suprafața modelului are găuri (mesh-ul nu este închis). Volumul și greutatea pot fi imprecise. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.',
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', errStep: 'Fișierul STEP nu a putut fi citit.', errStepLib: 'Convertorul STEP nu a putut fi încărcat.', errStepEmpty: 'Fișierul STEP nu conține geometrie solidă.', err: 'Eroare: ',
     chkTitle: 'Ce am verificat', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
-    hpOk: 'Fișierul a trecut verificarea', hpBad: 'Fișierul nu a trecut verificarea', hpNa: 'Nu s-a putut verifica totul', hpSub: 'HP Design Recommendations + cerințele Makerly', hpStep: 'Fișierul STEP a fost convertit în STL. STL-ul se poate descărca <a href="#" data-step>mai jos</a>.',
+    hpOk: 'Fișierul a trecut verificarea', hpBad: 'Fișierul nu a trecut verificarea', hpNa: 'Nu s-a putut verifica totul', hpSub: 'HP Design Recommendations', hpStep: 'Fișierul STEP a fost convertit în STL. STL-ul se poate descărca <a href="#" data-step>mai jos</a>.',
     hpR: {meshBad: () => 'suprafața are găuri', meshErr: () => 'mesh-ul are erori (triunghiuri suprapuse)', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
@@ -1217,7 +1217,7 @@ function renderChecks() {
   $('hpTitle').textContent = t(st === 'ok' ? 'hpOk' : st === 'bad' ? 'hpBad' : 'hpNa');
   $('hpList').innerHTML = bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
   $('hpList').hidden = st === 'ok';
-  const stp = raw.entry && raw.entry.step; $('hpStep').hidden = !stp; if (stp) $('hpStep').innerHTML = t('hpStep');
+  const stp = raw.entry && raw.entry.step; $('stepCard').hidden = !stp; if (stp) $('hpStep').innerHTML = t('hpStep');
   $('hpCard').hidden = false;
 }
 function hpState(c) {
@@ -1397,7 +1397,7 @@ $('resetBtn').addEventListener('click', () => {
 function newCalc() {
   list = []; raw = null; res = null; seq++; mat = 'PA12';
   clear(partView);
-  ['overlay', 'hint', 'hpCard', 'chkCard', 'filesCard', 'filesErr', 'oversize'].forEach(id => { $(id).hidden = true; });
+  ['overlay', 'hint', 'hpCard', 'stepCard', 'chkCard', 'filesCard', 'filesErr', 'oversize'].forEach(id => { $(id).hidden = true; });
   $('empty').hidden = false;
   const es = document.querySelector('#empty small'); es.textContent = t('emptySub'); es.style.color = '';
   ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris'].forEach(id => { $(id).textContent = '—'; });
