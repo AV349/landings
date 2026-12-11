@@ -202,6 +202,9 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .ftab .hp-y{color:var(--good);font-weight:600}
 .ftab .hp-n{color:var(--accent-text);font-weight:600}
 .ftab .hp-q{color:var(--ink-muted);font-weight:600}
+/* critical file: weight or printing is blocked; the red bar on the left stays the mark of the open file */
+.ftab tbody tr.crit td{background:rgba(221,11,47,.08)}
+.ftab tbody tr.crit .fn,.ftab .hp-c,.ftab .crit-w{color:var(--accent-text);font-weight:600}
 .ftab .x{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);cursor:pointer;padding:0;border-radius:6px}
 .ftab .x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ftab .x:hover{color:var(--accent-text);border-color:var(--red)}
@@ -371,6 +374,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
       <div class="mats" role="group" id="mats" data-i18n-aria="material"></div>
       <div class="label" data-i18n="weight"></div>
       <div class="big"><b id="mass">—</b><span class="unit" data-i18n="g"></span></div>
+      <p class="warnline" id="massWarn" hidden><span aria-hidden="true">⚠</span> <span data-i18n="warnOpen"></span></p>
       <div class="rows">
         <div class="row"><span data-i18n="vol"></span><span id="vol">—</span></div>
         <div class="row"><span data-i18n="area"></span><span id="area">—</span></div>
@@ -445,6 +449,14 @@ const fixWhat = {
 };
 const T = {
   uk: {
+    hole: {head: 'у поверхні є дірки: ',
+      gap: g => (g.wide ? `не вистачає смуги поверхні вздовж усього контуру деталі (≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} мм)` : `не вистачає ділянки поверхні ≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} мм`) + (g.more ? ` і ще ${g.more} ${plUk(g.more, 'менша ділянка', 'менші ділянки', 'менших ділянок')}` : ''),
+      loose: l => l.n === 1 ? `окремий фрагмент ≈ ${holeRng(l)} мм не з’єднаний з деталлю і сам не замкнутий` : `${l.n} ${plUk(l.n, 'окремий фрагмент', 'окремі фрагменти', 'окремих фрагментів')} (${holeRng(l)} мм) не з’єднані з деталлю і самі не замкнуті`,
+      small: o => `${o.n} ${plUk(o.n, 'дрібна дірка', 'дрібні дірки', 'дрібних дірок')} до ${fmt(o.max, 1)} мм`,
+      why: h => h.gap.wide ? 'Модель недобудована в CAD-програмі або її поверхні не зшиті в одне тіло, тому об’єм, вага і ціна розраховуються неправильно.' : 'Через це об’єм, вага і ціна розраховуються неправильно.',
+      fix: 'Що зробити: у CAD-програмі перевірте, що деталь — одне суцільне тверде тіло (Solid), а не набір поверхонь; добудуйте відсутні ділянки або зшийте поверхні (Knit / Sew), видаліть зайві фрагменти і збережіть STL заново.',
+      fixLoose: 'Що зробити: у CAD-програмі приєднайте ці фрагменти до деталі або видаліть їх, якщо вони зайві, і збережіть STL заново.',
+      smallNote: 'Такі дірки зазвичай закриваються автоматично; об’єм і вага можуть бути трохи неточними.'},
     title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і перевірка файлу перед друком',
     open: 'Відкрити STL або STEP', langAria: 'Мова', wire: 'Wireframe',
     hint: 'Перетягніть .stl або .step у вікно або натисніть «Відкрити STL або STEP». Обертання — миша або палець, масштаб — колесо або щипок, зсув — права кнопка, Shift + миша або два пальці.',
@@ -457,12 +469,12 @@ const T = {
     mm: 'мм', g: 'г', cm3: 'см³', cm2: 'см²', gcm3: 'г/см³', sample: 'приклад',
     closed: 'замкнута', notChecked: 'не перевірялась', openEdges: n => 'є дірки',
     noFit: 'не вміщується', noFitBig: 'Не вміщується в камеру', warnBig: 'Деталь більша за камеру 380 × 284 × 380 мм у будь-якій орієнтації по осях — її потрібно ділити на частини.',
-    warnOpen: 'У поверхні моделі є дірки (сітка не замкнута). Об’єм і вага можуть бути обчислені неточно. Збережіть STL заново зі своєї CAD-програми або виправте сітку.',
+    warnOpen: 'Вагу та об’єм не можна розрахувати: у поверхні моделі є дірки. Що саме не так — у перевірці файлу нижче.',
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', errStep: 'Не вдалося прочитати файл STEP.', errStepLib: 'Не вдалося завантажити конвертер STEP.', errStepEmpty: 'У файлі STEP немає твердотільної геометрії.', err: 'Помилка: ',
     chkTitle: 'Що перевірили', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
     hpOk: 'Файл пройшов перевірку', hpBad: 'Файл не пройшов перевірку', hpNa: 'Не все вдалося перевірити', hpSub: 'HP Design Recommendations', hpStep: 'Файл STEP конвертовано в STL. Завантажити STL можна <a href="#" data-step>нижче</a>.',
     hpStepN: n => `У вашому STEP ${n} ${plUk(n, 'деталь', 'деталі', 'деталей')}, тому ми конвертували їх в окремі STL. ZIP з усіма моделями можна завантажити <a href="#" data-step>нижче</a>.`,
-    hpR: {meshBad: () => 'у поверхні є дірки', meshErr: () => 'сітка має помилки (накладені трикутники)', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
+    hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'у поверхні є дірки', meshErr: () => 'сітка має помилки (накладені трикутники)', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
       aspect: o => `довга тонка деталь, ${fmt(o.r, 0)} : 1 — більше 10 : 1, можливе викривлення`, cavBad: () => 'закрита порожнина без отворів для порошку',
       hollowBad: o => `стінка навколо порожнини тонша 2 мм (≈ ${fmt(o.m, 1)} мм)`,
       meshNa: () => 'поверхню не перевірено', wallNa: () => 'стінки не перевірено', gapNa: () => 'зазори не перевірено', overlapNa: () => 'перетин тіл не перевірено', cavNa: () => 'порожнини не перевірено', sharp: o => `гострі кромки менше 10° (≈ ${fmt(o.l, 0)} мм)`, fitBad: () => 'не вміщується в камеру', flat: o => `плоска тонка деталь ${fmt(o.m, 1)} мм, може деформуватися`, overlap: () => 'тіла перетинаються — об’єднайте в одну оболонку', shells: o => `у файлі ${o.n} ${(o.n < 5 ? 'окремі деталі' : 'окремих деталей')} — кожну окремим файлом`, thinBig: o => `велика тонкостінна деталь (стінка ≈ ${fmt(o.t, 1)} мм), може деформуватися`},
@@ -478,7 +490,7 @@ const T = {
     split: [o => `Деталь ${o.k} з ${o.n} із файлу «${escH(o.src)}»`, o => `У файлі було ${o.n} ${plUk(o.n, 'окрема деталь', 'окремі деталі', 'окремих деталей')}. Калькулятор розділив його: кожна деталь перевіряється й рахується окремо.`],
     meshFixed: ['Сітку виправлено автоматично', o => cap(fixWhat.uk(o)) + (o.holes ? ' латками по їхньому краю.' : '. Форма і розміри деталі не змінилися.')],
     rFixed: o => `Сітку виправлено автоматично в калькуляторі: ${fixWhat.uk(o)}.`,
-    meshOk: ['Поверхня замкнута'], meshMinor: ['Дрібна помилка сітки', o => `${fmtInt(o.n)} ${plUk(o.n, 'ребро', 'ребра', 'ребер')} в одному місці (до ${fmt(o.e, 1)} мм) ${o.n === 1 ? 'належить' : 'належать'} більш ніж двом граням. На друк це не впливає.`], meshErr: ['Сітка моделі має помилки', () => 'Трикутники поверхні накладаються один на одний або утворюють дрібні окремі оболонки. Програми підготовки до друку вважають таку модель пошкодженою, тому її не можна відправити в друк. Ці місця позначені червоним на моделі. Збережіть STL заново зі своєї CAD-програми або виправте сітку.'], meshBad: ['У поверхні є дірки', o => `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними. Збережіть STL заново зі своєї CAD-програми або виправте сітку.`],
+    meshOk: ['Поверхня замкнута'], meshMinor: ['Дрібна помилка сітки', o => `${fmtInt(o.n)} ${plUk(o.n, 'ребро', 'ребра', 'ребер')} в одному місці (до ${fmt(o.e, 1)} мм) ${o.n === 1 ? 'належить' : 'належать'} більш ніж двом граням. На друк це не впливає.`], meshErr: ['Сітка моделі має помилки', () => 'Трикутники поверхні накладаються один на одний або утворюють дрібні окремі оболонки. Програми підготовки до друку вважають таку модель пошкодженою, тому її не можна відправити в друк. Ці місця позначені червоним на моделі. Збережіть STL заново зі своєї CAD-програми або виправте сітку.'], meshBad: ['У поверхні є дірки', o => o.h ? holeDesc(o.h) : `${fmtInt(o.n)} незамкнутих ребер. Об’єм і вага можуть бути неточними. Збережіть STL заново зі своєї CAD-програми або виправте сітку.`],
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     fitOk: ['Вміщується в камеру'], fitBad: ['Не вміщується в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм.'],
     wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На моделі такі ділянки зафарбовані червоним. Мінімальна товщина — 0,5 мм.`],
@@ -494,7 +506,8 @@ const T = {
     whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити пошту',
     filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'File Check', total: 'Разом',
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
-    yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
+    yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => `✓ ${a} з ${n}`, critN: n => `⚠ ${n} ${plUk(n, 'критичний', 'критичні', 'критичних')}`,
+    critR: {holes: 'вагу не можна розрахувати: у поверхні дірки', fit: 'не вміщується в камеру', mesh: 'сітка має помилки, файл не можна відправити в друк'}, failed: 'Не вдалося відкрити: ', addMore: 'Додати файли',
     help: 'Шпаргалка', video: 'Відеогайд',
     repBtn: 'PDF-звіт', repTitle: 'Звіт перевірки файлів', repPrint: 'Зберегти PDF', repClose: 'До калькулятора', repLang: 'Мова звіту', repBusy: 'Готую звіт…',
     repFrame: 'Тут друк вимкнено. Зберегти PDF можна на сторінці калькулятора: av349.github.io/landings/stl-calc',
@@ -508,6 +521,14 @@ const T = {
     emptyTitle: 'Перетягніть сюди один або кілька файлів STL або STEP', emptySub: 'Покажемо габарити, вагу і перевіримо файл за вимогами до друку на HP MJF.'
   },
   en: {
+    hole: {head: 'the surface has holes: ',
+      gap: g => (g.wide ? `a strip of surface is missing along the whole outline of the part (≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} mm)` : `a piece of surface ≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} mm is missing`) + (g.more ? ` and ${g.more} smaller ${g.more === 1 ? 'one' : 'ones'}` : ''),
+      loose: l => l.n === 1 ? `a separate fragment ≈ ${holeRng(l)} mm is not joined to the part and is not closed itself` : `${l.n} separate fragments (${holeRng(l)} mm) are not joined to the part and are not closed themselves`,
+      small: o => `${o.n} small ${o.n === 1 ? 'hole' : 'holes'} up to ${fmt(o.max, 1)} mm`,
+      why: h => h.gap.wide ? 'The model is unfinished in the CAD program or its surfaces are not knit into one body, so volume, weight and price cannot be calculated correctly.' : 'Because of this, volume, weight and price cannot be calculated correctly.',
+      fix: 'What to do: in your CAD program check that the part is one solid body (Solid), not a set of surfaces; complete the missing areas or knit the surfaces (Knit / Sew), delete stray fragments and save the STL again.',
+      fixLoose: 'What to do: in your CAD program join these fragments to the part or delete them if they are not needed, and save the STL again.',
+      smallNote: 'Such holes are usually closed automatically; volume and weight may be slightly inaccurate.'},
     title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and a file check before printing',
     open: 'Open STL or STEP', langAria: 'Language', wire: 'Wireframe',
     hint: 'Drop an .stl or .step here or press Open STL or STEP. Rotate with the mouse or a finger, zoom with the wheel or a pinch, pan with the right button, Shift + drag or two fingers.',
@@ -520,12 +541,12 @@ const T = {
     mm: 'mm', g: 'g', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', sample: 'sample',
     closed: 'closed', notChecked: 'not checked', openEdges: n => 'has holes',
     noFit: 'does not fit', noFitBig: 'Does not fit the build chamber', warnBig: 'The part is larger than the 380 × 284 × 380 mm chamber in every axis-aligned orientation and has to be split.',
-    warnOpen: 'The model surface has holes (the mesh is not closed). Volume and weight may be inaccurate. Save the STL again from your CAD program or repair the mesh.',
+    warnOpen: 'Weight and volume cannot be calculated: the model surface has holes. What exactly is wrong is shown in the file check below.',
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', errStep: 'Could not read the STEP file.', errStepLib: 'Could not load the STEP converter.', errStepEmpty: 'The STEP file has no solid geometry.', err: 'Error: ',
     chkTitle: 'What was checked', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
     hpOk: 'File passed the check', hpBad: 'File failed the check', hpNa: 'Not everything could be checked', hpSub: 'HP Design Recommendations', hpStep: 'The STEP file was converted to STL. You can download the STL <a href="#" data-step>below</a>.',
     hpStepN: n => `Your STEP file has ${n} parts, so we converted them into separate STL files. You can download a ZIP with all models <a href="#" data-step>below</a>.`,
-    hpR: {meshBad: () => 'the surface has holes', meshErr: () => 'the mesh has errors (overlapping triangles)', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
+    hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'the surface has holes', meshErr: () => 'the mesh has errors (overlapping triangles)', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `long thin part, ${fmt(o.r, 0)} : 1 — over 10 : 1, may warp`, cavBad: () => 'enclosed cavity with no powder-removal holes',
       hollowBad: o => `wall around the cavity thinner than 2 mm (≈ ${fmt(o.m, 1)} mm)`,
       meshNa: () => 'surface not checked', wallNa: () => 'walls not checked', gapNa: () => 'gaps not checked', overlapNa: () => 'overlapping bodies not checked', cavNa: () => 'cavities not checked', sharp: o => `sharp edges under 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'does not fit the build chamber', flat: o => `flat thin part, ${fmt(o.m, 1)} mm, may warp`, overlap: () => 'bodies overlap — merge them into one shell', shells: o => `the file has ${o.n} separate parts — one file per part`, thinBig: o => `large thin-walled part (wall ≈ ${fmt(o.t, 1)} mm), may warp`},
@@ -541,7 +562,7 @@ const T = {
     split: [o => `Part ${o.k} of ${o.n} from “${escH(o.src)}”`, o => `The file had ${o.n} separate parts. The calculator split it: each part is checked and priced separately.`],
     meshFixed: ['Mesh repaired automatically', o => cap(fixWhat.en(o)) + (o.holes ? ' with patches along their edges.' : '. The shape and size of the part did not change.')],
     rFixed: o => `The mesh was repaired automatically in the calculator: ${fixWhat.en(o)}.`,
-    meshOk: ['Surface is closed'], meshMinor: ['Minor mesh error', o => `${fmtInt(o.n)} ${o.n === 1 ? 'edge' : 'edges'} in one spot (within ${fmt(o.e, 1)} mm) ${o.n === 1 ? 'belongs' : 'belong'} to more than two faces. This does not affect printing.`], meshErr: ['The model mesh has errors', () => 'Surface triangles overlap each other or form tiny separate shells. Print preparation software treats such a model as damaged, so it cannot be sent to print. These spots are marked red on the model. Save the STL again from your CAD program or repair the mesh.'], meshBad: ['Surface has holes', o => `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate. Save the STL again from your CAD program or repair the mesh.`],
+    meshOk: ['Surface is closed'], meshMinor: ['Minor mesh error', o => `${fmtInt(o.n)} ${o.n === 1 ? 'edge' : 'edges'} in one spot (within ${fmt(o.e, 1)} mm) ${o.n === 1 ? 'belongs' : 'belong'} to more than two faces. This does not affect printing.`], meshErr: ['The model mesh has errors', () => 'Surface triangles overlap each other or form tiny separate shells. Print preparation software treats such a model as damaged, so it cannot be sent to print. These spots are marked red on the model. Save the STL again from your CAD program or repair the mesh.'], meshBad: ['Surface has holes', o => o.h ? holeDesc(o.h) : `${fmtInt(o.n)} open edges. Volume and weight may be inaccurate. Save the STL again from your CAD program or repair the mesh.`],
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
     fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls.'],
     wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the model these areas are painted red. Minimum wall is 0.5 mm.`],
@@ -557,7 +578,8 @@ const T = {
     whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change email',
     filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
-    yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, failed: 'Could not open: ', addMore: 'Add files',
+    yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => `✓ ${a} of ${n}`, critN: n => `⚠ ${n} critical`,
+    critR: {holes: 'weight cannot be calculated: the surface has holes', fit: 'does not fit the build chamber', mesh: 'the mesh has errors, the file cannot be sent to print'}, failed: 'Could not open: ', addMore: 'Add files',
     help: 'Cheat sheet', video: 'Video guide',
     repBtn: 'PDF report', repTitle: 'File check report', repPrint: 'Save PDF', repClose: 'Back to the calculator', repLang: 'Report language', repBusy: 'Preparing the report…',
     repFrame: 'Printing is off here. Save the PDF from the calculator page: av349.github.io/landings/stl-calc',
@@ -571,6 +593,14 @@ const T = {
     emptyTitle: 'Drop one or more STL or STEP files here', emptySub: 'You will see the dimensions and the weight, and the file is checked against the HP MJF printing requirements.'
   },
   ro: {
+    hole: {head: 'suprafața are găuri: ',
+      gap: g => (g.wide ? `lipsește o fâșie de suprafață de-a lungul întregului contur al piesei (≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} mm)` : `lipsește o porțiune de suprafață ≈ ${fmt(g.a, 0)} × ${fmt(g.b, 0)} mm`) + (g.more ? (g.more === 1 ? ' și încă una mai mică' : ` și încă ${g.more} mai mici`) : ''),
+      loose: l => l.n === 1 ? `un fragment separat ≈ ${holeRng(l)} mm nu este unit cu piesa și nu este închis` : `${l.n} ${l.n >= 20 ? 'de fragmente separate' : 'fragmente separate'} (${holeRng(l)} mm) nu sunt unite cu piesa și nu sunt închise`,
+      small: o => o.n === 1 ? `o gaură mică de până la ${fmt(o.max, 1)} mm` : `${o.n} ${o.n >= 20 ? 'de găuri mici' : 'găuri mici'} de până la ${fmt(o.max, 1)} mm`,
+      why: h => h.gap.wide ? 'Modelul nu este finalizat în programul CAD sau suprafețele lui nu sunt cusute într-un singur corp, de aceea volumul, greutatea și prețul nu pot fi calculate corect.' : 'Din această cauză volumul, greutatea și prețul nu pot fi calculate corect.',
+      fix: 'Ce trebuie făcut: în programul CAD verificați că piesa este un singur corp solid (Solid), nu un set de suprafețe; completați zonele lipsă sau coaseți suprafețele (Knit / Sew), ștergeți fragmentele inutile și salvați din nou STL-ul.',
+      fixLoose: 'Ce trebuie făcut: în programul CAD uniți aceste fragmente cu piesa sau ștergeți-le dacă nu sunt necesare și salvați din nou STL-ul.',
+      smallNote: 'Astfel de găuri se închid de obicei automat; volumul și greutatea pot fi ușor imprecise.'},
     title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și verificarea fișierului înainte de imprimare',
     open: 'Deschide STL sau STEP', langAria: 'Limbă', wire: 'Wireframe',
     hint: 'Trageți un fișier .stl sau .step aici sau apăsați „Deschide STL sau STEP”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire, deplasați cu butonul drept, Shift + mouse sau două degete.',
@@ -583,12 +613,12 @@ const T = {
     mm: 'mm', g: 'g', cm3: 'cm³', cm2: 'cm²', gcm3: 'g/cm³', sample: 'exemplu',
     closed: 'închis', notChecked: 'neverificat', openEdges: n => 'are găuri',
     noFit: 'nu încape', noFitBig: 'Nu încape în cameră', warnBig: 'Piesa este mai mare decât camera de 380 × 284 × 380 mm în orice orientare pe axe și trebuie împărțită.',
-    warnOpen: 'Suprafața modelului are găuri (mesh-ul nu este închis). Volumul și greutatea pot fi imprecise. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.',
+    warnOpen: 'Greutatea și volumul nu pot fi calculate: suprafața modelului are găuri. Ce anume nu este în regulă se vede în verificarea fișierului de mai jos.',
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', errStep: 'Fișierul STEP nu a putut fi citit.', errStepLib: 'Convertorul STEP nu a putut fi încărcat.', errStepEmpty: 'Fișierul STEP nu conține geometrie solidă.', err: 'Eroare: ',
     chkTitle: 'Ce am verificat', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
     hpOk: 'Fișierul a trecut verificarea', hpBad: 'Fișierul nu a trecut verificarea', hpNa: 'Nu s-a putut verifica totul', hpSub: 'HP Design Recommendations', hpStep: 'Fișierul STEP a fost convertit în STL. STL-ul se poate descărca <a href="#" data-step>mai jos</a>.',
     hpStepN: n => `Fișierul dvs. STEP conține ${plRo(n, 'o piesă', 'piese').replace(/^(de )?piese$/, m => n + ' ' + m)}, așa că le-am convertit în fișiere STL separate. Arhiva ZIP cu toate modelele se poate descărca <a href="#" data-step>mai jos</a>.`,
-    hpR: {meshBad: () => 'suprafața are găuri', meshErr: () => 'mesh-ul are erori (triunghiuri suprapuse)', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
+    hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'suprafața are găuri', meshErr: () => 'mesh-ul are erori (triunghiuri suprapuse)', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
       aspect: o => `piesă lungă și subțire, ${fmt(o.r, 0)} : 1 — peste 10 : 1, se poate deforma`, cavBad: () => 'cavitate închisă fără orificii de evacuare a pulberii',
       hollowBad: o => `perete în jurul cavității mai subțire de 2 mm (≈ ${fmt(o.m, 1)} mm)`,
       meshNa: () => 'suprafața neverificată', wallNa: () => 'pereții neverificați', gapNa: () => 'spațiile neverificate', overlapNa: () => 'intersecția corpurilor neverificată', cavNa: () => 'cavitățile neverificate', sharp: o => `muchii ascuțite sub 10° (≈ ${fmt(o.l, 0)} mm)`, fitBad: () => 'nu încape în cameră', flat: o => `piesă plată și subțire, ${fmt(o.m, 1)} mm, se poate deforma`, overlap: () => 'corpurile se suprapun — uniți-le într-o carcasă', shells: o => `fișierul conține ${o.n} ${(o.n >= 20 ? 'de piese separate' : 'piese separate')} — câte un fișier pentru fiecare`, thinBig: o => `piesă mare cu pereți subțiri (perete ≈ ${fmt(o.t, 1)} mm), se poate deforma`},
@@ -604,7 +634,7 @@ const T = {
     split: [o => `Piesa ${o.k} din ${o.n} din fișierul «${escH(o.src)}»`, o => `Fișierul conținea ${plRo(o.n, 'o piesă separată', 'piese separate').replace(/^/, o.n + ' ')}. Calculatorul l-a împărțit: fiecare piesă este verificată și calculată separat.`],
     meshFixed: ['Mesh-ul a fost reparat automat', o => cap(fixWhat.ro(o)) + (o.holes ? ' cu petice de-a lungul marginilor.' : '. Forma și dimensiunile piesei nu s-au schimbat.')],
     rFixed: o => `Mesh-ul a fost reparat automat în calculator: ${fixWhat.ro(o)}.`,
-    meshOk: ['Suprafața este închisă'], meshMinor: ['Eroare minoră a mesh-ului', o => (o.n === 1 ? 'O muchie' : `${fmtInt(o.n)} ${plRo(o.n, '', 'muchii')}`) + ` dintr-un singur loc (până la ${fmt(o.e, 1)} mm) ${o.n === 1 ? 'aparține' : 'aparțin'} mai multor de două fețe. Acest lucru nu afectează imprimarea.`], meshErr: ['Mesh-ul modelului are erori', () => 'Triunghiurile suprafeței se suprapun sau formează învelișuri separate foarte mici. Programele de pregătire a imprimării consideră un astfel de model deteriorat, așa că nu poate fi trimis la imprimare. Aceste zone sunt marcate cu roșu pe model. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.'], meshBad: ['Suprafața are găuri', o => `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.`],
+    meshOk: ['Suprafața este închisă'], meshMinor: ['Eroare minoră a mesh-ului', o => (o.n === 1 ? 'O muchie' : `${fmtInt(o.n)} ${plRo(o.n, '', 'muchii')}`) + ` dintr-un singur loc (până la ${fmt(o.e, 1)} mm) ${o.n === 1 ? 'aparține' : 'aparțin'} mai multor de două fețe. Acest lucru nu afectează imprimarea.`], meshErr: ['Mesh-ul modelului are erori', () => 'Triunghiurile suprafeței se suprapun sau formează învelișuri separate foarte mici. Programele de pregătire a imprimării consideră un astfel de model deteriorat, așa că nu poate fi trimis la imprimare. Aceste zone sunt marcate cu roșu pe model. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.'], meshBad: ['Suprafața are găuri', o => o.h ? holeDesc(o.h) : `${fmtInt(o.n)} muchii deschise. Volumul și greutatea pot fi imprecise. Salvați din nou STL-ul din programul CAD sau reparați mesh-ul.`],
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți.'],
     wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. Pe model aceste zone sunt colorate cu roșu. Peretele minim este 0,5 mm.`],
@@ -620,7 +650,8 @@ const T = {
     whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă e-mailul',
     filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
-    yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
+    yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => `✓ ${a} din ${n}`, critN: n => `⚠ ${n} ${n === 1 ? 'critic' : n >= 20 ? 'de critice' : 'critice'}`,
+    critR: {holes: 'greutatea nu poate fi calculată: suprafața are găuri', fit: 'nu încape în camera de imprimare', mesh: 'mesh-ul are erori, fișierul nu poate fi trimis la imprimare'}, failed: 'Nu s-a putut deschide: ', addMore: 'Adaugă fișiere',
     help: 'Fișă rapidă', video: 'Ghid video',
     repBtn: 'Raport PDF', repTitle: 'Raport de verificare a fișierelor', repPrint: 'Salvează PDF', repClose: 'Înapoi la calculator', repLang: 'Limba raportului', repBusy: 'Pregătesc raportul…',
     repFrame: 'Imprimarea este dezactivată aici. Salvați PDF-ul din pagina calculatorului: av349.github.io/landings/stl-calc',
@@ -642,6 +673,17 @@ let lang = (() => {
   return n === 'ro' ? 'ro' : (n === 'uk' || n === 'ru') ? 'uk' : 'en';
 })();
 const t = k => T[lang][k] ?? T.en[k] ?? k;
+// an open mesh in plain words (see holeParts): what is missing, what hangs loose, what is small enough to close itself
+const holeRng = l => fmt(l.min, 1) === fmt(l.max, 1) ? fmt(l.max, 1) : `${fmt(l.min, 1)}–${fmt(l.max, 1)}`;
+const holeBig = h => !!(h.gap.n || h.loose.n);
+const holeBits = h => { const H = t('hole'), b = []; if (h.gap.n) b.push(H.gap(h.gap)); if (h.loose.n) b.push(H.loose(h.loose)); if (h.small.n) b.push(H.small(h.small)); return b; };
+const holeDesc = h => { const H = t('hole'); return cap(holeBits(h).join('; ')) + '. ' + (holeBig(h) ? H.why(h) + ' ' + (h.gap.n ? H.fix : H.fixLoose) : H.smallNote); };
+// report rows: one per kind of hole, each with its own numbered spots
+for (const L of Object.values(T)) Object.assign(L.hpR, {
+  holeGap: o => { const H = t('hole'); return H.gap(o.h.gap) + '. ' + H.why(o.h) + ' ' + H.fix; },
+  holeLoose: o => { const H = t('hole'); return H.loose(o.h.loose) + '. ' + H.fixLoose; },
+  holeSmall: o => { const H = t('hole'); return H.small(o.h.small) + '. ' + H.smallNote; }
+});
 // inside an embedded frame (the claude.ai artifact) window.print is blocked: the report bar says where saving works
 const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
@@ -840,6 +882,64 @@ function topology(p, ctr, sgn = 1) {
     const c = comps.get(r); if (c) { c.vol += v; c.tris++; } else comps.set(r, {vol: v, tris: 1, root: r});
   }
   return {open, nm, nmExt, nmTris, openSeg: new Float32Array(openSeg), sharp: new Float32Array(sharp), sharpLen, tc, comps: [...comps.values()].sort((a, b) => Math.abs(b.vol) - Math.abs(a.vol))};
+}
+
+// Holes of an open mesh, sorted into kinds a person can act on (sizes in mm, d = part size in mm):
+// gap: a missing piece of surface on the main body, wider than 5 mm (wide: it spans most of the part in two axes);
+// small: holes up to 5 mm on the main body; loose: separate shells other than the main body that are open themselves.
+// Vertices are welded exactly as in topology(), so topo.tc (shell of each triangle) matches.
+function holeParts(p, topo, unit, d) {
+  const n = p.length / 9;
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
+  const q = 1e5 / Math.max(hi[0] - lo[0] + hi[1] - lo[1] + hi[2] - lo[2], 1e-9);
+  const ids = new Map(), vid = new Uint32Array(n * 3), vx = [];
+  for (let i = 0; i < n * 3; i++) {
+    const k = Math.round(p[i*3]*q) + ',' + Math.round(p[i*3+1]*q) + ',' + Math.round(p[i*3+2]*q);
+    let id = ids.get(k); if (id === undefined) { id = ids.size; ids.set(k, id); vx.push(p[i*3], p[i*3+1], p[i*3+2]); } vid[i] = id;
+  }
+  const B = ids.size + 1, E = new Map();
+  for (let t = 0; t < n; t++) for (let e = 0; e < 3; e++) {
+    const a = vid[t*3+e], b = vid[t*3+(e+1)%3]; if (a === b) continue;
+    const k = a < b ? a * B + b : b * B + a, v = E.get(k);
+    if (v === undefined) E.set(k, [1, t]); else v[0]++;
+  }
+  // open edges joined into hole outlines by shared vertices
+  const par = new Map(), find = x => { let r = x; while (par.has(r) && par.get(r) !== r) r = par.get(r); par.set(x, r); return r; };
+  const open = [];
+  E.forEach((v, k) => { if (!(v[0] % 2)) return; const a = Math.floor(k / B), b = k - a * B;
+    if (!par.has(a)) par.set(a, a); if (!par.has(b)) par.set(b, b); par.set(find(a), find(b)); open.push([a, b, v[1]]); });
+  const groups = new Map();
+  for (const [a, b, t] of open) {
+    const r = find(a); let g = groups.get(r);
+    if (!g) groups.set(r, g = {lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity], seg: [], shell: topo.tc[t]});
+    for (const v of [a, b]) for (let j = 0; j < 3; j++) { const c = vx[v*3+j]; g.seg.push(c); if (c < g.lo[j]) g.lo[j] = c; if (c > g.hi[j]) g.hi[j] = c; }
+  }
+  let main = topo.comps[0]; for (const c of topo.comps) if (c.tris > main.tris) main = c;
+  const h = {gap: {n: 0, wide: false, wn: 0, more: 0, a: 0, b: 0, seg: []}, small: {n: 0, max: 0, seg: []}, loose: {n: 0, min: Infinity, max: 0, seg: []}};
+  const shells = new Map();   // loose shell → its outline box
+  const big = {wide: [0, 0], part: [0, 0]};   // largest outline among wide and among local gaps
+  for (const g of groups.values()) {
+    const ext = [0, 1, 2].map(j => (g.hi[j] - g.lo[j]) * unit), m = Math.max(...ext);
+    if (g.shell !== main.root) {
+      let s = shells.get(g.shell); if (!s) shells.set(g.shell, s = {lo: [...g.lo], hi: [...g.hi]});
+      for (let j = 0; j < 3; j++) { s.lo[j] = Math.min(s.lo[j], g.lo[j]); s.hi[j] = Math.max(s.hi[j], g.hi[j]); }
+      for (const c of g.seg) h.loose.seg.push(c); continue;
+    }
+    if (m <= 5) { h.small.n++; h.small.max = Math.max(h.small.max, m); for (const c of g.seg) h.small.seg.push(c); continue; }
+    const wide = ext.filter((x, j) => x >= 0.6 * d[j]).length >= 2, s = [...ext].sort((x, y) => y - x);
+    h.gap.n++; for (const c of g.seg) h.gap.seg.push(c); if (wide) { h.gap.wide = true; h.gap.wn++; }
+    const box = wide ? big.wide : big.part; if (s[0] > box[0]) { box[0] = s[0]; box[1] = s[1]; }
+  }
+  for (const s of shells.values()) {
+    const m = Math.max(...[0, 1, 2].map(j => (s.hi[j] - s.lo[j]) * unit));
+    h.loose.n++; h.loose.min = Math.min(h.loose.min, m); h.loose.max = Math.max(h.loose.max, m);
+  }
+  // a missing strip along the outline leaves two outlines (its two edges): count it once
+  h.gap.more = Math.max(0, h.gap.wide ? h.gap.n - h.gap.wn : h.gap.n - 1);
+  [h.gap.a, h.gap.b] = h.gap.wide ? big.wide : big.part;
+  for (const k of ['gap', 'small', 'loose']) h[k].seg = new Float32Array(h[k].seg);
+  return h;
 }
 
 // Wall thickness: from every triangle a ray goes inward; if it leaves the solid within `lim` mm, the wall there is thin.
@@ -1077,7 +1177,7 @@ function splitBodies(p, topo) {
 function runChecks(p, info, d, fileSize) {
   const topo = info.topo, out = [], zones = {};   // zones: problem triangles per check, for the PDF report
   if (!topo) out.push({s: 'warn', id: 'meshNa'});
-  else if (topo.open) out.push({s: 'bad', id: 'meshBad', n: topo.open});
+  else if (topo.open) { let h = null; try { h = holeParts(p, topo, SET.unit, d); } catch (e) { console.error(e); } out.push({s: 'bad', id: 'meshBad', n: topo.open, h}); }
   else out.push({s: 'ok', id: 'meshOk'});
   if (topo) {
     // crumbs: tiny shells next to the main body; with doubled faces they are what Netfabb and Build Manager flag
@@ -1180,7 +1280,7 @@ function logBody() {
   return {
     file: raw.name, lang, material: mat,
     x: r2(res.d[0]), y: r2(res.d[1]), z: r2(res.d[2]), volume: r2(res.volCm3), weight: r2(res.mass),
-    issues: issues.length, issueList: issues.map(it => ISSUE_RU[it.id] || it.id).join('; '),
+    issues: issues.length, issueList: issues.map(it => it.id === 'meshBad' && it.h ? 'дырки: ' + [it.h.gap.n ? (it.h.gap.wide ? 'нет полосы поверхности по контуру' : `не хватает поверхности (${it.h.gap.n})`) : '', it.h.loose.n ? `оторванные фрагменты (${it.h.loose.n})` : '', it.h.small.n ? `мелкие дырки (${it.h.small.n})` : ''].filter(Boolean).join(', ') : ISSUE_RU[it.id] || it.id).join('; '),
     hp: raw.checks ? {ok: 'да', bad: 'нет', na: 'не всё проверено'}[hpState(raw.checks).st] : 'не проверено',
     sizeMb: raw.size != null ? r2(raw.size / 1048576) : '', tris: raw.info.tris, where: location.hostname
   };
@@ -1203,7 +1303,8 @@ async function compute() {
   const en = raw.entry;
   if (en) {
     const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
-    Object.assign(en, {mat, vol: res.volCm3, hp: hs.st, why: hs.bad.concat(hs.na), nofit: !res.fits});
+    const crit = [noWeight(raw.checks) && 'holes', !res.fits && 'fit', raw.checks && raw.checks.items.some(it => it.id === 'meshErr') && 'mesh'].filter(Boolean);
+    Object.assign(en, {mat, vol: res.volCm3, noW: noWeight(raw.checks), crit, hp: hs.st, why: hs.bad.concat(hs.na), nofit: !res.fits});
     if (!en.logged) { en.log = logBody(); logEntry(en); }
     renderList();
   }
@@ -1234,12 +1335,16 @@ function hpState(c) {
   bad.sort((a, b) => (b.id === 'fitBad') - (a.id === 'fitBad'));
   return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
 }
+const noWeight = c => !!(c && c.items.some(it => it.id === 'meshBad' && it.h && holeBig(it.h)));
 const HP_RULES = new Set(['meshBad', 'meshErr', 'wallBad', 'gapBad', 'slitBad', 'sharp', 'fitBad', 'flat', 'overlap', 'shells', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
 function render() {
   const r = res, i = raw.info;
   $('dx').textContent = fmtMm(r.d[0]); $('dy').textContent = fmtMm(r.d[1]); $('dz').textContent = fmtMm(r.d[2]);
-  $('mass').textContent = fmt(r.mass, r.mass < 10 ? 2 : 1);
-  $('vol').textContent = fmt(r.volCm3, 2) + ' ' + t('cm3');
+  // big holes: weight and volume are meaningless, show a dash and say why
+  const nw = noWeight(raw.checks);
+  $('mass').textContent = nw ? '—' : fmt(r.mass, r.mass < 10 ? 2 : 1);
+  $('vol').textContent = nw ? '—' : fmt(r.volCm3, 2) + ' ' + t('cm3');
+  $('massWarn').hidden = !nw; document.querySelector('.big .unit').hidden = nw;
   $('area').textContent = fmt(r.areaCm2, 1) + ' ' + t('cm2');
   $('tris').textContent = fmtInt(i.tris);
   renderChecks();
@@ -1327,7 +1432,9 @@ $('wireBtn').onclick = () => { partMat.wireframe = !partMat.wireframe; $('wireBt
 let list = [], loading = false;
 const densOf = m => MATS.find(x => x[0] === m)[1];
 const escH = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
-const wOf = en => en.vol != null ? en.vol * densOf(en.mat) : NaN;
+const wOf = en => en.vol != null && !en.noW ? en.vol * densOf(en.mat) : NaN;
+// total weight: unknown if any file's weight cannot be calculated
+const sumW = () => list.some(en => en.noW) ? NaN : list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
 const fmtW = v => fmt(v, v < 10 ? 2 : 1);
 function hpWord(en) {
   if (en.hp === 'ok') return t('yes');
@@ -1340,24 +1447,26 @@ function renderList() {
   const cur = raw && raw.entry;
   $('filesN').textContent = '· ' + list.length;
   $('filesBody').innerHTML = list.map((en, k) => {
-    const w = wOf(en), ic = en.hp === 'ok' ? ['hp-y', '✓'] : en.hp === 'bad' ? ['hp-n', '✕'] : ['hp-q', en.vol == null ? '…' : '?'];
-    return `<tr data-k="${k}"${en === cur ? ' class="cur"' : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}${en.nofit ? `<span class="fit">${t('noFitBig')}</span>` : ''}</td><td>${en.mat}</td>`
-      + `<td class="num">${fmtW(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
-      + `<td class="num" data-sum>${fmtW(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(hpWord(en))}">${ic[1]}</span></td>`
+    const w = wOf(en), cr = en.crit && en.crit.length, ic = cr ? ['hp-c', '⚠'] : en.hp === 'ok' ? ['hp-y', '✓'] : en.hp === 'bad' ? ['hp-n', '✕'] : ['hp-q', en.vol == null ? '…' : '?'];
+    const cls = [en === cur && 'cur', cr && 'crit'].filter(Boolean).join(' '), wTxt = v => en.noW ? '<span class="crit-w">⚠ —</span>' : fmtW(v);
+    const tip = cr ? cap(en.crit.map(r => t('critR')[r]).join('; ')) : hpWord(en);
+    return `<tr data-k="${k}"${cls ? ` class="${cls}"` : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}${en.nofit ? `<span class="fit">${t('noFitBig')}</span>` : ''}</td><td>${en.mat}</td>`
+      + `<td class="num">${wTxt(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
+      + `<td class="num" data-sum>${wTxt(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(tip)}">${ic[1]}</span></td>`
       + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></td></tr>`;
   }).join('');
   renderFoot();
 }
 function renderFoot() {
-  const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
-  const ok = list.filter(en => en.hp === 'ok').length;
-  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}</td></tr>`;
+  const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
+  const ok = list.filter(en => en.hp === 'ok').length, nc = list.filter(en => en.crit && en.crit.length).length;
+  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}${nc ? `<br><span class="hp-c">${t('critN')(nc)}</span>` : ''}</td></tr>`;
 }
 $('filesBody').addEventListener('input', e => {
   const inp = e.target.closest('input'); if (!inp) return;
   const tr = inp.closest('tr'), en = list[+tr.dataset.k], v = Math.floor(+inp.value);
   if (!(v >= 1)) return;
-  en.qty = Math.min(v, 1e6); tr.querySelector('[data-sum]').textContent = fmtW(wOf(en) * en.qty); renderFoot();
+  en.qty = Math.min(v, 1e6); tr.querySelector('[data-sum]').innerHTML = en.noW ? '<span class="crit-w">⚠ —</span>' : fmtW(wOf(en) * en.qty); renderFoot();
 });
 $('filesBody').addEventListener('change', e => { const inp = e.target.closest('input'); if (inp) inp.value = list[+inp.closest('tr').dataset.k].qty; });
 $('filesBody').addEventListener('click', e => {
@@ -1375,7 +1484,7 @@ $('filesBody').addEventListener('click', e => {
 $('copyBtn').addEventListener('click', async () => {
   const head = [t('colFile'), t('colMat'), t('colW'), t('colQty'), t('colSum'), t('colHp')];
   const rows = list.map(en => [en.name, en.mat, fmtW(wOf(en)), en.qty, fmtW(wOf(en) * en.qty), hpWord(en)]);
-  const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+  const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
   rows.push([t('total'), '', '', q, fmtW(g), t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length)]);
   const txt = [head].concat(rows).map(r => r.join('\t')).join('\n');
   // also a real table, so Word, Pages, Google Docs and mail keep the columns
@@ -1410,6 +1519,7 @@ function newCalc() {
   $('empty').hidden = false;
   const es = document.querySelector('#empty small'); es.textContent = t('emptySub'); es.style.color = '';
   ['dx', 'dy', 'dz', 'mass', 'vol', 'area', 'tris'].forEach(id => { $(id).textContent = '—'; });
+  $('massWarn').hidden = true; document.querySelector('.big .unit').hidden = false;
   const b = $('resetBtn'); b.classList.remove('sure'); b.textContent = t('reset');
   renderMats(); renderParams();
 }
@@ -1661,9 +1771,12 @@ function repIssues(en) {
   const {pos, info, checks, d} = en.rep, out = []; let n = 0;
   out.rows = 0; if (!checks) return out;
   const Z = checks.zones || {}, found = [];
-  for (const it of hpState(checks).bad) {
+  const bads = hpState(checks).bad.flatMap(it => it.id === 'meshBad' && it.h
+    ? ['gap', 'loose', 'small'].filter(k => it.h[k].n).map(k => ({s: 'bad', id: 'hole' + cap(k), h: it.h, seg: it.h[k].seg})) : [it]);
+  for (const it of bads) {
     let src = null;
-    if (Z[it.id] && Z[it.id].length) src = triPts(pos, Z[it.id]);
+    if (it.seg && it.seg.length) src = segPts(it.seg);
+    else if (Z[it.id] && Z[it.id].length) src = triPts(pos, Z[it.id]);
     else if (it.id === 'sharp' && info.topo) src = segPts(info.topo.sharp);
     else if (it.id === 'meshBad' && info.topo && info.topo.openSeg.length) src = segPts(info.topo.openSeg);
     const all = src ? spots(src[0], src[1], d) : [];
@@ -1706,7 +1819,7 @@ function repShots(en, iss) {
     add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color, depthTest: false, transparent: true}))).renderOrder = 9;
   };
   if (bad.has('sharp') && info.topo) lines(info.topo.sharp, 0xe8a000);
-  if (bad.has('meshBad') && info.topo) lines(info.topo.openSeg, 0xdd0b2f);
+  if ((bad.has('meshBad') || bad.has('holeGap') || bad.has('holeLoose') || bad.has('holeSmall')) && info.topo) lines(info.topo.openSeg, 0xdd0b2f);
   const R = Math.max(...d) * 2 + 10, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, R * 4);
   const corners = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push(new THREE.Vector3(sx * d[0] / 2, sz * d[2] / 2, -sy * d[1] / 2));
   // isometric prints 182×70 mm, the three projections 58×44 mm; r keeps the labels ≈2.4 mm on paper
@@ -1767,7 +1880,7 @@ function repBuild(L) {
     const nIss = en => en.hp === 'ok' ? '—' : en.rep && en.rep.checks ? hpState(en.rep.checks).bad.length : '—';
     const rows = list.map(en => `<tr><td class="fn">${escH(en.name)}</td><td>${en.mat}</td><td class="num">${fmtW(wOf(en))}</td><td class="num">${fmtInt(en.qty)}</td>`
       + `<td class="num">${fmtW(wOf(en) * en.qty)}</td><td>${st(en)}</td><td class="num">${nIss(en)}</td></tr>`);
-    const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+    const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
     const head = `<thead><tr><th>${t('colFile')}</th><th>${t('colMat')}</th><th class="num">${t('colW')}</th><th class="num">${t('colQty')}</th><th class="num">${t('colSum')}</th><th>${t('rCheck')}</th><th class="num">${t('rIssues')}</th></tr></thead>`;
     const foot = `<tfoot><tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td>${t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length)}</td><td></td></tr></tfoot>`;
     const pages = [];
@@ -1915,7 +2028,7 @@ async function repPdf(L) {
       body.push([{text: en.name, ...W5}, en.mat, {text: fmtW(wOf(en)), alignment: 'right'}, {text: fmtInt(en.qty), alignment: 'right'}, {text: fmtW(wOf(en) * en.qty), alignment: 'right'},
         stCell(s[0], s[1], s[2]), {text: nIss(en), alignment: 'right'}]);
     }
-    const q = list.reduce((a, en) => a + en.qty, 0), g = list.reduce((a, en) => a + (wOf(en) || 0) * en.qty, 0);
+    const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
     body.push([t('total'), '', '', {text: fmtInt(q), alignment: 'right'}, {text: fmtW(g), alignment: 'right'}, '', ''].map(c => typeof c === 'string' ? {text: c, ...W6} : {...c, ...W6}));
     body[body.length - 1][5] = stCell('ok', t('hpOf')(list.filter(en => en.hp === 'ok').length, list.length).replace(/^✓\s*/, ''), '#000');
     content.push({text: t('rIntro')(fail.length), color: PC.muted, margin: [0, 0, 0, mm(6)], id: 'u0'},
