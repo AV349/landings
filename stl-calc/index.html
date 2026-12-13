@@ -1289,10 +1289,30 @@ function logEntry(en) {
   if (!LOG_ON || !en.log) return;
   if (!who) { if ($('who').hidden) askWho(); return; }
   en.logged = true;
-  const body = JSON.stringify(Object.assign({user: who}, en.log));
+  en.lid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  en.sent = {qty: en.qty, mat: en.mat};
+  logSend(Object.assign({user: who, id: en.lid, qty: en.qty}, en.log));
+}
+// Quantity and material are set after the file opens: send them later as an update of the same log row (by id).
+function logSend(o) {
+  const body = JSON.stringify(o);
   try { if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
   fetch(LOG_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body}).catch(() => {});
 }
+const updTimers = new Map();
+function logUpd(en, now) {
+  if (!LOG_ON || !en.lid) return;
+  clearTimeout(updTimers.get(en)); updTimers.delete(en);
+  const go = () => {
+    updTimers.delete(en);
+    if (en.sent.qty === en.qty && en.sent.mat === en.mat) return;
+    en.sent = {qty: en.qty, mat: en.mat};
+    const w = wOf(en);
+    logSend({type: 'upd', id: en.lid, qty: en.qty, material: en.mat, weight: isFinite(w) ? Math.round(w * 100) / 100 : ''});
+  };
+  if (now) go(); else updTimers.set(en, setTimeout(go, 3000));
+}
+addEventListener('pagehide', () => list.forEach(en => logUpd(en, true)));
 
 async function compute() {
   const {unit, dens, margin} = P(), i = raw.info;
@@ -1305,7 +1325,7 @@ async function compute() {
     const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
     const crit = [noWeight(raw.checks) && 'holes', !res.fits && 'fit', raw.checks && raw.checks.items.some(it => it.id === 'meshErr') && 'mesh'].filter(Boolean);
     Object.assign(en, {mat, vol: res.volCm3, noW: noWeight(raw.checks), crit, hp: hs.st, why: hs.bad.concat(hs.na), nofit: !res.fits});
-    if (!en.logged) { en.log = logBody(); logEntry(en); }
+    if (!en.logged) { en.log = logBody(); logEntry(en); } else logUpd(en);
     renderList();
   }
 }
@@ -1466,7 +1486,7 @@ $('filesBody').addEventListener('input', e => {
   const inp = e.target.closest('input'); if (!inp) return;
   const tr = inp.closest('tr'), en = list[+tr.dataset.k], v = Math.floor(+inp.value);
   if (!(v >= 1)) return;
-  en.qty = Math.min(v, 1e6); tr.querySelector('[data-sum]').innerHTML = en.noW ? '<span class="crit-w">⚠ —</span>' : fmtW(wOf(en) * en.qty); renderFoot();
+  en.qty = Math.min(v, 1e6); logUpd(en); tr.querySelector('[data-sum]').innerHTML = en.noW ? '<span class="crit-w">⚠ —</span>' : fmtW(wOf(en) * en.qty); renderFoot();
 });
 $('filesBody').addEventListener('change', e => { const inp = e.target.closest('input'); if (inp) inp.value = list[+inp.closest('tr').dataset.k].qty; });
 $('filesBody').addEventListener('click', e => {
