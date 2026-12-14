@@ -12,7 +12,7 @@
 :root{
   --red:#dd0b2f; --red-dark:#bb0f26; --accent-text:#dd0b2f; --on-red:#ffffff;
   --surface:#ffffff; --surface-gray:#ededed; --ink:#000000; --ink-muted:#4c5359; --ink-heading-gray:#87898b; --line:#d0d0d0;
-  --stage:#ededed; --stage-grid:#d0d0d0; --part:#5d6166; --sharp:#e8a000; --good:#1d8a4a;
+  --stage:#ededed; --stage-grid:#d0d0d0; --part:#5d6166; --sharp:#e8a000; --good:#1d8a4a; --warn:#e67300;
   --ax-x:#dd0b2f; --ax-y:#87898b; --ax-z:#000000;
   --logo-word:#1a171b;
   --sans:Montserrat,"Helvetica Neue",Arial,sans-serif;
@@ -21,11 +21,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --accent-text:#ff5c70; --surface:#141315; --surface-gray:#242326; --ink:#ffffff; --ink-muted:#c9ccce; --ink-heading-gray:#9a9c9e; --line:#3a393c;
-  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d;
+  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d; --warn:#ffb547;
   --ax-x:#ff5c70; --ax-y:#9a9c9e; --ax-z:#ffffff; --logo-word:#ffffff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --accent-text:#ff5c70; --surface:#141315; --surface-gray:#242326; --ink:#ffffff; --ink-muted:#c9ccce; --ink-heading-gray:#9a9c9e; --line:#3a393c;
-  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d;
+  --stage:#242326; --stage-grid:#3a393c; --part:#9aa0a6; --sharp:#ffc21a; --good:#4cc47d; --warn:#ffb547;
   --ax-x:#ff5c70; --ax-y:#9a9c9e; --ax-z:#ffffff; --logo-word:#ffffff; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -163,6 +163,11 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .hp.ok .hp-t{color:var(--good)}
 .hp ul{margin:var(--space-3) 0 0;padding-left:20px;font-size:14px;line-height:1.45}
 .hp ul li{margin:4px 0}
+.hp ul li.w{color:var(--warn);list-style:none;position:relative}
+.hp ul li.w::before{content:'!';position:absolute;left:-14px;font-weight:600}
+.hp ul li.wh,.hp ul li.wf{list-style:none;margin-left:-20px}
+.hp ul li.wh{font-weight:500}
+.hp ul li.wf{color:var(--ink-muted);font-size:13px}
 .hp-step{margin:0;font-size:15px;line-height:1.45;font-weight:500}
 .hp-step a{color:var(--accent-text);font-weight:600}
 .note{font-size:12px;color:var(--ink-muted);margin:var(--space-3) 0 0;line-height:1.5}
@@ -202,6 +207,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .ftab .hp-y{color:var(--good);font-weight:600}
 .ftab .hp-n{color:var(--accent-text);font-weight:600}
 .ftab .hp-q{color:var(--ink-muted);font-weight:600}
+.ftab .hp-w{color:var(--warn);font-weight:600;margin-left:3px}
 /* critical file: weight or printing is blocked; the red bar on the left stays the mark of the open file */
 .ftab tbody tr.crit td{background:rgba(221,11,47,.08)}
 .ftab tbody tr.crit .fn,.ftab .hp-c,.ftab .crit-w{color:var(--accent-text);font-weight:600}
@@ -291,6 +297,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .s-note p{margin:0 0 1.5mm}
 .s-note p:last-child{margin:0}
 .s-note .s-warn{color:#dd0b2f;font-weight:500}
+.s-note .s-agree{color:#000;font-weight:500}
+.s-wbox{font-size:8.5pt;margin:3mm 0 4mm}.s-wbox p{margin:0 0 1.5mm}.s-wbox ul{margin:0 0 1.5mm;padding-left:4mm}
+.s-wbox li{color:#e67300;margin:1mm 0;list-style:none;position:relative}.s-wbox li::before{content:'!';position:absolute;left:-3mm;font-weight:600}
+.s-wbox .s-m{color:#4c5359;font-size:8pt}
 .s-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:#dd0b2f}
 @media print{
   @page{size:A4;margin:0}
@@ -476,6 +486,14 @@ const T = {
     warnOpen: 'Вагу та об’єм не можна розрахувати: у поверхні моделі є дірки. Що саме не так — у перевірці файлу нижче.',
     errNotStl: 'Файл не схожий на STL: не знайдено трикутників.', errEmpty: 'У файлі немає геометрії.', errStep: 'Не вдалося прочитати файл STEP.', errStepLib: 'Не вдалося завантажити конвертер STEP.', errStepEmpty: 'У файлі STEP немає твердотільної геометрії.', err: 'Помилка: ',
     chkTitle: 'Що перевірили', chkOk: 'зауважень немає', chkIssues: n => `зауважень: ${n}`,
+    hpWarnHead: 'Є попередження. Деталь надрукується, але ці місця вийдуть не так, як у моделі:',
+    hpW: {slitBad: o => `Вузькі щілини (≈ ${fmt(o.m, 2)} мм) не пропечатаються: під час друку вони заллються матеріалом, і на їхньому місці буде суцільна стінка.`,
+      fused: o => `Тонкі стінки з вузькою щілиною між ними (≈ ${fmt(o.m, 2)} мм) зростуться в одну суцільну стінку, щілини не буде.`,
+      wallSpot: o => (o.n === 1 ? `Невелике місце тонше 0,5 мм (≈ ${fmt(o.m, 2)} мм, ≈ ${fmt(o.s2, 1)} мм²) може вийти неточним` : `${o.n} ${plUk(o.n, 'невелике місце', 'невеликі місця', 'невеликих місць')} тонше 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм, найбільше ≈ ${fmt(o.s2, 1)} мм²) можуть вийти неточними`) + ': край оплавиться або обламається. На форму й міцність деталі загалом це не впливає.'},
+    hpWarnFix: 'Якщо щось із цього — робочий елемент (зазор, засувка, гачок), виправте модель: щілини від 0,5 мм, стінки від 0,5 мм.',
+    hpOkW: 'Пройшов, є попередження', rPassW: 'пройшов, є попередження', warnN: n => `${n} з ${n === 1 ? 'попередженням' : 'попередженнями'}`,
+    rNoteWarn: 'Попередня перевірка. Перед друком кожен файл перевіряють інженери Makerly.\nПогоджуючись на друк цього файлу, замовник погоджується з тим, що зазначені місця будуть надруковані саме так, як описано вище; це не є дефектом друку.',
+    rNoteWarnAll: 'Попередня перевірка. Перед друком кожен файл перевіряють інженери Makerly.\nПогоджуючись на друк файлів із попередженнями, замовник погоджується з тим, що зазначені на їхніх сторінках місця будуть надруковані саме так, як там описано; це не є дефектом друку.',
     hpOk: 'Файл пройшов перевірку', hpBad: 'Файл не пройшов перевірку', hpNa: 'Не все вдалося перевірити', hpSub: 'HP Design Recommendations', hpStep: 'Файл STEP конвертовано в STL. Завантажити STL можна <a href="#" data-step>нижче</a>.',
     hpStepN: n => `У вашому STEP ${n} ${plUk(n, 'деталь', 'деталі', 'деталей')}, тому ми конвертували їх в окремі STL. ZIP з усіма моделями можна завантажити <a href="#" data-step>нижче</a>.`,
     hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'у поверхні є дірки', meshErr: () => 'сітка має помилки (накладені трикутники)', wallBad: o => `стінки тонші 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм)`, gapBad: o => `зазори між частинами менші 0,7 мм (найвужчий ≈ ${fmt(o.m, 2)} мм)`, slitBad: o => `щілини менші 0,5 мм (найвужча ≈ ${fmt(o.m, 2)} мм)`,
@@ -498,6 +516,7 @@ const T = {
     meshNa: ['Поверхню не перевірено', () => 'Файл завеликий для перевірки в браузері.'],
     fitOk: ['Вміщується в камеру'], fitBad: ['Не вміщується в камеру', () => 'Камера 380 × 284 × 380 мм, відступ від стінок 15 мм.'],
     wallOk: ['Стінки не тонші 0,5 мм'], wallBad: ['Є місця тонші 0,5 мм', o => `Близько ${fmt(o.a, 0)} мм² поверхні, найтонше ≈ ${fmt(o.m, 2)} мм. На моделі такі ділянки зафарбовані червоним. Мінімальна товщина — 0,5 мм.`],
+    wallSpot: ['Місцеве тонке місце', o => `${o.n} ${plUk(o.n, 'невелике місце', 'невеликі місця', 'невеликих місць')} тонше 0,5 мм (найтонше ≈ ${fmt(o.m, 2)} мм, найбільше ≈ ${fmt(o.s2, 1)} мм²). Таке місце надрукується, у гіршому разі його край трохи оплавиться. На моделі воно позначене червоним. Якщо це робочий елемент (засувка, гачок), потовщіть його до 0,5 мм.`],
     wallNa: ['Товщину стінок не перевірено', () => 'Файл завеликий або надто складний для перевірки в браузері.'],
     fused: ['Вузькі щілини між тонкими стінками', o => `Близько ${fmt(o.a, 0)} мм² поверхні, щілини ≈ ${fmt(o.m, 2)} мм. Під час друку такі щілини заплавляються порошком, і стінки по обидва боки зростаються в суцільну: деталь надрукується, але щілин не буде. Якщо це робочий зазор (засувка, посадка), розширте його до 0,5 мм.`],
     sharpOk: ['Гострих кромок менше 10° немає'], sharp: ['Є гострі кромки менше 10°', o => `Загальна довжина ≈ ${fmt(o.l, 0)} мм. На моделі вони позначені жовтим: лінії по кромках, які видно крізь деталь. Такі кромки можуть не надрукуватися або відламатися під час обробки, а піскоструминна обробка їх заокруглює.`],
@@ -549,6 +568,14 @@ const T = {
     warnOpen: 'Weight and volume cannot be calculated: the model surface has holes. What exactly is wrong is shown in the file check below.',
     errNotStl: 'This file doesn’t look like an STL: no triangles found.', errEmpty: 'The file has no geometry.', errStep: 'Could not read the STEP file.', errStepLib: 'Could not load the STEP converter.', errStepEmpty: 'The STEP file has no solid geometry.', err: 'Error: ',
     chkTitle: 'What was checked', chkOk: 'no issues', chkIssues: n => `${n} ${n === 1 ? 'issue' : 'issues'}`,
+    hpWarnHead: 'There are warnings. The part will print, but these spots will come out different from the model:',
+    hpW: {slitBad: o => `Narrow slits (≈ ${fmt(o.m, 2)} mm) will not print: they fill with material during printing and become solid wall.`,
+      fused: o => `Thin walls with a narrow slit between them (≈ ${fmt(o.m, 2)} mm) will fuse into one solid wall; the slit will be gone.`,
+      wallSpot: o => (o.n === 1 ? `A small spot thinner than 0.5 mm (≈ ${fmt(o.m, 2)} mm, ≈ ${fmt(o.s2, 1)} mm²) may come out inaccurate` : `${o.n} small spots thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm, largest ≈ ${fmt(o.s2, 1)} mm²) may come out inaccurate`) + ': the edge may melt or break off. This does not affect the shape or strength of the part as a whole.'},
+    hpWarnFix: 'If any of these is a working feature (a clearance, a latch, a hook), fix the model: slits from 0.5 mm, walls from 0.5 mm.',
+    hpOkW: 'Passed, with warnings', rPassW: 'passed, with warnings', warnN: n => `${n} with ${n === 1 ? 'a warning' : 'warnings'}`,
+    rNoteWarn: 'Preliminary check. Makerly engineers review every file before printing.\nBy agreeing to print this file, the customer accepts that the spots listed above will be printed exactly as described; this is not a printing defect.',
+    rNoteWarnAll: 'Preliminary check. Makerly engineers review every file before printing.\nBy agreeing to print files with warnings, the customer accepts that the spots listed on their pages will be printed exactly as described there; this is not a printing defect.',
     hpOk: 'File passed the check', hpBad: 'File failed the check', hpNa: 'Not everything could be checked', hpSub: 'HP Design Recommendations', hpStep: 'The STEP file was converted to STL. You can download the STL <a href="#" data-step>below</a>.',
     hpStepN: n => `Your STEP file has ${n} parts, so we converted them into separate STL files. You can download a ZIP with all models <a href="#" data-step>below</a>.`,
     hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'the surface has holes', meshErr: () => 'the mesh has errors (overlapping triangles)', wallBad: o => `walls thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `gaps between parts under 0.7 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `slits under 0.5 mm (narrowest ≈ ${fmt(o.m, 2)} mm)`,
@@ -571,6 +598,7 @@ const T = {
     meshNa: ['Surface not checked', () => 'The file is too large to check in the browser.'],
     fitOk: ['Fits the build chamber'], fitBad: ['Does not fit the build chamber', () => 'The chamber is 380 × 284 × 380 mm with 15 mm clearance from the walls.'],
     wallOk: ['No walls thinner than 0.5 mm'], wallBad: ['Areas thinner than 0.5 mm', o => `About ${fmt(o.a, 0)} mm² of surface, thinnest ≈ ${fmt(o.m, 2)} mm. On the model these areas are painted red. Minimum wall is 0.5 mm.`],
+    wallSpot: ['Local thin spot', o => `${o.n} small ${o.n === 1 ? 'spot' : 'spots'} thinner than 0.5 mm (thinnest ≈ ${fmt(o.m, 2)} mm, largest ≈ ${fmt(o.s2, 1)} mm²). Such a spot prints; at worst its edge melts slightly. It is marked red on the model. If it is a working feature (a latch, a hook), thicken it to 0.5 mm.`],
     wallNa: ['Wall thickness not checked', () => 'The file is too large or too complex to check in the browser.'],
     fused: ['Narrow slits between thin walls', o => `About ${fmt(o.a, 0)} mm² of surface, slits ≈ ${fmt(o.m, 2)} mm. In print such slits fill with powder and the walls on both sides fuse into one solid wall: the part prints, but the slits are gone. If this is a working clearance (a latch, a fit), widen it to 0.5 mm.`],
     sharpOk: ['No sharp edges under 10°'], sharp: ['Sharp edges under 10°', o => `Total length ≈ ${fmt(o.l, 0)} mm. On the model they are marked yellow: lines along the edges, visible through the part. Edges like these may not print or may break off during finishing, and sandblasting rounds them off.`],
@@ -622,6 +650,14 @@ const T = {
     warnOpen: 'Greutatea și volumul nu pot fi calculate: suprafața modelului are găuri. Ce anume nu este în regulă se vede în verificarea fișierului de mai jos.',
     errNotStl: 'Fișierul nu pare a fi STL: nu s-au găsit triunghiuri.', errEmpty: 'Fișierul nu conține geometrie.', errStep: 'Fișierul STEP nu a putut fi citit.', errStepLib: 'Convertorul STEP nu a putut fi încărcat.', errStepEmpty: 'Fișierul STEP nu conține geometrie solidă.', err: 'Eroare: ',
     chkTitle: 'Ce am verificat', chkOk: 'fără observații', chkIssues: n => n === 1 ? '1 observație' : `${n} observații`,
+    hpWarnHead: 'Există avertismente. Piesa se va imprima, dar aceste zone vor ieși diferit față de model:',
+    hpW: {slitBad: o => `Fantele înguste (≈ ${fmt(o.m, 2)} mm) nu se vor imprima: la imprimare se umplu cu material, iar în locul lor va fi un perete masiv.`,
+      fused: o => `Pereții subțiri cu o fantă îngustă între ei (≈ ${fmt(o.m, 2)} mm) se vor suda într-un singur perete masiv; fanta va dispărea.`,
+      wallSpot: o => (o.n === 1 ? `O zonă mică mai subțire de 0,5 mm (≈ ${fmt(o.m, 2)} mm, ≈ ${fmt(o.s2, 1)} mm²) poate ieși imprecisă` : `${o.n} zone mici mai subțiri de 0,5 mm (cea mai subțire ≈ ${fmt(o.m, 2)} mm, cea mai mare ≈ ${fmt(o.s2, 1)} mm²) pot ieși imprecise`) + ': marginea se poate topi sau rupe. Acest lucru nu afectează forma și rezistența piesei în ansamblu.'},
+    hpWarnFix: 'Dacă oricare dintre acestea este un element funcțional (un joc, un clichet, un cârlig), corectați modelul: fante de cel puțin 0,5 mm, pereți de cel puțin 0,5 mm.',
+    hpOkW: 'A trecut, cu avertismente', rPassW: 'a trecut, cu avertismente', warnN: n => `${n} cu ${n === 1 ? 'avertisment' : 'avertismente'}`,
+    rNoteWarn: 'Verificare preliminară. Inginerii Makerly verifică fiecare fișier înainte de imprimare.\nAcceptând imprimarea acestui fișier, clientul acceptă că zonele indicate mai sus vor fi imprimate exact așa cum sunt descrise; acesta nu este un defect de imprimare.',
+    rNoteWarnAll: 'Verificare preliminară. Inginerii Makerly verifică fiecare fișier înainte de imprimare.\nAcceptând imprimarea fișierelor cu avertismente, clientul acceptă că zonele indicate pe paginile lor vor fi imprimate exact așa cum sunt descrise acolo; acesta nu este un defect de imprimare.',
     hpOk: 'Fișierul a trecut verificarea', hpBad: 'Fișierul nu a trecut verificarea', hpNa: 'Nu s-a putut verifica totul', hpSub: 'HP Design Recommendations', hpStep: 'Fișierul STEP a fost convertit în STL. STL-ul se poate descărca <a href="#" data-step>mai jos</a>.',
     hpStepN: n => `Fișierul dvs. STEP conține ${plRo(n, 'o piesă', 'piese').replace(/^(de )?piese$/, m => n + ' ' + m)}, așa că le-am convertit în fișiere STL separate. Arhiva ZIP cu toate modelele se poate descărca <a href="#" data-step>mai jos</a>.`,
     hpR: {meshBad: o => o.h ? t('hole').head + holeBits(o.h).join('; ') : 'suprafața are găuri', meshErr: () => 'mesh-ul are erori (triunghiuri suprapuse)', wallBad: o => `pereți mai subțiri de 0,5 mm (cel mai subțire ≈ ${fmt(o.m, 2)} mm)`, gapBad: o => `spații între piese sub 0,7 mm (cel mai îngust ≈ ${fmt(o.m, 2)} mm)`, slitBad: o => `fante sub 0,5 mm (cea mai îngustă ≈ ${fmt(o.m, 2)} mm)`,
@@ -644,6 +680,7 @@ const T = {
     meshNa: ['Suprafață neverificată', () => 'Fișierul este prea mare pentru verificare în browser.'],
     fitOk: ['Încape în camera de lucru'], fitBad: ['Nu încape în camera de lucru', () => 'Camera are 380 × 284 × 380 mm, cu 15 mm față de pereți.'],
     wallOk: ['Niciun perete sub 0,5 mm'], wallBad: ['Zone mai subțiri de 0,5 mm', o => `Aproximativ ${fmt(o.a, 0)} mm² de suprafață, cel mai subțire ≈ ${fmt(o.m, 2)} mm. Pe model aceste zone sunt colorate cu roșu. Peretele minim este 0,5 mm.`],
+    wallSpot: ['Zonă subțire locală', o => `${o.n === 1 ? 'O zonă mică' : `${o.n} zone mici`} mai subțiri de 0,5 mm (cea mai subțire ≈ ${fmt(o.m, 2)} mm, cea mai mare ≈ ${fmt(o.s2, 1)} mm²). O astfel de zonă se imprimă; în cel mai rău caz marginea se topește puțin. Pe model este marcată cu roșu. Dacă este un element funcțional (clichet, cârlig), îngroșați-l la 0,5 mm.`],
     wallNa: ['Grosimea pereților neverificată', () => 'Fișierul este prea mare sau prea complex pentru verificare în browser.'],
     fused: ['Fante înguste între pereți subțiri', o => `Circa ${fmt(o.a, 0)} mm² de suprafață, fante ≈ ${fmt(o.m, 2)} mm. La imprimare astfel de fante se umplu cu pulbere, iar pereții de pe ambele părți se sudează într-un perete masiv: piesa se imprimă, dar fantele dispar. Dacă este un joc funcțional (un clichet, o îmbinare), lărgiți-l la 0,5 mm.`],
     sharpOk: ['Fără muchii ascuțite sub 10°'], sharp: ['Muchii ascuțite sub 10°', o => `Lungime totală ≈ ${fmt(o.l, 0)} mm. Pe model sunt marcate cu galben: linii de-a lungul muchiilor, vizibile prin piesă. Astfel de muchii pot să nu se imprime sau se pot rupe la finisare, iar sablarea le rotunjește.`],
@@ -960,6 +997,9 @@ const WALL_MIN = 0.45;
 // parallel. Without this, a ray from a narrow triangle at a 60° edge hit the neighbouring face of the same wedge and
 // read ≈0.3 mm (PC housing, Bezel, 14.12.2026). Truly sharp edges are caught by the separate check (under 10°).
 const FACE_COS = Math.cos(Math.PI / 4);
+// A slit in one part narrower than 0.1 mm is left by the export, not drawn: two touching surfaces whose arcs were cut into
+// different segments leave a saw-tooth hairline between them (Bezel, 14.12.2026). The printer cannot reproduce it, so it is ignored.
+const SLIT_MIN = 0.1;
 const CHECK_MS = 10000, late = end => performance.now() > end;
 function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = lim) {
   const n = p.length / 9; if (n > 2e6) return null;
@@ -1032,7 +1072,7 @@ function thinWalls(p, sgn, lim, out = false, mask = null, comp = null, lim2 = li
         const d = (e2x*qx + e2y*qy + e2z*qz) * inv;
         if (d <= 0.05) continue;
         if (comp && comp[u] !== comp[t]) { if (d < lim - 1e-3 && d < bestX) { bestX = d; bux = u; } }
-        else if (d < lim2 - 1e-3 && d < best) { best = d; bu = u; }
+        else if (d < lim2 - 1e-3 && d < best && (!out || d >= SLIT_MIN)) { best = d; bu = u; }
       }
     }
     if (best < lim2) { tris.push(t); area += ar[t]; dist.push(best); hit.push(bu); }
@@ -1252,8 +1292,10 @@ function runChecks(p, info, d, fileSize) {
     r.tris.forEach((t, k) => { if (!!(F && F[t]) === fz) { o.tris.push(t); o.dist.push(r.dist[k]); o.area += r.ar[t]; } });
     o.min = robustMin(o.tris, o.dist, o.area, r.ar); return o; };
   if (!tw) out.push({s: 'warn', id: 'wallNa'});
-  else { const w = part(tw, false);
-    if (w.area > thinLim) { out.push({s: 'bad', id: 'wallBad', a: w.area, m: w.min}); zones.wallBad = w.tris; }
+  else { const w = part(tw, false), sp = w.area > thinLim ? thinSpots(p, w.tris, tw.ar) : null;
+    // only small separate spots (each under 10 mm²) are a warning, not a failure: a tiny flap prints, at worst its edge melts (Viktor, 14.12.2026)
+    if (sp && sp.max >= SPOT_MAX) { out.push({s: 'bad', id: 'wallBad', a: w.area, m: w.min}); zones.wallBad = w.tris; }
+    else if (sp) { out.push({s: 'warn', id: 'wallSpot', a: w.area, m: w.min, n: sp.n, s2: sp.max}); zones.wallSpot = w.tris; }
     else out.push({s: 'ok', id: 'wallOk'}); }
   if (!gp) out.push({s: 'warn', id: 'gapNa'});
   else {
@@ -1305,6 +1347,22 @@ function runChecks(p, info, d, fileSize) {
   return {items: out, zones, fix, thin: (tw ? tw.tris : []).concat(gp ? gp.tris.concat(gp.trisX) : [], zones.meshErr || [])};
 }
 
+// Thin-wall faces grouped into spots: faces sit in 2 mm cells, touching cells make one spot. Returns the number of spots
+// and the area of the largest one (mm²). A spot of SPOT_MAX or more fails the file; smaller ones are a warning.
+const SPOT_MAX = 10;
+function thinSpots(p, tris, ar) {
+  const R = 2, cell = new Map();
+  for (const t of tris) { const i = t * 9, k = [0, 1, 2].map(a => Math.floor((p[i+a] + p[i+3+a] + p[i+6+a]) / 3 / R)).join(',');
+    cell.set(k, (cell.get(k) || 0) + ar[t]); }
+  const keys = [...cell.keys()], idx = new Map(keys.map((k, j) => [k, j])), par = keys.map((_, j) => j);
+  const f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+  keys.forEach((k, j) => { const [x, y, z] = k.split(',').map(Number);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const m = idx.get((x + dx) + ',' + (y + dy) + ',' + (z + dz)); if (m !== undefined) par[f(m)] = f(j); } });
+  const A = new Map(); keys.forEach((k, j) => { const r = f(j); A.set(r, (A.get(r) || 0) + cell.get(k)); });
+  let max = 0; for (const a of A.values()) if (a > max) max = a;
+  return {n: A.size, max};
+}
 // does the part fit the HP MJF chamber (minus the wall margin) in some right-angle orientation
 function fitsChamber(dims, margin) {
   const s = [...dims].sort((a, b) => a - b), c = [CH[1], CH[0], CH[2]].map(x => x - 2 * margin).sort((a, b) => a - b);
@@ -1335,7 +1393,7 @@ $('whoForm').addEventListener('submit', e => {
 });
 $('whoChange').addEventListener('click', askWho);
 if (LOG_ON && !who) askWho();
-const ISSUE_RU = {meshBad: 'дырки', meshErr: 'ошибки сетки', meshMinor: 'мелкая ошибка сетки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallNa: 'стенки не проверены',
+const ISSUE_RU = {meshBad: 'дырки', meshErr: 'ошибки сетки', meshMinor: 'мелкая ошибка сетки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallSpot: 'местное тонкое место <10 мм²', wallNa: 'стенки не проверены',
   sharp: 'острые кромки', gapBad: 'зазоры между деталями <0,7 мм', overlap: 'тела пересекаются', thinBig: 'большая тонкостенная', slitBad: 'щели <0,5 мм', fused: 'щели заплавятся между тонкими стенками', gapNa: 'зазоры не проверены', overlapNa: 'пересечение тел не проверено', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
 function logBody() {
   const issues = raw.checks ? raw.checks.items.filter(it => it.s !== 'ok') : [];
@@ -1385,9 +1443,9 @@ async function compute() {
   render();
   const en = raw.entry;
   if (en) {
-    const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], st: 'na'};
+    const hs = raw.checks ? hpState(raw.checks) : {bad: [], na: [], warn: [], st: 'na'};
     const crit = [noWeight(raw.checks) && 'holes', !res.fits && 'fit', raw.checks && raw.checks.items.some(it => it.id === 'meshErr') && 'mesh'].filter(Boolean);
-    Object.assign(en, {mat, vol: res.volCm3, noW: noWeight(raw.checks), crit, hp: hs.st, why: hs.bad.concat(hs.na), nofit: !res.fits});
+    Object.assign(en, {mat, vol: res.volCm3, noW: noWeight(raw.checks), crit, hp: hs.st, why: hs.bad.concat(hs.na), warn: hs.warn, nofit: !res.fits});
     if (!en.logged) { en.log = logBody(); logEntry(en); } else logUpd(en);
     renderList();
   }
@@ -1404,21 +1462,27 @@ function renderChecks() {
       + (btn ? `<p class="fixp">${btn.map(b => `<button type="button" class="btn sm" id="${b}">${t(b)}</button>`).join(' ')}</p>` : '') + '</li>';
   }).join('');
   $('chkCard').hidden = false;
-  const {bad, na, st} = hpState(c), R = t('hpR');
+  const {bad, na, warn, st} = hpState(c), R = t('hpR'), W = t('hpW');
   $('hpCard').className = 'card hp ' + st;
   $('hpIc').textContent = st === 'ok' ? '✓' : st === 'bad' ? '✕' : '?';
   $('hpTitle').textContent = t(st === 'ok' ? 'hpOk' : st === 'bad' ? 'hpBad' : 'hpNa');
-  $('hpList').innerHTML = bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
-  $('hpList').hidden = st === 'ok';
+  $('hpList').innerHTML = st === 'ok'
+    ? (warn.length ? `<li class="wh">${t('hpWarnHead')}</li>` + warn.map(it => `<li class="w">${W[it.id](it)}</li>`).join('') + `<li class="wf">${t('hpWarnFix')}</li>` : '')
+    : bad.concat(na).map(it => `<li>${R[it.id](it)}</li>`).join('');
+  $('hpList').hidden = st === 'ok' && !warn.length;
   const stp = raw.entry && raw.entry.step; $('stepCard').hidden = !stp; if (stp) $('hpStep').innerHTML = raw.entry.group && raw.entry.group.n > 1 ? t('hpStepN')(raw.entry.group.n) : t('hpStep');
   $('hpCard').hidden = false;
 }
 function hpState(c) {
   const bad = c.items.filter(it => HP_RULES.has(it.id)), na = c.items.filter(it => HP_NA.has(it.id));
   bad.sort((a, b) => (b.id === 'fitBad') - (a.id === 'fitBad'));
-  return {bad, na, st: bad.length ? 'bad' : na.length ? 'na' : 'ok'};
+  const st = bad.length ? 'bad' : na.length ? 'na' : 'ok';
+  // warnings the customer agrees to when a passed file is printed (shown in the card, the table and the PDF)
+  const warn = st === 'ok' ? c.items.filter(it => it.s === 'warn' && WARN_SHOW.has(it.id)) : [];
+  return {bad, na, warn, st};
 }
 const noWeight = c => !!(c && c.items.some(it => it.id === 'meshBad' && it.h && holeBig(it.h)));
+const WARN_SHOW = new Set(['slitBad', 'fused', 'wallSpot']);
 const HP_RULES = new Set(['meshBad', 'meshErr', 'wallBad', 'gapBad', 'sharp', 'fitBad', 'flat', 'overlap', 'shells', 'thinBig', 'aspect', 'cavBad', 'hollowBad']), HP_NA = new Set(['meshNa', 'wallNa', 'gapNa', 'cavNa', 'overlapNa']);
 function render() {
   const r = res, i = raw.info;
@@ -1535,15 +1599,15 @@ function renderList() {
     const tip = cr ? cap(en.crit.map(r => t('critR')[r]).join('; ')) : hpWord(en);
     return `<tr data-k="${k}"${cls ? ` class="${cls}"` : ''}><td class="fn" title="${escH(en.name)}">${escH(en.name)}${en.nofit ? `<span class="fit">${t('noFitBig')}</span>` : ''}</td><td>${en.mat}</td>`
       + `<td class="num">${wTxt(w)}</td><td class="num"><input type="number" min="1" step="1" inputmode="numeric" value="${en.qty}" aria-label="${t('colQty')}"></td>`
-      + `<td class="num" data-sum>${wTxt(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(tip)}">${ic[1]}</span></td>`
+      + `<td class="num" data-sum>${wTxt(w * en.qty)}</td><td class="hpc"><span class="${ic[0]}" title="${escH(tip)}">${ic[1]}</span>${!cr && en.hp === 'ok' && en.warn && en.warn.length ? `<span class="hp-w" title="${escH(t('hpWarnHead'))}">!</span>` : ''}</td>`
       + `<td><button type="button" class="x" title="${t('remove')}" aria-label="${t('remove')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></td></tr>`;
   }).join('');
   renderFoot();
 }
 function renderFoot() {
   const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
-  const ok = list.filter(en => en.hp === 'ok').length, nc = list.filter(en => en.crit && en.crit.length).length;
-  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}${nc ? `<br><span class="hp-c">${t('critN')(nc)}</span>` : ''}</td></tr>`;
+  const ok = list.filter(en => en.hp === 'ok').length, nc = list.filter(en => en.crit && en.crit.length).length, nw = list.filter(en => en.hp === 'ok' && en.warn && en.warn.length).length;
+  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}${nw ? `<br><span class="hp-w">${t('warnN')(nw)}</span>` : ''}${nc ? `<br><span class="hp-c">${t('critN')(nc)}</span>` : ''}</td></tr>`;
 }
 $('filesBody').addEventListener('input', e => {
   const inp = e.target.closest('input'); if (!inp) return;
@@ -1930,7 +1994,9 @@ function repShots(en, iss) {
   return shots;
 }
 // the note under a sheet: one paragraph per line; for failed files the customer's consent line is red
-const repNote = bad => `<div class="s-note">${t(bad ? 'rNoteBad' : 'rNotePass').split('\n').map((x, k, a) => `<p${bad && k === a.length - 1 ? ' class="s-warn"' : ''}>${x}</p>`).join('')}</div>`;
+// key: rNotePass, rNoteBad, rNoteWarn (a passed file with warnings) or rNoteWarnAll (the summary of an order with such files)
+const repNote = key => `<div class="s-note">${t(key).split('\n').map((x, k, a) => `<p${k === a.length - 1 && key !== 'rNotePass' ? ` class="${key === 'rNoteBad' ? 's-warn' : 's-agree'}"` : ''}>${x}</p>`).join('')}</div>`;
+const repWarn = en => en.hp === 'ok' && en.rep && en.rep.checks ? hpState(en.rep.checks).warn : [];
 const sheet = (body, date) => `<section class="sheet"><header class="s-head">${document.querySelector('.top .logo').outerHTML}<span>${t('repTitle')}<br>${date}</span></header>${body}<div class="s-line"></div></section>`;
 function fileSheet(en) {
   if (!en.iss) en.iss = repIssues(en);
@@ -1942,7 +2008,8 @@ function fileSheet(en) {
     const extra = !x.spots.length ? t('rWhole') : x.more ? t('rMore')(x.more) : '';
     return `<tr><td>${nums}</td><td>${cap(Rr[x.it.id](x.it))}${extra ? `<br><span class="s-m">${extra}</span>` : ''}</td></tr>`;
   }).join('');
-  const v = en.hp === 'ok' ? ['ok', '✓', 'hpOk'] : en.hp === 'bad' ? ['bad', '✕', 'hpBad'] : ['na', '?', 'hpNa'];
+  const ws = repWarn(en), W = t('hpW');
+  const v = en.hp === 'ok' ? ['ok', '✓', ws.length ? 'hpOkW' : 'hpOk'] : en.hp === 'bad' ? ['bad', '✕', 'hpBad'] : ['na', '?', 'hpNa'];
   const na = en.hp === 'na' && en.rep.checks ? hpState(en.rep.checks).na.map(it => cap(Rr[it.id](it))).join('; ') : '';
   return `<div class="s-file"><h2>${escH(en.name)}</h2><span class="s-verdict ${v[0]}">${v[1]} ${t(v[2])}</span></div>`
     + `<div class="s-facts"><div><span>${t('rDims')}</span>${fmtMm(d[0])} × ${fmtMm(d[1])} × ${fmtMm(d[2])} ${t('mm')}</div>`
@@ -1953,13 +2020,14 @@ function fileSheet(en) {
     + (en.fixed ? `<p class="s-legend">${t('rFixed')(en.fixed)}</p>` : '')
     + (rows ? `<p class="s-legend">${t('rLegend')}</p>`
       + `<table class="s-tab s-iss"><thead><tr><th>${t('rNo')}</th><th>${t('rWhat')}</th></tr></thead><tbody>${rows}</tbody></table>` : '')
-    + repNote(en.hp === 'bad');
+    + (ws.length ? `<div class="s-wbox"><p>${t('hpWarnHead')}</p><ul>${ws.map(it => `<li>${W[it.id](it)}</li>`).join('')}</ul><p class="s-m">${t('hpWarnFix')}</p></div>` : '')
+    + repNote(en.hp === 'bad' ? 'rNoteBad' : ws.length ? 'rNoteWarn' : 'rNotePass');
 }
 function repBuild(L) {
   return withLang(L, () => {
     const date = new Date().toLocaleDateString(LOC[lang], {day: 'numeric', month: 'long', year: 'numeric'});
     const fail = list.filter(en => en.hp === 'bad' && en.rep && en.rep.checks);
-    const st = en => en.hp === 'ok' ? `<span class="s-ok">✓ ${t('rPass')}</span>` : en.hp === 'bad' ? `<span class="s-bad">✕ ${t('rFail')}</span>` : `<span class="s-na">? ${t('rNa')}</span>`;
+    const st = en => en.hp === 'ok' ? `<span class="s-ok">✓ ${t(repWarn(en).length ? 'rPassW' : 'rPass')}</span>` : en.hp === 'bad' ? `<span class="s-bad">✕ ${t('rFail')}</span>` : `<span class="s-na">? ${t('rNa')}</span>`;
     const nIss = en => en.hp === 'ok' ? '—' : en.rep && en.rep.checks ? hpState(en.rep.checks).bad.length : '—';
     const rows = list.map(en => `<tr><td class="fn">${escH(en.name)}</td><td>${en.mat}</td><td class="num">${fmtW(wOf(en))}</td><td class="num">${fmtInt(en.qty)}</td>`
       + `<td class="num">${fmtW(wOf(en) * en.qty)}</td><td>${st(en)}</td><td class="num">${nIss(en)}</td></tr>`);
@@ -1970,7 +2038,7 @@ function repBuild(L) {
     for (let i = 0, k = 0; i < rows.length || !k; k++) {   // long orders continue on the next sheet
       const m = k ? 32 : 24, part = rows.slice(i, i + m); i += m; const last = i >= rows.length;
       pages.push(sheet((k ? '' : `<h1>${t('rSum')}</h1><p class="s-sub">${t('rIntro')(fail.length)}</p>`)
-        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? repNote(fail.length > 0) : ''), date));
+        + `<table class="s-tab">${head}<tbody>${part.join('')}</tbody>${last ? foot : ''}</table>` + (last ? repNote(fail.length ? 'rNoteBad' : list.some(en => repWarn(en).length) ? 'rNoteWarnAll' : 'rNotePass') : ''), date));
     }
     for (const en of list) if (en.rep) pages.push(sheet(fileSheet(en), date));
     return pages.join('');
@@ -2048,7 +2116,7 @@ function loadPdf() {
   return pdfLib;
 }
 const mm = v => v * 72 / 25.4;
-const PC = {muted: '#4c5359', line: '#d0d0d0', red: '#dd0b2f', green: '#1d8a4a', gray: '#87898b'};
+const PC = {muted: '#4c5359', line: '#d0d0d0', red: '#dd0b2f', green: '#1d8a4a', gray: '#87898b', warn: '#e67300'};
 const W5 = {italics: true}, W6 = {bold: true};   // weights 500 and 600, see loadPdf
 const PX = 12;   // canvas pixels per mm for the small drawn pieces (badges, verdict pill, rounded views)
 // a view with rounded corners (white outside, like the page)
@@ -2100,10 +2168,11 @@ async function repPdf(L) {
       vLineWidth: () => 0, hLineColor: () => PC.line,
       paddingLeft: () => mm(2), paddingRight: () => mm(2), paddingTop: i => i ? mm(1.5) : 0, paddingBottom: () => mm(1.5)});
     const th = (s, right) => ({text: s, fontSize: 8, ...W5, color: PC.muted, alignment: right ? 'right' : 'left'});
-    const units = [{note: fail.length > 0, title: t('rSum'), h1: true}], content = [];
+    // note per unit: 0 pass, 1 failed, 2 passed with warnings, 3 summary of an order with such files
+    const units = [{note: fail.length ? 1 : list.some(en => repWarn(en).length) ? 3 : 0, title: t('rSum'), h1: true}], content = [];
     // ---- summary
     const stCell = (ic, txt, color) => ({columns: [{svg: ICON[ic], width: 7, height: 7, margin: [0, 2.2, 0, 0]}, {text: txt, color, ...W6, width: '*', margin: [2.5, 0, 0, 0]}]});
-    const st = en => en.hp === 'ok' ? ['ok', t('rPass'), PC.green] : en.hp === 'bad' ? ['bad', t('rFail'), PC.red] : ['na', t('rNa'), PC.muted];
+    const st = en => en.hp === 'ok' ? ['ok', t(repWarn(en).length ? 'rPassW' : 'rPass'), PC.green] : en.hp === 'bad' ? ['bad', t('rFail'), PC.red] : ['na', t('rNa'), PC.muted];
     const nIss = en => en.hp === 'ok' ? '—' : en.rep && en.rep.checks ? String(hpState(en.rep.checks).bad.length) : '—';
     const body = [[th(t('colFile')), th(t('colMat')), th(t('colW'), 1), th(t('colQty'), 1), th(t('colSum'), 1), th(t('rCheck')), th(t('rIssues'), 1)]];
     for (const en of list) {
@@ -2122,8 +2191,9 @@ async function repPdf(L) {
     list.forEach(en => {
       if (!en.rep) return;
       const k = units.length, d = en.rep.d, im = shots.get(en);
-      const v = en.hp === 'ok' ? [PC.green, '✓', 'hpOk'] : en.hp === 'bad' ? [PC.red, '✕', 'hpBad'] : [PC.muted, '?', 'hpNa'];
-      units.push({note: en.hp === 'bad', title: en.name, pill: pdfPill(`${v[1]} ${t(v[2])}`, {h: 6.8, pt: 9, w: 500, pad: 4, fg: '#fff', bg: v[0]})});
+      const ws = repWarn(en);
+      const v = en.hp === 'ok' ? [PC.green, '✓', ws.length ? 'hpOkW' : 'hpOk'] : en.hp === 'bad' ? [PC.red, '✕', 'hpBad'] : [PC.muted, '?', 'hpNa'];
+      units.push({note: en.hp === 'bad' ? 1 : ws.length ? 2 : 0, title: en.name, pill: pdfPill(`${v[1]} ${t(v[2])}`, {h: 6.8, pt: 9, w: 500, pad: 4, fg: '#fff', bg: v[0]})});
       const fact = (a, b) => ({width: 'auto', stack: [{text: a, fontSize: 8, color: PC.muted}, {text: b, ...W5}]});
       content.push({pageBreak: 'before', stack: [{id: 'u' + k, columnGap: mm(9), margin: [0, 0, 0, mm(4)], columns: [
         fact(t('rDims'), `${fmtMm(d[0])} × ${fmtMm(d[1])} × ${fmtMm(d[2])} ${t('mm')}`), fact(t('colMat'), en.mat), fact(t('colW'), fmtW(wOf(en))), fact(t('colQty'), fmtInt(en.qty))]}]});
@@ -2145,16 +2215,19 @@ async function repPdf(L) {
           {table: {headerRows: 1, dontBreakRows: true, widths: ['auto', '*'], body: [[th(t('rNo')), th(t('rWhat'))]].concat(rows)},
             layout: {...tabLayout(false), paddingTop: i => i ? mm(2) : 0, paddingBottom: i => i ? mm(2) : mm(1.5)}, fontSize: 8.5});
       }
+      if (ws.length) content.push({text: t('hpWarnHead'), fontSize: 8.5, ...W5, margin: [0, mm(4), 0, mm(1.5)]},
+        {stack: ws.map(it => ({text: '!  ' + t('hpW')[it.id](it), color: PC.warn, margin: [0, 0, 0, mm(1)]})), fontSize: 8.5},
+        {text: t('hpWarnFix'), fontSize: 8, color: PC.muted, margin: [0, mm(1), 0, 0]});
     });
     // ---- the note at the foot of every page, set on the bottom edge like on the sheets
-    const notes = [false, true].map(bad => {
-      const ps = t(bad ? 'rNoteBad' : 'rNotePass').split('\n');
-      const h = ps.reduce((a, p, i) => a + pdfLines(p, 8, bad && i === ps.length - 1 ? 500 : 400, PDF_W) * 8 * LH * 1.15, 0) + mm(1.5) * (ps.length - 1);
+    const notes = ['rNotePass', 'rNoteBad', 'rNoteWarn', 'rNoteWarnAll'].map(key => {
+      const ps = t(key).split('\n'), bad = key === 'rNoteBad', hl = key !== 'rNotePass';   // hl: the last line (consent) stands out
+      const h = ps.reduce((a, p, i) => a + pdfLines(p, 8, hl && i === ps.length - 1 ? 500 : 400, PDF_W) * 8 * LH * 1.15, 0) + mm(1.5) * (ps.length - 1);
       // Montserrat has no non-breaking hyphen: a plain one, and the word kept whole
       const nb = p => p.split(/(\S*\u2011\S*)/).filter(Boolean).map(x => x.includes('\u2011') ? {text: x.replace(/\u2011/g, '-'), noWrap: true} : x);
-      return {h, stack: ps.map((p, i) => ({text: nb(p), fontSize: 8, lineHeight: 1.15, color: bad && i === ps.length - 1 ? PC.red : PC.muted, ...(bad && i === ps.length - 1 ? W5 : {}), margin: [0, 0, 0, i < ps.length - 1 ? mm(1.5) : 0]}))};
+      return {h, stack: ps.map((p, i) => ({text: nb(p), fontSize: 8, lineHeight: 1.15, color: hl && i === ps.length - 1 ? (bad ? PC.red : '#000') : PC.muted, ...(hl && i === ps.length - 1 ? W5 : {}), margin: [0, 0, 0, i < ps.length - 1 ? mm(1.5) : 0]}))};
     });
-    const noteH = Math.max(...units.map(u => notes[+u.note].h)), bottom = mm(14) + noteH + mm(4);
+    const noteH = Math.max(...units.map(u => notes[u.note].h)), bottom = mm(14) + noteH + mm(4);
     // which unit (summary or a file) each page belongs to: recorded while pdfmake lays out, used by header and footer
     // header and footer run after withLang has ended: their strings are taken now
     const headTxt = `${t('repTitle')}\n${date}`, contTxt = ` (${t('rCont')})`;
@@ -2172,7 +2245,7 @@ async function repPdf(L) {
           {canvas: [{type: 'line', x1: 0, y1: 0, x2: PDF_W, y2: 0, lineWidth: 0.75, lineColor: PC.line}], margin: [0, mm(4), 0, mm(6)]},
           u.pill && first ? {columns: [title, {...u.pill, width: u.pill.width}], columnGap: mm(6)} : title]};
       },
-      footer: p => { const n = notes[+units[unitOf(p).k].note]; return {margin: [mm(14), bottom - mm(14) - n.h, mm(14), 0], stack: n.stack}; },
+      footer: p => { const n = notes[units[unitOf(p).k].note]; return {margin: [mm(14), bottom - mm(14) - n.h, mm(14), 0], stack: n.stack}; },
       pageBreakBefore: node => { if (node.id && /^u\d+$/.test(node.id)) start[node.id] = node.startPosition.pageNumber; return false; },
       content
     };
