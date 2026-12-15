@@ -31,7 +31,7 @@
 [hidden]{display:none!important}
 body{background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--space-4) 0;
-  min-height:100vh;display:flex;flex-direction:column}
+  min-height:100vh;display:flex;flex-direction:column;margin:0}
 button,select{font-family:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
@@ -43,6 +43,7 @@ button,select{font-family:inherit}
 .titles h1{margin:0;font-size:22px;line-height:1.2;font-weight:400;color:var(--accent-text);text-wrap:balance}
 .titles small{font-size:12px;font-weight:500;color:var(--ink-muted)}
 .spacer{flex:1}
+.logo-a{display:block;flex:none}
 .help{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;background:var(--surface)}
 .help:hover{border-color:var(--red);color:var(--accent-text)}
 .help svg{width:15px;height:15px;fill:currentColor}
@@ -57,7 +58,7 @@ button,select{font-family:inherit}
 @media (max-width:600px){.btn{padding:10px 20px;font-size:14px}.logo{height:24px;width:127px}.titles h1{font-size:18px}}
 
 /* layout */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:var(--space-4);align-items:start;flex:1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:var(--space-4);align-items:start;flex:1;margin-bottom:12px}
 @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;background:var(--stage);border-radius:var(--radius-photo);overflow:hidden;height:calc(100vh - 170px);min-height:440px}
 @media (max-width:960px){.stage{height:58vh;min-height:320px}}
@@ -133,8 +134,6 @@ button,select{font-family:inherit}
 .who p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-muted)}
 .who input{font:500 16px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-button);padding:12px 14px}
 .who .btn{align-self:flex-start}
-.foot .who-line{flex:1 1 300px;min-width:0}
-.foot button.link{border:0;background:none;padding:0;font:inherit;color:var(--accent-text);cursor:pointer;text-decoration:underline}
 .warnline{margin-top:var(--space-3);font-size:13px;font-weight:500;color:var(--accent-text)}
 
 /* read-only settings */
@@ -174,6 +173,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
 
 /* file list */
 .leftcol{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.split{display:none}
 .files{padding:14px 16px}
 .files-head{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .files-head h2{white-space:nowrap}
@@ -201,7 +201,9 @@ details.card[open] summary svg{transform:rotate(180deg)}
 .ftab .fn{overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .ftab thead th{position:sticky;top:0;background:var(--surface);z-index:1}
 .ftab tfoot td{position:sticky;bottom:0;background:var(--surface)}
-.ftab tfoot td.hpc{white-space:normal;font-size:12px;line-height:1.2}
+.ftab tfoot td.hpc{font-size:12px}
+.ftab tfoot td.fsum{overflow:hidden;text-overflow:ellipsis}
+.ftab tfoot .hp-w,.ftab tfoot .hp-c{margin-left:4px;font-size:12px}
 @media (min-width:601px){.ftab{table-layout:fixed}.ftab .c-mat{width:62px}.ftab .c-w{width:72px}.ftab .c-q{width:64px}.ftab .c-s{width:70px}.ftab .c-hp{width:50px}.ftab .c-x{width:38px}.ftab td,.ftab th{padding-left:6px;padding-right:6px}.ftab input{width:52px}.ftab th{white-space:normal}}
 .ftab input{width:58px;font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;text-align:right}
 .ftab .hp-y{color:var(--good);font-weight:600}
@@ -218,26 +220,31 @@ details.card[open] summary svg{transform:rotate(180deg)}
 @media (max-width:960px){.leftcol{display:contents}.panel{order:1}.files{order:2}}
 @media (max-width:600px){.ftab th,.ftab td{padding:6px 4px}.ftab th{white-space:normal}.ftab .fn{max-width:96px}.ftab input{width:46px}.files{padding:14px 12px}}
 
-/* footer: makerly.eu + red rule */
-.foot{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-5);padding-block:var(--space-3);font-size:12px;font-weight:500;color:var(--ink-muted)}
-.foot a{color:inherit;text-decoration:none}
-.foot a:hover{color:var(--accent-text)}
+/* red rule */
 .rule{height:4px;background:var(--red);margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))}
 /* desktop: one screen, no page scroll; the results column scrolls on its own */
 @media (min-width:961px){
-  body{height:100vh;min-height:0;overflow:hidden;padding-block:16px 0}
-  .top{margin-bottom:16px}
+  body{height:100vh;min-height:0;overflow:hidden;padding-block:8px 0}
+  .top{margin-bottom:10px}
   .layout{min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
   .leftcol{min-height:0}
   .stage{height:auto;min-height:220px;flex:1 1 auto}
-  .files{flex:0 1 auto;max-height:max(256px, calc(45% - 16px));display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
-  /* on a short window the table keeps room for up to 3 files (header 38 + rows of 37 + total 25 px); the 3D view gives way */
+  .files{flex:0 1 auto;max-height:max(300px, calc(50% - 16px));display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
+  /* on a short window the table keeps room for up to 4 files (header 38 + rows of 37 + total 25 px); the 3D view gives way */
   .files-scroll{min-height:0}
   .files:has(#filesBody tr) .files-scroll{min-height:100px}
   .files:has(#filesBody tr:nth-child(2)) .files-scroll{min-height:137px}
   .files:has(#filesBody tr:nth-child(3)) .files-scroll{min-height:174px}
+  .files:has(#filesBody tr:nth-child(4)) .files-scroll{min-height:211px}
+  /* drag handle between the 3D view and the file list; it sits in the column gap */
+  .split{display:block;flex:none;position:relative;height:var(--space-4);margin-block:calc(-1 * var(--space-4));cursor:row-resize;touch-action:none;outline-offset:-2px}
+  .split::after{content:'';position:absolute;left:50%;top:50%;width:48px;height:4px;margin:-2px 0 0 -24px;border-radius:2px;background:var(--line)}
+  .split:hover::after,.split.drag::after,.split:focus-visible::after{background:var(--red)}
+  .split:has(+ .files[hidden]){display:none}
+  .files.sized{flex:none;height:var(--files-h);max-height:none}
+  .leftcol:has(.files.sized) .stage{min-height:150px}
+  .files.sized .files-scroll{min-height:0!important}
   .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
-  .foot{margin-top:0;padding-block:10px}
   .card{padding:18px 20px}
   .card h2{margin-bottom:12px}
   .label{margin:16px 0 6px}
@@ -317,10 +324,10 @@ details.card[open] summary svg{transform:rotate(180deg)}
 </style></head><body>
 
 <header class="top">
-  <svg class="logo" viewBox="0 0 328.88 62.31" role="img" aria-label="makerly">
+  <a class="logo-a" href="https://makerly.eu" target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 328.88 62.31" role="img" aria-label="makerly">
     <path class="w" fill-rule="evenodd" d="M46.21,45.54h-9.47v-15.71c0-4.04-1.37-6.07-4.1-6.07-1.54,0-2.73.61-3.55,1.82-.83,1.21-1.24,2.69-1.24,4.42v15.54h-9.47v-16.41c0-3.58-1.37-5.37-4.1-5.37-1.46,0-2.62.59-3.47,1.76-.85,1.18-1.27,2.65-1.27,4.42v15.6H0v-28.77h9.18v3.99h.12c.73-1.35,1.85-2.48,3.35-3.41,1.5-.92,3.25-1.39,5.26-1.39,4.08,0,6.97,1.63,8.66,4.91,2.08-3.28,5.14-4.91,9.18-4.91,2.47,0,4.52.62,6.15,1.88,1.63,1.25,2.76,2.73,3.38,4.42.62,1.69.92,3.52.92,5.49v17.79h0ZM219.51,16.77l-12.88,33.1c-1.23,3.24-2.79,5.63-4.68,7.19-1.89,1.56-4.55,2.34-7.97,2.34-1.77,0-3.51-.21-5.2-.64l1.04-7.97c1.11.35,2.14.52,3.06.52,1.39,0,2.41-.3,3.09-.9.68-.6,1.26-1.59,1.76-2.97l.92-2.37-12.01-28.3h10.51l6.41,18.48h.17l5.72-18.48h10.05ZM182.24,45.54h-9.59V1.87h9.59v43.67h0ZM168.07,16.19l-.41,8.32c-.73-.19-1.54-.29-2.42-.29-2.27,0-3.97.7-5.08,2.11-1.12,1.4-1.68,2.88-1.68,4.42v14.79h-9.47v-28.77h9.13v4.16h.12c.73-1.5,1.79-2.7,3.18-3.61,1.39-.91,2.93-1.36,4.62-1.36.92,0,1.6.08,2.02.23h0ZM144.33,31.5c0,1.04-.02,1.79-.06,2.25h-20.85c.15,1.54.91,2.83,2.25,3.87,1.35,1.04,2.89,1.56,4.62,1.56,2.77,0,4.89-1,6.35-3l6.58,4.16c-2.81,4.08-7.16,6.12-13.05,6.12-4.5,0-8.27-1.36-11.29-4.07-3.02-2.72-4.53-6.42-4.53-11.12s1.47-8.35,4.42-11.18c2.95-2.83,6.65-4.25,11.12-4.25s7.8,1.4,10.45,4.19c2.66,2.79,3.99,6.61,3.99,11.47h0ZM123.42,27.86h12.19c0-1.58-.49-2.89-1.47-3.93-.98-1.04-2.38-1.56-4.19-1.56s-3.28.54-4.51,1.62c-1.23,1.08-1.91,2.37-2.02,3.87h0ZM103.01,29.77l11.09-13h-11.49l-9.18,11.67h-.17V1.87h-9.53v43.67h9.53v-13.81h.17l9.42,13.81h11.72l-11.55-15.77h0ZM56.56,25.84l-4.79-5.14c3.43-3.24,7.7-4.85,12.82-4.85,4.74,0,8.13,1.2,10.17,3.61,2.04,2.41,3.06,6.27,3.06,11.58v14.5h-8.66v-3.06h-.17c-.69,1.15-1.79,2.07-3.29,2.74-1.5.68-3.12,1.01-4.85,1.01s-3.28-.26-4.77-.78c-1.48-.52-2.8-1.49-3.96-2.92-1.15-1.43-1.73-3.2-1.73-5.32,0-6.47,6.16-9.7,18.48-9.7v-.46c0-1.35-.48-2.38-1.45-3.09-.96-.71-2.21-1.07-3.75-1.07-2.62,0-4.99.98-7.11,2.95h0ZM69.15,33.98v-.98h-1.21c-5.89,0-8.84,1.31-8.84,3.93,0,1,.4,1.74,1.21,2.22.81.48,1.77.72,2.89.72,1.89,0,3.35-.53,4.39-1.59,1.04-1.06,1.56-2.49,1.56-4.3Z"/>
     <path fill="#db0031" fill-rule="evenodd" d="M315.97,0c7.13,0,12.91,5.78,12.91,12.91,0,8.88-7.57,9.38-7.57,18.25s7.57,9.37,7.57,18.25c0,7.13-5.78,12.91-12.91,12.91s-12.91-5.78-12.91-12.91c0-8.88,7.57-9.38,7.57-18.25s-7.57-9.36-7.57-18.25c0-7.13,5.78-12.91,12.91-12.91h0ZM292.39,12.91c0,7.13-5.78,12.91-12.91,12.91-8.88,0-9.38-7.57-18.25-7.57-7.11,0-12.91,5.8-12.91,12.91,0,8.86,7.57,9.37,7.57,18.25,0,7.13-5.78,12.91-12.91,12.91s-12.91-5.78-12.91-12.91c0-8.88,7.57-9.38,7.57-18.25s-7.57-9.4-7.57-18.25c0-7.13,5.78-12.91,12.91-12.91,8.88,0,9.38,7.57,18.25,7.57s9.36-7.57,18.25-7.57c7.13,0,12.91,5.78,12.91,12.91h0ZM279.48,62.31c7.13,0,12.91-5.78,12.91-12.91s-5.78-12.91-12.91-12.91-12.91,5.78-12.91,12.91,5.78,12.91,12.91,12.91Z"/>
-  </svg>
+  </svg></a>
   <div class="titles">
     <h1 data-i18n="title"></h1>
     <small data-i18n="sub"></small>
@@ -353,6 +360,7 @@ details.card[open] summary svg{transform:rotate(180deg)}
     <div class="drop" id="drop" hidden data-i18n="drop"></div>
     <div class="busy" id="busy" hidden data-i18n="busy"></div>
   </section>
+  <div class="split" id="split" role="separator" aria-orientation="horizontal" tabindex="0"></div>
   <section class="card files" id="filesCard" hidden>
     <div class="files-head">
       <h2><span data-i18n="filesTitle"></span> <span class="files-n" id="filesN"></span></h2>
@@ -413,11 +421,6 @@ details.card[open] summary svg{transform:rotate(180deg)}
   </aside>
 </main>
 
-<footer class="foot">
-  <a href="https://makerly.eu" target="_blank" rel="noopener">makerly.eu</a>
-  <span class="who-line" id="whoLine" hidden><span id="whoText"></span> · <button type="button" class="link" id="whoChange" data-i18n="whoChange"></button></span>
-  <span>HP MJF · 380 × 284 × 380</span>
-</footer>
 <div class="who" id="who" hidden>
   <form id="whoForm" autocomplete="on">
     <h2 data-i18n="whoTitle"></h2>
@@ -474,7 +477,7 @@ const T = {
       fixLoose: 'Що зробити: у CAD-програмі приєднайте ці фрагменти до деталі або видаліть їх, якщо вони зайві, і збережіть STL заново.',
       smallNote: 'Такі дірки зазвичай закриваються автоматично; об’єм і вага можуть бути трохи неточними.'},
     title: 'Калькулятор STL для HP MJF', sub: 'Габарити, вага і перевірка файлу перед друком',
-    open: 'Відкрити STL або STEP', langAria: 'Мова', wire: 'Wireframe',
+    open: 'Відкрити STL або STEP', langAria: 'Мова', splitTip: 'Потягніть, щоб змінити висоту списку файлів. Подвійний клік — як було', wire: 'Wireframe',
     hint: 'Перетягніть .stl або .step у вікно або натисніть «Відкрити STL або STEP». Обертання — миша або палець, масштаб — колесо або щипок, зсув — права кнопка, Shift + миша або два пальці.',
     drop: 'Відпустіть, щоб відкрити файл', stepBusy: 'Конвертуємо STEP…', busy: 'Аналізую файл…',
     dimsTitle: 'Габарити деталі', material: 'Матеріал', weight: 'Вага деталі',
@@ -529,7 +532,7 @@ const T = {
     thinBig: [o => `Велика тонкостінна деталь, середня стінка ≈ ${fmt(o.t, 1)} мм`, () => 'Деталь більша за 150 мм зі стінками, тоншими за 3 мм, може деформуватися або її може «видути» гарячим повітрям. Додайте внутрішній каркас або поділіть модель на частини.'],
     flat: [o => `Плоска тонка деталь, ${fmt(o.m, 1)} мм`, () => 'Така деталь може деформуватися під час друку. Рекомендована товщина — від 5 мм.'],
     sizeOk: [o => `Файл ${fmt(o.m, 1)} МБ`], sizeBig: [o => `Файл ${fmt(o.m, 1)} МБ`, () => 'Понад 50 МБ: обробка сповільнюється. Експортуйте з tolerance 0,05 і angle 1°.'],
-    whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити', whoYou: n => `Ви: ${n}. Назва файлу й результати записуються для статистики Makerly`, whoChange: 'змінити пошту',
+    whoTitle: 'Ваша робоча пошта', whoSub: 'Пошта потрібна для внутрішньої статистики Makerly: хто і скільки разів рахував. Сам STL-файл нікуди не передається, записуються лише назва файлу та результати розрахунку.', whoPh: 'name@company.com', whoBtn: 'Продовжити',
     filesTitle: 'Файли', colFile: 'Файл', colMat: 'Матеріал', colW: 'Вага 1 шт., г', colQty: 'К-сть', colSum: 'Разом, г', colHp: 'File Check', total: 'Разом',
     copy: 'Копіювати результати', copied: 'Скопійовано ✓', reset: 'Новий розрахунок', resetSure: 'Точно очистити список?', remove: 'Прибрати',
     yes: 'так', no: 'ні', notAll: 'не все перевірено', hpOf: (a, n) => (n && a === n ? '✓ ' : '') + `${a} з ${n}`, critN: n => `⚠ ${n} ${plUk(n, 'критичний', 'критичні', 'критичних')}`,
@@ -556,7 +559,7 @@ const T = {
       fixLoose: 'What to do: in your CAD program join these fragments to the part or delete them if they are not needed, and save the STL again.',
       smallNote: 'Such holes are usually closed automatically; volume and weight may be slightly inaccurate.'},
     title: 'STL calculator for HP MJF', sub: 'Dimensions, weight and a file check before printing',
-    open: 'Open STL or STEP', langAria: 'Language', wire: 'Wireframe',
+    open: 'Open STL or STEP', langAria: 'Language', splitTip: 'Drag to resize the file list. Double-click to reset', wire: 'Wireframe',
     hint: 'Drop an .stl or .step here or press Open STL or STEP. Rotate with the mouse or a finger, zoom with the wheel or a pinch, pan with the right button, Shift + drag or two fingers.',
     drop: 'Release to open the file', stepBusy: 'Converting STEP…', busy: 'Analysing the file…',
     dimsTitle: 'Part dimensions', material: 'Material', weight: 'Part weight',
@@ -611,7 +614,7 @@ const T = {
     thinBig: [o => `Large thin-walled part, average wall ≈ ${fmt(o.t, 1)} mm`, () => 'A part over 150 mm with walls under 3 mm can warp or be blown out by hot air. Add an inner frame or split the model.'],
     flat: [o => `Flat thin part, ${fmt(o.m, 1)} mm`, () => 'A part like this can warp during printing. Recommended thickness is 5 mm or more.'],
     sizeOk: [o => `File ${fmt(o.m, 1)} MB`], sizeBig: [o => `File ${fmt(o.m, 1)} MB`, () => 'Over 50 MB slows processing. Export with tolerance 0.05 and angle 1°.'],
-    whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue', whoYou: n => `You: ${n}. File names and results are recorded for Makerly statistics`, whoChange: 'change email',
+    whoTitle: 'Your work email', whoSub: 'Your email is used for Makerly’s internal statistics: who ran how many calculations. The STL file itself never leaves your computer; only the file name and the results are recorded.', whoPh: 'name@company.com', whoBtn: 'Continue',
     filesTitle: 'Files', colFile: 'File', colMat: 'Material', colW: 'Weight each, g', colQty: 'Qty', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copy results', copied: 'Copied ✓', reset: 'New calculation', resetSure: 'Clear the list?', remove: 'Remove',
     yes: 'yes', no: 'no', notAll: 'not fully checked', hpOf: (a, n) => (n && a === n ? '✓ ' : '') + `${a} of ${n}`, critN: n => `⚠ ${n} critical`,
@@ -638,7 +641,7 @@ const T = {
       fixLoose: 'Ce trebuie făcut: în programul CAD uniți aceste fragmente cu piesa sau ștergeți-le dacă nu sunt necesare și salvați din nou STL-ul.',
       smallNote: 'Astfel de găuri se închid de obicei automat; volumul și greutatea pot fi ușor imprecise.'},
     title: 'Calculator STL pentru HP MJF', sub: 'Dimensiuni, greutate și verificarea fișierului înainte de imprimare',
-    open: 'Deschide STL sau STEP', langAria: 'Limbă', wire: 'Wireframe',
+    open: 'Deschide STL sau STEP', langAria: 'Limbă', splitTip: 'Trageți pentru a schimba înălțimea listei. Dublu clic — revenire', wire: 'Wireframe',
     hint: 'Trageți un fișier .stl sau .step aici sau apăsați „Deschide STL sau STEP”. Rotiți cu mouse-ul sau degetul, măriți cu rotița sau prin ciupire, deplasați cu butonul drept, Shift + mouse sau două degete.',
     drop: 'Eliberați pentru a deschide fișierul', stepBusy: 'Convertim STEP…', busy: 'Analizez fișierul…',
     dimsTitle: 'Dimensiunile piesei', material: 'Material', weight: 'Greutatea piesei',
@@ -693,7 +696,7 @@ const T = {
     thinBig: [o => `Piesă mare cu pereți subțiri, perete mediu ≈ ${fmt(o.t, 1)} mm`, () => 'O piesă de peste 150 mm cu pereți sub 3 mm se poate deforma sau „umfla” de aerul cald. Adăugați un cadru interior sau împărțiți modelul.'],
     flat: [o => `Piesă plată și subțire, ${fmt(o.m, 1)} mm`, () => 'O astfel de piesă se poate deforma la imprimare. Grosimea recomandată este de cel puțin 5 mm.'],
     sizeOk: [o => `Fișier ${fmt(o.m, 1)} MB`], sizeBig: [o => `Fișier ${fmt(o.m, 1)} MB`, () => 'Peste 50 MB încetinește procesarea. Exportați cu toleranță 0,05 și unghi 1°.'],
-    whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă', whoYou: n => `Dvs.: ${n}. Numele fișierelor și rezultatele sunt înregistrate pentru statisticile Makerly`, whoChange: 'schimbă e-mailul',
+    whoTitle: 'E-mailul de serviciu', whoSub: 'E-mailul este folosit pentru statisticile interne Makerly: cine și de câte ori a calculat. Fișierul STL nu părăsește computerul; se înregistrează doar numele fișierului și rezultatele calculului.', whoPh: 'nume@companie.com', whoBtn: 'Continuă',
     filesTitle: 'Fișiere', colFile: 'Fișier', colMat: 'Material', colW: 'Greutate buc., g', colQty: 'Cant.', colSum: 'Total, g', colHp: 'File Check', total: 'Total',
     copy: 'Copiază rezultatele', copied: 'Copiat ✓', reset: 'Calcul nou', resetSure: 'Goliți lista?', remove: 'Elimină',
     yes: 'da', no: 'nu', notAll: 'neverificat complet', hpOf: (a, n) => (n && a === n ? '✓ ' : '') + `${a} din ${n}`, critN: n => `⚠ ${n} ${n === 1 ? 'critic' : n >= 20 ? 'de critice' : 'critice'}`,
@@ -744,12 +747,12 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', t(el.dataset.i18nPh)));
-  if (typeof renderWho === 'function') renderWho();
   if (FRAMED) { $('repHint').textContent = t('repFrame'); $('repPrint').hidden = true; }
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   const hl = $('helpLink'); hl.href = hl.href.split('?')[0] + '?lang=' + lang; hl.title = t('help');
   const vl = $('videoLink'); vl.href = vl.href.replace(/guide-\w+\.mp4$/, `guide-${lang}.mp4`); vl.title = t('video');
   document.title = t('title');
+  $('split').title = t('splitTip'); $('split').setAttribute('aria-label', t('splitTip'));
   renderMats(); renderParams();
   if (res) render(true);
   if (typeof renderList === 'function') renderList();
@@ -807,6 +810,30 @@ function resize() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
+
+// Drag handle between the 3D view and the file list (desktop). The list height is remembered in this browser; double-click resets it.
+const split = $('split'), filesCard = $('filesCard');
+let filesH = 0; try { filesH = +localStorage.getItem('stl-files-h') || 0; } catch (e) {}
+function applyFilesH() {
+  if (!filesH) { filesCard.classList.remove('sized'); return; }
+  const room = filesCard.parentElement.clientHeight - 150 - 24;   // keep at least 150 px for the 3D view
+  filesCard.style.setProperty('--files-h', Math.round(Math.max(190, Math.min(filesH, room))) + 'px'); filesCard.classList.add('sized');
+}
+function saveFilesH(h) { filesH = h; applyFilesH(); try { h ? localStorage.setItem('stl-files-h', h) : localStorage.removeItem('stl-files-h'); } catch (e) {} }
+split.addEventListener('pointerdown', e => {
+  if (e.button) return; e.preventDefault(); split.setPointerCapture(e.pointerId); split.classList.add('drag');
+  const y0 = e.clientY, h0 = filesCard.getBoundingClientRect().height; let moved = false;
+  const mv = ev => { if (Math.abs(ev.clientY - y0) < 3 && !moved) return; moved = true; filesH = h0 - (ev.clientY - y0); applyFilesH(); };
+  const up = () => { split.removeEventListener('pointermove', mv); split.classList.remove('drag'); if (moved) saveFilesH(Math.round(filesCard.getBoundingClientRect().height)); };
+  split.addEventListener('pointermove', mv); split.addEventListener('pointerup', up, {once: true}); split.addEventListener('pointercancel', up, {once: true});
+});
+split.addEventListener('dblclick', () => saveFilesH(0));
+split.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowUp' ? 30 : e.key === 'ArrowDown' ? -30 : 0; if (!d) return;
+  e.preventDefault(); saveFilesH(Math.round(filesCard.getBoundingClientRect().height) + d);
+});
+addEventListener('resize', applyFilesH);
+applyFilesH();
 (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
 
 // ---------- STL parsing ----------
@@ -1383,19 +1410,14 @@ let res = null, seq = 0, fileId = 0;
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbzyCU8hwKeUCjBVJDTiuPMR0EUd_KXobRMSeumc69NU3GSPROYxELdAkSmIcjhQ2Xtu/exec';
 const LOG_ON = !!LOG_URL && /github\.io$/.test(location.hostname);
 let who = ''; try { who = localStorage.getItem('stl-email') || ''; } catch (e) {}
-function renderWho() {
-  if (!LOG_ON) return;
-  $('whoLine').hidden = !who; $('whoText').textContent = who ? t('whoYou')(who) : '';
-}
 function askWho() { $('whoName').value = who; $('who').hidden = false; setTimeout(() => $('whoName').focus(), 0); }
 $('whoForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('whoName').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('whoName').focus(); return; }
   who = v; try { localStorage.setItem('stl-email', who); } catch (err) {}
-  $('who').hidden = true; renderWho();
+  $('who').hidden = true;
   list.forEach(en => { if (!en.logged && en.log) logEntry(en); });
 });
-$('whoChange').addEventListener('click', askWho);
 if (LOG_ON && !who) askWho();
 const ISSUE_RU = {meshBad: 'дырки', meshErr: 'ошибки сетки', meshMinor: 'мелкая ошибка сетки', meshNa: 'поверхность не проверена', fitBad: 'не помещается', wallBad: 'тонкие стенки', wallSpot: 'местное тонкое место <10 мм²', wallNa: 'стенки не проверены',
   sharp: 'острые кромки', gapBad: 'зазоры между деталями <0,7 мм', overlap: 'тела пересекаются', thinBig: 'большая тонкостенная', slitBad: 'щели <0,5 мм', fused: 'щели заплавятся между тонкими стенками', gapNa: 'зазоры не проверены', overlapNa: 'пересечение тел не проверено', aspect: 'длинная тонкая >10:1', hollowBad: 'стенка полости <2 мм', cavBad: 'закрытая полость', cavNa: 'полости не проверены', shells: 'несколько тел', flat: 'плоская тонкая', sizeBig: 'файл больше 50 МБ'};
@@ -1611,7 +1633,7 @@ function renderList() {
 function renderFoot() {
   const q = list.reduce((a, en) => a + en.qty, 0), g = sumW();
   const ok = list.filter(en => en.hp === 'ok').length, nc = list.filter(en => en.crit && en.crit.length).length, nw = list.filter(en => en.hp === 'ok' && en.warn && en.warn.length).length;
-  $('filesFoot').innerHTML = `<tr><td>${t('total')}</td><td></td><td></td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}${nw ? `<br><span class="hp-w">${t('warnN')(nw)}</span>` : ''}${nc ? `<br><span class="hp-c">${t('critN')(nc)}</span>` : ''}</td></tr>`;
+  $('filesFoot').innerHTML = `<tr><td class="fsum" colspan="3">${t('total')}${nw ? ` <span class="hp-w">· ${t('warnN')(nw)}</span>` : ''}${nc ? ` <span class="hp-c">· ${t('critN')(nc)}</span>` : ''}</td><td class="num">${fmtInt(q)}</td><td class="num">${fmtW(g)}</td><td class="hpc" colspan="2">${t('hpOf')(ok, list.length)}</td></tr>`;
 }
 $('filesBody').addEventListener('input', e => {
   const inp = e.target.closest('input'); if (!inp) return;
